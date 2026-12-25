@@ -2474,3 +2474,89 @@ body{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){
  .qrow:hover,#screen[data-screen=more] .qrow:hover{transform:none}
 }
+
+/* r71 evaluasi r70 + peningkatan design signifikan seluruh skill relevan
+   (Junes: jangan berhenti, evaluasi lalu lanjut tingkatkan).
+   Evaluasi screenshot r70: nama hero kecil kalah aturan lama (subjek tidak
+   dominan 3 detik pertama), meta hero pill gelap raksasa menimpa ring,
+   kartu antrean desktop boros tinggi (tag bertumpuk, skor baris sendiri),
+   chevron tile More mepet label Passport/Evidence, tombol aksi kanan
+   seragam identik tanpa hierarki. CSS saja, 0 text dihapus. */
+/* hero: subjek dominan — nama editorial besar menang atas aturan lama */
+#screen .hero-overlay{padding:20px 22px 18px}
+#screen .hero-row{align-items:flex-end;gap:16px;margin-top:8px}
+#screen .hero-name{font-size:clamp(52px,12vw,76px);line-height:.92;
+ letter-spacing:-.045em;margin:0 0 10px}
+#screen .hero-meta{display:block;max-width:34ch;background:rgba(10,22,14,.62);
+ color:#F2F7EA;padding:8px 12px;border-radius:14px;font-size:13.5px;
+ line-height:1.45;backdrop-filter:none}
+#screen .hero-overlay>.tag{margin-top:12px}
+#screen .score-ring{width:78px;height:78px;flex:0 0 78px}
+#screen .score-ring b{font-size:25px}
+@media(max-width:860px){
+ #screen .hero-name{font-size:56px}
+ #screen .hero-meta{max-width:26ch}
+ #screen .score-ring{width:72px;height:72px;flex-basis:72px}
+ #screen .hero-img{height:360px}
+}
+/* antrean kompak: skor kolom kanan sendiri, tag sebaris, kartu tidak boros */
+#screen .qrow{grid-template-columns:28px 58px minmax(0,1fr) auto;
+ grid-template-areas:"num img meta score";padding:13px 15px;column-gap:13px}
+#screen .qrow img{width:58px;height:58px;border-radius:16px}
+#screen .qrow .qmeta{display:flex;flex-direction:column;gap:2px;min-width:0}
+#screen .qrow .qmeta small{line-height:1.4}
+#screen .qrow>span:last-child{display:flex;flex-direction:column;
+ align-items:flex-end;gap:6px}
+#screen .qscore{font-size:24px}
+#screen .qrow .tag{padding:3px 9px;font-size:11.5px;white-space:nowrap}
+@media(max-width:860px){
+ #screen .qrow{grid-template-columns:24px 52px minmax(0,1fr) auto;padding:12px}
+ #screen .qrow img{width:52px;height:52px}
+ #screen .qscore{font-size:21px}
+}
+/* More: chevron tidak mepet label, ikon proporsional */
+#screen[data-screen=more] .qrow{gap:12px;padding:16px 38px 16px 16px;min-height:78px}
+#screen[data-screen=more] .qmeta{padding-right:6px}
+#screen[data-screen=more] .qnum{width:46px;height:46px;flex:none}
+@media(max-width:860px){
+ #screen[data-screen=more] .qmeta strong{font-size:15.5px}
+ #screen[data-screen=more] .qnum{width:44px;height:44px}
+}
+/* hierarki aksi: primary dominan, sekunder tenang tidak identik */
+#screen aside .btn.primary{min-height:56px;font-size:16.5px;border-radius:18px}
+#screen aside .btn:not(.primary){min-height:48px;background:transparent;
+ border:1px solid var(--line);box-shadow:none;font-weight:650}
+#screen aside .btn.small{min-height:44px;border-radius:999px;padding:8px 16px}
+/* label section: sentence case tenang, bukan eyebrow all-caps */
+#screen .label{text-transform:none;letter-spacing:0;font-size:13.5px;
+ font-weight:700;background:transparent;padding:0}
+#rail .grp-label{text-transform:none;letter-spacing:0;font-size:12.5px}
+/* donor hero: need dominan, why/meta tenang, ring tidak menimpa teks */
+#screen .donor-hero-text h2{font-size:clamp(34px,8vw,48px);line-height:1}
+#screen .donor-hero-need{font-size:17px;line-height:1.35;margin-top:6px}
+#screen .donor-hero-why,#screen .donor-hero-meta{line-height:1.5}
+@media(prefers-reduced-motion:reduce){
+ #screen .hero-img{animation:none}
+}
+/* r71b evaluasi screenshot r71: .panel h2 menang atas .hero-name,
+   grid antrean merusak tile More, tag qmeta bertumpuk sebaris-sebaris. */
+#screen .panel h2.hero-name{font-size:clamp(52px,12vw,76px);line-height:.92}
+@media(max-width:860px){#screen .panel h2.hero-name{font-size:56px}}
+#screen .qrow .qmeta{display:block}
+#screen .qrow .qmeta strong,#screen .qrow .qmeta small{display:block}
+#screen .qrow .qmeta .tag{display:inline-block;margin:4px 4px 0 0}
+#screen[data-screen=more] .qrow{display:flex;flex-direction:row;align-items:center}
+#screen[data-screen=more] .qmeta{flex:1}
+@media(min-width:861px){
+ #screen .qrow .qmeta strong{font-size:15px;white-space:normal}
+}
+/* r71c evaluasi screenshot r71b: kolom skor menyempitkan meta antrean
+   desktop (nama pecah), label tile More rata tengah. */
+#screen .qrow{grid-template-columns:28px 58px minmax(0,1fr);
+ grid-template-areas:"num img meta" "num img score"}
+#screen .qrow>span:last-child{flex-direction:row;align-items:center;gap:10px}
+@media(max-width:860px){
+ #screen .qrow{grid-template-columns:24px 52px minmax(0,1fr)}
+}
+#screen[data-screen=more] .qrow,#screen[data-screen=more] .qmeta,
+#screen[data-screen=more] .qmeta strong{text-align:left}
