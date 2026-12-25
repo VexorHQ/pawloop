@@ -59,7 +59,7 @@ const SEED=()=>({
  ],
  pool:420, trust:82, overrides:{}, checkins:{a3:"Eating well, litter trained.",a8:"Slept through the night."}, botTested:false,
  tasks:[{id:"t1",label:"Trap + transport — riverside blocks",status:"open"},{id:"t2",label:"Recovery boarding — 3 cats",status:"open"},{id:"t3",label:"Release + feeding rota",status:"open"},{id:"t4",label:"Vet partner confirms voucher",status:"open"}],
- fosterDecisions:{}, sprintDone:{}, sprintCommitted:"",
+ fosterDecisions:{}, sprintDone:{}, sprintCommitted:"", outcomes:[],
  passport:{pet:"Comel",species:"cat",next:"Vaccine booster in 21 days",allocation:18,lastPaid:""}
 });
 /* ---- localStorage: validasi dalam + clamp. Data rusak tidak boleh membuat
@@ -88,6 +88,9 @@ function sanitize(raw){
    target,raised:_int(a.raised,0,0,target),
    img:typeof a.img==="string"&&/^img\/[\w.-]+$/.test(a.img)?a.img.replace(/\.svg$/,".jpg"):IMG(species==="cat"?"miso":"barkley"),
    placeholder:a.placeholder===true,
+   fur:_one(a.fur,["short","medium","long","unknown"],"unknown"),
+   dewormed:_one(a.dewormed,["yes","no","unknown"],"unknown"),
+   videos:_int(a.videos,0,0,20),fee:_int(a.fee,0,0,5000),quantity:_int(a.quantity,1,1,20),
    story:_nodemo(_str(a.story,"Fresh intake — profile built from shelter input.",300))}});
  if(!animals.length)animals=seed.animals;
  const ids=new Set(animals.map(a=>a.id));
@@ -122,8 +125,12 @@ function sanitize(raw){
  const sprintDone={}; for(const [k,v] of Object.entries(_obj(raw.sprintDone))) if(/^[\w-]+:[a-z]+$/.test(k)&&v===true)sprintDone[k]=true;
  const fosterDecisions={}; for(const [k,v] of Object.entries(_obj(raw.fosterDecisions)))
   if(/^[\w-]+:[\w-]+$/.test(k)&&["accepted","declined"].includes(v))fosterDecisions[k]=v;
+ const outcomes=(Array.isArray(raw.outcomes)?raw.outcomes:[]).filter(o=>o&&typeof o==="object").slice(-500).map(o=>({
+  id:_str(o.id,"o",60),animal:_str(o.animal,"",40),name:_str(o.name,"Animal",30),
+  risk:_num(o.risk,0,0,1),longWait:o.longWait===true,
+  date:typeof o.date==="string"?o.date.slice(0,10):""}));
  const pp=_obj(raw.passport);
- return {animals,ledger,quests,fosters,colonies,care,overrides,checkins,tasks,fosterDecisions,sprintDone,sprintCommitted:typeof raw.sprintCommitted==="string"?raw.sprintCommitted.slice(0,40):"",
+ return {animals,ledger,quests,fosters,colonies,care,overrides,checkins,tasks,fosterDecisions,sprintDone,outcomes,sprintCommitted:typeof raw.sprintCommitted==="string"?raw.sprintCommitted.slice(0,40):"",
   pool:_int(raw.pool,0,0,1000000),trust:_int(raw.trust,50,0,100),botTested:raw.botTested===true,
   passport:{pet:_str(pp.pet,seed.passport.pet,40),species:_one(pp.species,["cat","dog"],"cat"),
    next:_str(pp.next,seed.passport.next,120),allocation:_int(pp.allocation,0,0,100000),
@@ -143,7 +150,7 @@ const ageLabel=a=>a.age<1?Math.max(1,Math.round(a.age*12))+" months"
 const LEDGER_TYPES={donation:"Donation",sponsor_pool:"Sponsor pool",
  milestone_release:"Milestone release",premium_allocation:"Premium allocation",
  premium_platform:"Premium — platform share",matching:"Matching pool out",
- voucher:"TNR voucher out",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload",deadline:"Foster deadline record",scenario:"Scenario applied",sprint:"Rescue Sprint record"};
+ voucher:"TNR voucher out",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload",deadline:"Foster deadline record",scenario:"Scenario applied",sprint:"Rescue Sprint record",outcome:"Outcome record"};
 const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/,"").replace(/_/g," ");
 const _recent={};
 const guardOnce=key=>{const now=Date.now();
@@ -177,7 +184,10 @@ function officialInput(a){
   Gender:a.sex==="male"?1:a.sex==="female"?2:3,
   MaturitySize:{small:1,medium:2,large:3}[a.size]||2,
   Vaccinated:a.vaccinated?1:2,Sterilized:a.sterilized?1:2,
-  Health:a.health?2:1,Quantity:1,Fee:0,VideoAmt:0,PhotoAmt:photos,
+  Health:a.health?2:1,Quantity:Math.max(1,+a.quantity||1),Fee:Math.max(0,+a.fee||0),
+  VideoAmt:Math.max(0,+a.videos||0),PhotoAmt:photos,
+  FurLength:{short:1,medium:2,long:3}[a.fur]||M.categorical_modes.FurLength,
+  Dewormed:{yes:1,no:2,unknown:3}[a.dewormed]||M.categorical_modes.Dewormed,
   name_len:String(a.name||"").length,has_name:a.name?1:0,
   desc_len:Math.round(words*6.22),desc_words:words,
   desc_avg_word_len:M.numeric_medians.desc_avg_word_len,
@@ -185,7 +195,7 @@ function officialInput(a){
   desc_question:(story.match(/\?/g)||[]).length,
   desc_digit_count:(story.match(/\d/g)||[]).length,
   desc_upper_ratio:story.length?(story.match(/[A-Z]/g)||[]).length/story.length:0,
-  photo_per_quantity:photos,age_x_quantity:ageMonths});
+  photo_per_quantity:photos/Math.max(1,+a.quantity||1),age_x_quantity:ageMonths*Math.max(1,+a.quantity||1)});
  for(const kw of ["urgent","free","cute","friendly","playful","vaccinated",
    "neutered","spayed","adopt","rescue","healthy","loving"])
   input["kw_"+kw]=text.includes(kw)?1:0;
@@ -210,7 +220,7 @@ function _hgbTree(nodes,x){let i=0;for(;;){const n=nodes[i];if(n[5])return n[4];
 const _riskCache=new Map();
 function hgbRisk(a){
  const key=[a.species,a.age,a.sex,a.size,a.sterilized,a.vaccinated,a.health,
-  a.photos,a.desc,a.name,a.story,a.need].join("|");
+  a.photos,a.desc,a.name,a.story,a.need,a.fur,a.dewormed,a.videos,a.fee,a.quantity].join("|");
  if(_riskCache.has(key))return _riskCache.get(key);
  const x=officialFeatures(a);let z=OFFICIAL_MODEL.baseline_prediction;
  for(const t of OFFICIAL_MODEL.trees)z+=_hgbTree(t,x);
@@ -641,6 +651,10 @@ const SCREENS={
   <div class="kv"><span>Override priority</span><strong>${S.overrides[a.id]!=null?S.overrides[a.id]:"none"}</strong></div>
   <p><button class="btn" id="ovUp" style="width:100%">Override: push to top (recorded)</button></p>
   <p><button class="btn" id="ovClear" style="width:100%">Clear override</button></p>
+  <h3>Record the real outcome</h3>
+  <p class="small muted">When the shelter knows what happened, record it against the risk shown today. Outcomes feed the field calibration tracker on Evidence, so the model is checked against real placements, not only historical listings.</p>
+  <p><button class="btn" data-outcome="adopted" style="width:100%">Adopted / placed within 30 days</button></p>
+  <p><button class="btn" data-outcome="waiting" style="width:100%">Still waiting after 30 days</button></p>
   <p class="small muted">Overrides are recorded and visible — the model advises, the shelter decides. The queue and profile live on Today; this page only changes status and override.</p></section></div>`},
  campaign(){const a=sel();const better={...a,photos:Math.max(a.photos,5),desc:Math.max(a.desc,90)};
   const needs=[["Food + litter, 4 weeks",70],["Vaccine / vet check",45],["Transport to foster",25],["Showcase boost",20]];
@@ -933,9 +947,29 @@ const SCREENS={
   <thead><tr><th scope="col">Group</th><th scope="col">Source in this app</th><th scope="col">Judge check</th></tr></thead>
   <tbody>
   <tr><td>Species, age, sex, size, sterilised, vaccinated, health, photos, story words + keywords</td><td>Collected per animal; Add form rescores live</td><td>Add a fresh animal, watch risk move</td></tr>
+  <tr><td>Fur length, deworming, videos, adoption fee, animals per listing</td><td>Collected on the Add form since round 51; older profiles keep training mode/median</td><td>Add an animal and change fur length — risk rescores</td></tr>
   <tr><td>Breed, colour, state, sentiment, photo metadata</td><td>Exported training median/mode, same imputation as the notebook</td><td>Labelled here and in the writeup</td></tr>
   <tr><td>Medical urgency, foster deadline, colony surge, donor fit, quest trust</td><td>Transparent rules, never presented as ML</td><td>Weights visible in allocator strategies</td></tr>
   </tbody></table></div>
+  <h3>Field calibration tracker — outcomes recorded in this app</h3>
+  ${(()=>{const o=S.outcomes||[];if(!o.length)return '<p class="small muted">No outcomes recorded yet. Record adopted / still-waiting on Triage and this tracker compares predicted risk with what actually happened — the honest replacement for the legacy synthetic bins above.</p>';
+   const n=o.length,mp=o.reduce((t,x)=>t+x.risk,0)/n,obs=o.filter(x=>x.longWait).length/n,
+    brier=o.reduce((t,x)=>t+Math.pow(x.risk-(x.longWait?1:0),2),0)/n;
+   return `<div class="grid3">
+   <div><p class="label">Outcomes recorded</p><div class="big">${n}</div></div>
+   <div><p class="label">Mean predicted risk</p><div class="big">${Math.round(mp*100)}%</div><p class="muted">observed long-wait ${Math.round(obs*100)}%</p></div>
+   <div><p class="label">Field Brier</p><div class="big">${brier.toFixed(3)}</div><p class="muted">${n<30?"small n — do not over-read yet":"compare with official OOF Brier "+OFFICIAL.brier}</p></div></div>`})()}
+  <h3>Promotion threshold policy — who gets the push</h3>
+  ${(()=>{const q=queue();return [[60,"Push hard (risk ≥60%)"],[50,"Push (risk ≥50%)"],[40,"Watch-list (risk ≥40%)"]]
+   .map(([t,label])=>{const sel=q.filter(a=>risk(a)*100>=t);
+    return `<div class="kv"><span>${label}</span><strong>${sel.length} animals · expected long-waiters ${sel.reduce((x,a)=>x+risk(a),0).toFixed(2)} · funding gap ${rm(sel.reduce((x,a)=>x+leftOf(a),0))}</strong></div>`}).join("")})()}
+  <p class="small muted">Thresholds ration scarce promotion slots by expected long waits reached per ringgit of funding gap. The shelter can override any animal in Triage; overrides are recorded.</p>
+  <h3>Unit economics per animal helped</h3>
+  ${(()=>{const q=queue(),gap=q.reduce((t,a)=>t+leftOf(a),0),exp=q.reduce((t,a)=>t+risk(a),0);
+   return `<div class="kv"><span>Registry funding gap, all animals</span><strong class="mono">${rm(gap)}</strong></div>
+   <div class="kv"><span>Expected long-waiters in registry</span><strong class="mono">${exp.toFixed(2)}</strong></div>
+   <div class="kv"><span>Gap per expected long-waiter</span><strong class="mono">${exp?rm(gap/exp):"—"}</strong></div>
+   <p class="small muted">Live registry arithmetic for the cost panel scenario: net funds per 1,000 users divided by this gap-per-animal figure is how many expected long waits a month of donations can cover. Assumptions stay labelled in the calculator.</p>`})()}
   <p><button class="btn" id="evidencePackBtn">Download evidence pack (JSON)</button></p>
   <p class="small muted">The pack contains official metrics, slice audit, live queue risks, decision-value arithmetic and the current margin scenario — the numbers on this page, reproducible offline.</p>
   <p class="small muted">Pipeline: official starter train.csv 14,993×24, sentiment coverage 96.3%, photo metadata 97.7%, GroupKFold RescuerID, Platt calibration. No competition data redistributed. Final submission still needs public notebook, writeup, video and Persona gate.</p></section>
@@ -972,6 +1006,11 @@ const SCREENS={
     <div class="field"><label for="fRegion">Region</label><input id="fRegion" maxlength="60" value="Kuala Lumpur" required></div>
     <div class="field"><label for="fMed">Medical urgency</label><select id="fMed"><option>none</option><option>low</option><option>medium</option><option>high</option></select></div>
     <div class="field"><label for="fFosterDue">Foster placement due date</label><input id="fFosterDue" type="date" value="${dueIn(14)}" min="${todayISO()}" max="${addDaysISO(todayISO(),365)}" required></div>
+    <div class="field"><label for="fFur">Fur length</label><select id="fFur"><option value="short">short</option><option value="medium">medium</option><option value="long">long</option><option value="unknown">not sure</option></select></div>
+    <div class="field"><label for="fDeworm">Dewormed</label><select id="fDeworm"><option value="yes">yes</option><option value="no">no</option><option value="unknown">not sure</option></select></div>
+    <div class="field"><label for="fVideos">Videos</label><input id="fVideos" type="number" min="0" max="20" value="0" required></div>
+    <div class="field"><label for="fFee">Adoption fee (RM)</label><input id="fFee" type="number" min="0" max="5000" step="5" value="0" required></div>
+    <div class="field"><label for="fQty">Animals in this listing</label><input id="fQty" type="number" min="1" max="20" value="1" required></div>
     <div class="field"><label for="fTarget">Campaign target (RM)</label><input id="fTarget" type="number" min="10" max="5000" step="5" value="150" required></div></div>
    <div class="field"><label for="fNeed">Concrete need</label><input id="fNeed" maxlength="120" value="Foster kit + first vet check" required></div>
    <p class="small muted">Photo: fictional profiles use representative Pexels photographs (see img/CREDITS.md), clearly labelled in the profile; production must use shelter-supplied photos of the actual animal.</p>
@@ -1090,7 +1129,7 @@ function bind(){
    decision_value:{expected_long_waiters_top3:+expTop.toFixed(3),random3:+(3*mean).toFixed(3),
     impact_scenario_pct:impactCut,animals_spared_scenario:+(expTop*impactCut/100).toFixed(3)},
    margin_scenario_per_1000_users:{...costCalc,hosting_inference_rm:0},
-   limits:"Fictional profiles/photos, simulated money, breed/colour/state/sentiment/photo-metadata imputed at training median/mode; official calibration bins not yet exported."};
+   fieldOutcomes:S.outcomes||[],limits:"Fictional profiles/photos, simulated money, breed/colour/state/sentiment/photo-metadata imputed at training median/mode; official calibration bins not yet exported."};
   const u=URL.createObjectURL(new Blob([JSON.stringify(pack,null,1)],{type:"application/json"}));
   const a=document.createElement("a");a.href=u;a.download="pawloop-evidence-pack.json";a.click();
   setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Evidence pack downloaded.")};
@@ -1159,6 +1198,13 @@ function bind(){
   if(innerWidth<=860&&subj){const r=subj.getBoundingClientRect();
    if(r.top>innerHeight||r.bottom<0)subj.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}
   else if(row)row.focus({preventScroll:true})});
+ document.querySelectorAll("[data-outcome]").forEach(b=>b.onclick=()=>{const a=sel();if(!a)return;
+  const longWait=b.dataset.outcome==="waiting",r=risk(a);
+  if(!guardOnce("outcome:"+a.id+":"+b.dataset.outcome)){toast("That outcome was just recorded — not counted twice.");return}
+  S.outcomes.push({id:"o"+Date.now(),animal:a.id,name:a.name,risk:r,longWait,date:todayISO()});
+  addLedger("outcome","Outcome recorded: "+a.name+" — "+(longWait?"still waiting after 30 days":"adopted / placed within 30 days"),0,
+   "Predicted Long-Wait Risk "+Math.round(r*100)+"% · field calibration tracker on Evidence","confirmed");
+  save();render();toast("Outcome recorded for "+a.name+" — field calibration tracker updated on Evidence.")});
  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
   const url=location.origin+location.pathname+"#/today/"+b.dataset.share;
   try{await navigator.clipboard.writeText(url);toast("Share link copied: "+url)}
@@ -1355,6 +1401,8 @@ function bind(){
    health:$("#fHealth").checked,wait:+$("#fWait").value,status:$("#fStatus").value,
    med:$("#fMed").value,fosterDue:$("#fFosterDue").value,
    region:$("#fRegion").value.trim(),need:$("#fNeed").value.trim(),target:+$("#fTarget").value,raised:0,
+   fur:$("#fFur").value,dewormed:$("#fDeworm").value,videos:+$("#fVideos").value,
+   fee:+$("#fFee").value,quantity:+$("#fQty").value,
    img:IMG($("#fSpecies").value==="cat"?"miso":"barkley"),placeholder:true,
    story:"Fresh intake — representative photo, shelter photo pending."});
   const formError=a=>{
@@ -1369,6 +1417,9 @@ function bind(){
    if(!a.need)return "Concrete need is required.";
    if(!_isoOk(a.fosterDue)||daysUntil(a.fosterDue)<0||daysUntil(a.fosterDue)>365)return "Foster due date must be today or within the next year.";
    if(!Number.isFinite(a.target)||a.target<10||a.target>5000)return "Campaign target must be RM10–RM5,000.";
+   if(!Number.isFinite(a.videos)||a.videos<0||a.videos>20)return "Videos must be 0–20.";
+   if(!Number.isFinite(a.fee)||a.fee<0||a.fee>5000)return "Adoption fee must be RM0–RM5,000.";
+   if(!Number.isFinite(a.quantity)||a.quantity<1||a.quantity>20)return "Animals in this listing must be 1–20.";
    return ""};
   form.addEventListener("input",preview);preview();
   form.onsubmit=e=>{e.preventDefault();const a=readForm();

@@ -97,3 +97,5 @@ general cash. Every number a judge sees can be downloaded as an evidence
 pack — official metrics, slice audit, live queue risks with lever deltas,
 decision-value arithmetic and the current margin scenario — and reproduced
 offline from the repository.
+
+Round 51 collects fur length, deworming, videos, fee and quantity, and records real outcomes for field calibration.
