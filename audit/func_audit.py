@@ -80,7 +80,7 @@ try:
   if fb: fb.click(); pg.wait_for_timeout(500)
   check("campaign:fund", ledger_len()>before or pg.query_selector("[data-fund]:not([disabled])") is None, "fully-funded ok")
   # poster download
-  go("passport")
+  go("campaign")
   pb=pg.query_selector("#posterBtn, [data-poster]")
   if pb:
       try:

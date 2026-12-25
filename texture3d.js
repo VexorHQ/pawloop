@@ -12,7 +12,7 @@
   function build() {
     var screen = document.getElementById("screen");
     if (!screen || screen.querySelector(".orbit-panel")) return;
-    if (!screen.querySelector(".cols")) return; // Today/Triage-style screens only
+    if (screen.dataset.screen !== "today") return; // orbit hanya di Today, tidak dobel di page lain
     var panel = document.createElement("section");
     panel.className = "orbit-panel";
     panel.setAttribute("aria-label", "Dispatch orbit: drag to spin the textured photo ring, tap a tile to open that animal.");

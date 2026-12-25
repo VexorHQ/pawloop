@@ -314,7 +314,7 @@ function strip(){
  const medHigh=q.filter(a=>medicalSignal(a).level==="high").length;
  const dueSoon=q.filter(a=>{const f=fosterSignal(a);return f.days!=null&&f.days<=3}).length;
  const overdue=q.filter(a=>{const f=fosterSignal(a);return f.days!=null&&f.days<0}).length;
- $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestone${awaiting===1?"":"s"} awaiting receipt${awaiting===1?"":"s"} · ${medHigh} medical high · ${overdue?overdue+" foster OVERDUE · ":""}${dueSoon} foster due by ${fmtShort(addDaysISO(todayISO(),3))}</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
+ $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
 }
 function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${Math.min(i,8)*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p} of 100, ${t}">
  <span class="qnum">${i+1}</span><img src="${esc(a.img.replace("img/","img/thumb/"))}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" width="62" height="62" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
@@ -355,7 +355,7 @@ function subject(a){const p=priority(a),[t,c]=label(p);
  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${rm(a.raised)} of ${rm(a.target)} pledged (demo), ${pct}%" aria-label="Campaign progress"><i style="width:${pct}%"></i></div>
  ${lastStamp===a.id?'<p><span class="stamp-demo stamp-fall" role="img" aria-label="Demo funded">DEMO FUNDED</span></p>':""}
 </section>`}
-function actionCol(a){const matches=donorMatches().slice(0,2);const left=leftOf(a),askAmt=ask(a);
+function actionCol(a){const left=leftOf(a),askAmt=ask(a);
  const altLow=capped(a,Math.max(10,askAmt-15)),altHigh=capped(a,askAmt+25);
  return `<aside class="panel"><p class="label">Action — money to a concrete need</p>
  <h2>Fund ${esc(a.name)}'s next step</h2>
@@ -369,13 +369,6 @@ function actionCol(a){const matches=donorMatches().slice(0,2);const left=leftOf(
  <p><button class="btn" data-go2="campaign" style="width:100%">Open campaign + Story Studio</button></p>
  <p><button class="btn lab-cta" data-go2="lab" style="width:100%">Scenario Lab — what moves the needle?</button></p>
  <p><button class="btn share-btn" data-share="${a.id}" style="width:100%">Copy share link — ${esc(a.name)} dispatch</button></p>
- <h3>Donor Match</h3>${matches.map(m=>{const give=capped(m.a,Math.min(donor.budget,ask(m.a)));
-  return `<div class="kv"><span>${esc(m.a.name)} — ${esc(m.a.need)}</span><strong>${m.score}</strong></div>
-  <p class="small muted" style="margin:2px 0 4px">${esc(m.why)}</p>
-  <p style="margin:0 0 10px">${give>0?`<button class="btn small" data-fund="${m.a.id}" data-amt="${give}" data-what="${esc(m.a.need)}">Fund ${rm(give)} (demo)</button>`
-   :'<button class="btn small" disabled>Fully funded (demo)</button>'}</p>`}).join("")}
- <h3>Latest ledger proof</h3>${S.ledger.slice(0,3).map(l=>`<div class="kv"><span>${esc(l.label)}<br><small class="muted">${esc(l.evidence)}</small></span>
-  <span style="text-align:right"><strong class="mono">${rmSigned(l.amount)}</strong><br><span class="tag ${l.status==="confirmed"?"ok":"wait"}">${l.status==="confirmed"?"Confirmed":"Awaiting receipt"}</span></span></div>`).join("")}
  <p class="small muted">Demo checkout only. Production: licensed provider pays the verified shelter directly per milestone.</p></aside>`}
 const NEED_TYPES={any:null,"foster kit":/foster kit|food|litter/i,vet:/vaccine|vet|dental|steril|neuter|tnr|treatment|check/i,showcase:/showcase|boost/i};
 function donorMatches(){return S.animals.map(a=>{let s=priority(a);const why=[];
@@ -445,17 +438,6 @@ function signalTags(a){
  if(fos.days!=null&&fos.days<=14)
   tags.push(`<span class="tag ${fos.days<=3?"urgent deadline-pulse":"push"}">${fos.days<0?"Foster OVERDUE "+fmtShort(fos.due):"Foster due "+fmtShort(fos.due)+" · "+fos.days+"d"}</span>`);
  return tags.length?`<span class="signal-tags">${tags.join(" ")}</span>`:""}
-function impactRibbon(){const q=queue(),gap=q.reduce((t,a)=>t+leftOf(a),0),
-  funded=q.filter(a=>leftOf(a)<=0).length,urgent=q.filter(a=>priority(a)>=70).length;
- const due=q.filter(a=>{const f=fosterSignal(a);return f.days!=null&&f.days<=7})
-  .sort((x,y)=>fosterSignal(x).days-fosterSignal(y).days);
- const medHigh=q.filter(a=>medicalSignal(a).level==="high").length;
- return `<div class="impact-ribbon" aria-label="Shelter impact summary">
-  <div class="kpi"><span>Animals in queue</span><b>${q.length}</b><small>${urgent} urgent push</small></div>
-  <div class="kpi"><span>Open need (demo)</span><b>${rm(gap)}</b><small>across all campaigns</small></div>
-  <div class="kpi"><span>Medical high</span><b>${medHigh}</b><small>vet urgency, rule signal</small></div>
-  <div class="kpi"><span>Foster due by ${fmtShort(addDaysISO(todayISO(),7))}</span><b>${due.length}</b><small>${due.length?esc(due[0].name)+" first — "+esc(fosterSignal(due[0]).label):"no deadline pressure"}</small></div>
-  <div class="kpi"><span>Sponsor pool (demo)</span><b>${rm(S.pool)}</b><small>${funded}/${q.length} fully funded · quests open more</small></div></div>`}
 function allocator(){const p=allocPlan(allocBudget);
  const strat=ALLOC_STRATEGIES[allocStrategy];
  const segCols=["#5B8C3E","#B9E86B","#14634F","#E8A33D","#2E5B3A","#9BD84E","#8A5A08","#526355"];
@@ -513,15 +495,6 @@ function deadlineCalendar(){
   <div class="cal-grid">${cells.join("")}</div>
   ${later.length?`<p class="small muted">Later: ${later.map(r=>esc(r.a.name)+" "+fmtShort(r.f.due)+" ("+r.f.days+"d)").join(" · ")}</p>`:""}
  </section>`}
-function deadlineTimeline(a){
- const list=deadlineList();
- return `<h3>Deadline timeline</h3><div class="dl-timeline">
- ${list.map(r=>`<button class="dl-row ${r.a.id===a.id?"sel":""} ${r.f.days<0?"overdue":r.f.days<=3?"soon":""}"
-   data-deadline-go="${r.a.id}" aria-label="${esc(r.a.name)}: ${esc(r.f.label)}">
-   <span class="dl-date"><strong>${fmtShort(r.f.due)}</strong><small>${new Date(r.f.due+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short"})}</small></span>
-   <span class="dl-bar"><i style="width:${Math.max(4,Math.min(100,100-Math.max(r.f.days,0)*4))}%"></i></span>
-   <span class="dl-meta"><strong>${esc(r.a.name)}</strong><small>${r.f.days<0?Math.abs(r.f.days)+"d overdue":r.f.days===0?"due today":r.f.days+"d left"} · ${esc(r.a.status)}</small></span>
-  </button>`).join("")}</div>`}
 /* ---- round 13 extreme: Scenario Lab + 30-day forecast ----
    What-if over the real model: profile levers change Long-Wait Risk,
    priority rank, foster forecast and a transparent demo funding ETA.
@@ -639,13 +612,6 @@ function sprintPlan(){
   animals:new Set(acts.map(x=>x.a.id)).size,
   waitDays:S.animals.reduce((t,a)=>t+a.wait,0)};
 }
-function sprintTeaser(){const p=sprintPlan();const next=p.acts.find(x=>!x.done);
- return `<section class="sprint-teaser" aria-label="Rescue Sprint summary">
-  <div><p class="label">Rescue Sprint · ${sprintHorizon} days</p>
-  <h2>${p.done}/${p.acts.length} actions done — next: ${next?esc(next.title):"sprint complete"}</h2>
-  <p>${p.animals} animals · ${rm(p.spent)} demo budget allocated · impact index ${p.impact} (planning estimate, labelled)</p></div>
-  <div class="sprint-teaser-ring" style="--p:${p.pct}" role="img" aria-label="Sprint ${p.pct}% complete"><b>${p.pct}%</b></div>
-  <button class="btn primary" data-go2="sprint">Open Sprint Command</button></section>`}
 function sprintCard(x,i){
  const thumb=x.a.img.replace("img/","img/thumb/");
  return `<article class="sprint-card ${x.done?"done":""} ${x.funded?"":"unfunded"}" style="animation-delay:${Math.min(i,10)*55}ms">
@@ -658,38 +624,24 @@ function sprintCard(x,i){
   <button class="btn small ${x.done?"":"primary"}" data-sprint-toggle="${esc(x.id)}" aria-pressed="${x.done}">
    ${x.done?"Done — recorded ✓ (tap to reopen)":"Mark done + record"}</button></div></article>`;
 }
-function missionControl(){const q=queue();const buckets=[0,0,0,0,0];
- q.forEach(a=>buckets[Math.min(4,Math.floor(risk(a)*5))]++);
- const max=Math.max(...buckets,1);
- const acts=q.slice(0,3).map(a=>{const rd=readiness(a);const give=capped(a,ask(a));
-  return `<div class="mc-act"><img src="${esc(a.img.replace("img/","img/thumb/"))}" alt="" loading="lazy" width="54" height="54" onerror="this.onerror=null;this.src='img/miso.jpg'">
-  <span class="qmeta"><strong>${esc(a.name)} — next best action</strong><small>${esc(rd.next)} · readiness ${rd.score}/100 · risk ${Math.round(risk(a)*100)}%</small></span>
-  ${give>0?`<button class="btn small primary" data-fund="${a.id}" data-amt="${give}" data-what="next best action">Fund ${rm(give)} (demo)</button>`:'<span class="tag ok">Fully funded</span>'}</div>`}).join("");
- return `<section class="panel mc" aria-label="Mission control"><div class="mc-head"><h2>Mission control</h2>
-  <span class="tag ${OFFICIAL_MODEL?"ok":"push"}">${OFFICIAL_MODEL?"Exact official HGB inference":"Official metrics · surrogate inference"}</span></div>
-  <div class="mc-grid"><div><p class="label">Long-Wait Risk distribution — whole queue</p>
-  <div class="mc-bars" role="img" aria-label="Risk buckets ${buckets.join(", ")}">${buckets.map((b,i)=>
-   `<div class="mc-bar"><span style="height:${Math.round(12+88*b/max)}%"></span><small>${i*20}–${i*20+20}%<br>${b}</small></div>`).join("")}</div>
-  <p class="small muted">Live from the model over ${q.length} animals. High risk = more push, never less care.</p></div>
-  <div><p class="label">Next best actions — top of queue</p>${acts}</div></div></section>`}
+function animalSelect(list,label){const rows=list||queue();return `<div class="field"><label for="animalSel">${label}</label>
+ <select id="animalSel">${rows.map(x=>`<option value="${x.id}" ${x.id===selected?"selected":""}>${esc(x.name)} — ${esc(x.species)}, ${esc(x.status)}, waiting ${x.wait}d</option>`).join("")}</select></div>`}
 const SCREENS={
- today(){const a=sel();return `${missionControl()}<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${sprintTeaser()}${deadlineCalendar()}${allocator()}
+ today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${allocator()}
   <section class="panel role-panel" style="margin-top:16px"><h2>Today by role — ${esc(role)}</h2><div class="grid3">
   ${[["Shelter","Push queue #1, approve the ask, upload a receipt"],["Donor","Fund a concrete need that fits your budget"],["Foster","Accept a match; the kit is sponsor-funded"],["Judge","Add a fresh animal and watch score, ask and match change"],["Community","Finish a quest to open the sponsor pool"],["Premium","Pet Passport allocation flows to the shelter pool"]].map(([r,t])=>`<div><p class="label">${r}</p><p>${t}</p></div>`).join("")}
   </div></section>`},
- triage(){const a=sel();return `<div class="cols">${queueCol("Registry — every animal, one profile")}${subject(a)}
-  <aside class="panel"><h2>Shelter controls</h2>
+ triage(){const a=sel();return `<div class="cols2"><section class="panel"><h2>Triage — shelter controls</h2>
+  ${animalSelect(queue(),"Animal to triage")}
   <div class="field"><label for="statusSel">Status</label>
   <select id="statusSel" data-status-for="${a.id}">${["shelter","foster","clinic","colony"].map(st=>`<option ${st===a.status?"selected":""}>${st}</option>`).join("")}</select></div>
   <div class="kv"><span>Override priority</span><strong>${S.overrides[a.id]!=null?S.overrides[a.id]:"none"}</strong></div>
   <p><button class="btn" id="ovUp" style="width:100%">Override: push to top (recorded)</button></p>
   <p><button class="btn" id="ovClear" style="width:100%">Clear override</button></p>
-  <p><button class="btn primary" data-go2="campaign">Open campaign</button></p>
-  <p class="small muted">Overrides are recorded and visible — the model advises, the shelter decides.</p></aside></div>`},
+  <p class="small muted">Overrides are recorded and visible — the model advises, the shelter decides. The queue and profile live on Today; this page only changes status and override.</p></section></div>`},
  campaign(){const a=sel();const better={...a,photos:Math.max(a.photos,5),desc:Math.max(a.desc,90)};
   const needs=[["Food + litter, 4 weeks",70],["Vaccine / vet check",45],["Transport to foster",25],["Showcase boost",20]];
-  return `<div class="cols2"><div>${subject(a)}
-  <section class="panel" style="margin-top:16px"><h2>Concrete needs</h2>
+  return `<div class="cols2"><div><section class="panel"><h2>Campaign — ${esc(a.name)}</h2>${animalSelect(queue(),"Campaign animal")}<h3>Concrete needs</h3>
   <p class="small muted">Example need split for this campaign (demo). Each amount is capped at the remaining target, so the label is what enters the ledger.</p>
   ${needs.map(([n,v])=>{const give=capped(a,v);return `<div class="kv"><span>${n}</span>
    <span>${give>0?`<button class="btn small" data-fund="${a.id}" data-amt="${give}" data-what="${esc(n)}">Fund ${rm(give)} (demo)</button>`
@@ -702,8 +654,17 @@ const SCREENS={
      <strong class="mono">${Math.round(risk(a)*100)}% → ${Math.round(risk(better)*100)}%</strong>.
      Completeness score: <strong>${Math.min(100,a.photos*12+Math.round(a.desc/2))}/100</strong>.
      ${a.photos<3?"Recommendation: add clear face + home photos first.":"Recommendation: keep check-in photos fresh."}</p>`}
-  <p><button class="btn" data-checkin="${a.id}" style="width:100%">Add check-in + showcase photos (demo)</button></p></section></div>
-  ${actionCol(a)}</div>`},
+  <h3>Check-in</h3><p>${esc(S.checkins[a.id]||"No check-in yet — first check-in creates the adoption showcase.")}</p>
+  <div class="field"><label for="checkinText">Check-in note</label>
+  <input id="checkinText" maxlength="140" placeholder="Eating well, settling in…"></div>
+  <p><button class="btn" data-checkin="${a.id}" style="width:100%">Save check-in + showcase photos (demo)</button></p></section></div>
+  <aside class="panel"><h2>Story Studio poster — ${esc(a.name)}</h2>
+  <div class="poster"><img src="${esc(a.img)}" alt="${esc(a.name)} adoption poster" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
+   <div class="pbody"><div class="pname">${esc(a.name).toUpperCase()}</div>
+   <p>${a.wait} DAYS WAITING · ${ageLabel(a).toUpperCase()} · ${esc(a.need)}</p>
+   <p class="muted">${esc(a.story)}</p>
+   <span class="tag push">Long-Wait Risk ${Math.round(risk(a)*100)}% → ${Math.round(risk(better)*100)}% with full profile</span></div></div>
+  <p><button class="btn" id="posterBtn" style="width:100%">Download poster PNG (1080×1350, demo)</button></p></aside></div>`},
  foster(){const needy=queue().filter(x=>x.status==="shelter"||x.status==="colony")
    .sort((x,y)=>fosterSignal(y).score-fosterSignal(x).score||priority(y)-priority(x));
   const a=needy.find(x=>x.id===selected)
@@ -721,8 +682,7 @@ const SCREENS={
    if(f.exp==="experienced"){s+=10;why.push("experienced")} if(f.weeks>=fosterWeeks(a)){s+=5;why.push("available "+f.weeks+" weeks")}
    else why.push("available "+f.weeks+" weeks, forecast is "+fosterWeeks(a));
    return {f,s:Math.min(100,Math.max(0,s)),why:why.join(" · ")}}).sort((x,y)=>y.s-x.s);
-  return `<div class="cols">${queueCol("Animals needing foster (shelter + colony)",needy)}${subject(a)}
-  <aside class="panel"><h2>FosterBridge match</h2>
+  return `<div class="cols2"><section class="panel"><h2>FosterBridge match — ${esc(a.name)}</h2>${animalSelect(needy.length?needy:queue(),"Animal needing foster")}
   <p class="small muted">Compatibility is rule-based (labelled), score out of 100; only ${esc(a.species)}-matching foster homes are shown. Stay length comes from Long-Wait Risk.</p>
   ${matches.length?matches.map(m=>{const dec=S.fosterDecisions[a.id+":"+m.f.id];
    return `<div class="kv"><span>${esc(m.f.label)}<br><small class="muted">${esc(m.why)}</small></span><strong>${m.s}/100</strong></div>
@@ -737,15 +697,11 @@ const SCREENS={
    min="${addDaysISO(todayISO(),-30)}" max="${addDaysISO(todayISO(),365)}"></div>
   <p class="decision-row"><button class="btn small primary" data-due-set="${a.id}">Save due date</button>
   <button class="btn small" data-due-extend="${a.id}">Extend +7 days (recorded)</button></p>
-  ${deadlineTimeline(a)}
   <div class="kv"><span>Forecast stay</span><strong>${fosterWeeks(a)} weeks</strong></div>
   <div class="kv"><span>Kit cost (demo)</span><strong class="mono">${rm(kitCost(a))}</strong></div>
   <p>${leftOf(a)>0?`<button class="btn primary" data-fund="${a.id}" data-amt="${capped(a,kitCost(a))}" data-what="foster kit (${fosterWeeks(a)} weeks)">Sponsor the foster kit — ${rm(capped(a,kitCost(a)))} (demo)</button>`
    :`<button class="btn primary" disabled>Fully funded (demo)</button>`}</p>
-  <h3>Check-in</h3><p>${esc(S.checkins[a.id]||"No check-in yet — first check-in creates the adoption showcase.")}</p>
-  <div class="field"><label for="checkinText">Check-in note</label>
-  <input id="checkinText" maxlength="140" placeholder="Eating well, settling in…"></div>
-  <p><button class="btn" data-checkin="${a.id}" style="width:100%">Save check-in</button></p></aside></div>`},
+  </section><div>${deadlineCalendar()}</div></div>`},
  colony(){return `<div class="cols2"><section class="panel"><h2>ColonyCare Grid — prevention first</h2>
   <p class="notice"><strong>Privacy:</strong> colony locations are blurred to area level only. No exact coordinates, ever.</p>
   <div class="region-grid" role="group" aria-label="Colony areas, blurred">
@@ -763,7 +719,7 @@ const SCREENS={
    ${t.status==="open"?`<button class="btn small" data-task-claim="${t.id}">Claim task</button>`
     :t.status==="claimed"?`<span class="tag push">Claimed</span> <button class="btn small" data-task-done="${t.id}">Mark done</button>`
     :'<span class="tag ok">Done</span>'}</span></div>`).join("")}
-  <h3>Sponsor pool (demo)</h3><div class="big mono">${rm(S.pool)}</div><p class="muted">Demo pool open for vouchers and kits. Each voucher sterilises one recorded female: unsterilised count drops and surge rescores.</p></aside></div>`},
+  <p class="small muted">Each voucher sterilises one recorded female: unsterilised count drops and surge rescores. The sponsor pool itself lives on Quest.</p></aside></div>`},
  care(){return `<div class="cols2"><section class="panel"><h2>CareSplit — split the vet bill</h2>
   <p class="notice"><strong>Not a diagnosis.</strong> A vet decides treatment. Cost ranges are synthetic-method estimates, shown as ranges, never certainty.</p>
   ${[...S.care].sort((x,y)=>MED_SCORE[y.urgency]-MED_SCORE[x.urgency]).map(k=>{const a=S.animals.find(x=>x.id===k.animal);const left=leftOf(a);
@@ -783,9 +739,7 @@ const SCREENS={
    <div class="field"><label for="receipt-${a.id}">Upload vet receipt for ${esc(a.name)} (demo, stays in this browser)</label>
    <input type="file" id="receipt-${a.id}" data-receipt-for="${a.id}" accept="image/*,.pdf">
    <div id="receiptPreview-${a.id}"></div></div>`}).join("")}</section>
-  <aside class="panel"><h2>How milestones confirm</h2>
-  ${[["Intake","no milestone confirmed yet"],["Funding","deposit confirmed"],["Treating","deposit + treatment confirmed"],["Recovery","recovery boarding confirmed"],["Home","home confirmed"],["Follow-up","all five confirmed"]].map(([st,t])=>`<div class="kv"><span>${st}</span><strong>${t}</strong></div>`).join("")}
-  <p class="small muted">Each case above shows its own milestones from its stage — a funding-stage case never shows treatment as confirmed. Confirm receipts in the Ledger. Production funds go to the partner clinic per confirmed milestone — never held by PawLoop.</p></aside></div>`},
+</div>`},
  donor(){const m=donorMatches();const top=m.find(x=>leftOf(x.a)>0);
   const pct=a=>a.target>0?Math.min(100,Math.round(a.raised/a.target*100)):0;
   const fundBtn=(x,cls)=>{const give=capped(x.a,Math.min(donor.budget,ask(x.a)));
@@ -805,7 +759,7 @@ const SCREENS={
     <div class="bar donor-bar" role="progressbar" aria-valuenow="${pct(top.a)}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${rm(top.a.raised)} of ${rm(top.a.target)} pledged (demo), ${pct(top.a)}%" aria-label="Campaign progress"><i style="width:${pct(top.a)}%"></i></div>
     <p class="donor-hero-meta mono">${rm(top.a.raised)} of ${rm(top.a.target)} pledged (demo) · ${rm(leftOf(top.a))} to go</p></div>
     <div class="donor-hero-act"><div class="score-ring donor-ring" style="--p:${top.score}" role="img" aria-label="Match score ${top.score} of 100"><b>${top.score}</b><small>match</small></div>
-    ${fundBtn(top,"primary")}</div>
+    </div>
    </div></section>`:`<section class="panel"><h2>Donor Match + Ask Optimizer</h2><p>Every listed need is fully funded (demo). Loosen a filter below to see the queue again.</p></section>`}
   <section class="panel donor-filters motion-in" style="--i:1" aria-label="Donor preferences">
    <div class="donor-filters-head"><h2>Donor Match + Ask Optimizer</h2><p class="small muted">Money meets a concrete need — a named animal, a named ask, ledger proof.</p></div>
@@ -817,9 +771,9 @@ const SCREENS={
    </div>
    ${donor.freq==="monthly"?'<p class="small muted">Monthly is a label in this demo: one gift is recorded now, repeats are not simulated.</p>':""}
   </section>
-  <h3 class="donor-matches-title">Matches, explained</h3>
+  <h3 class="donor-matches-title">More matches, explained</h3>
   <div class="donor-grid">
-  ${m.slice(0,6).map((x,i)=>`<article class="donor-card motion-in" style="--i:${i+2}">
+  ${m.filter(x=>!top||x.a.id!==top.a.id).slice(0,6).map((x,i)=>`<article class="donor-card motion-in" style="--i:${i+2}">
    <div class="donor-card-photo"><img src="${esc(x.a.img)}" alt="${esc(x.a.name)}, ${esc(x.a.species)} — representative demo photo" loading="lazy">
    <span class="donor-rank">#${i+1}</span><span class="donor-score mono">${x.score}</span>
    ${leftOf(x.a)<=0?'<span class="donor-funded">Fully funded</span>':""}</div>
@@ -863,8 +817,7 @@ const SCREENS={
   ${[["Foster kits",45],["TNR vouchers",35],["CareSplit matching",20]].map(([n,v])=>`<div class="kv"><span>${n}</span><strong>${v}% · ${rm(S.pool*v/100)} (demo)</strong></div>
    <div class="bar" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${n}: ${v}% of the demo pool, ${rm(S.pool*v/100)}" aria-label="${n} allocation"><i style="width:${v}%"></i></div>`).join("")}
   </aside></div>`},
- passport(){const a=sel();const better={...a,photos:Math.max(a.photos,5),desc:Math.max(a.desc,90)};
-  const monthKey=new Date().toISOString().slice(0,7),paidThisMonth=S.passport.lastPaid===monthKey;
+ passport(){const monthKey=new Date().toISOString().slice(0,7),paidThisMonth=S.passport.lastPaid===monthKey;
   return `<div class="cols2"><section class="panel"><h2>Premium Pet Passport</h2>
   <div class="kv"><span>Pet</span><strong>${esc(S.passport.pet)} (${esc(S.passport.species)})</strong></div>
   <div class="kv"><span>Next reminder</span><strong>${esc(S.passport.next)}</strong></div>
@@ -874,17 +827,7 @@ const SCREENS={
   <div class="kv"><span>Allocated to shelter pool so far (demo)</span><strong class="mono">${rm(S.passport.allocation)}</strong></div>
   <p>${paidThisMonth?`<button class="btn primary" disabled>Premium already paid this month (demo) — next due next month</button>`
    :`<button class="btn primary" id="passportBtn">Pay premium ${rm(12)}/month (demo) — ${rm(4)} shelter pool + ${rm(8)} platform</button>`}</p>
-  <p class="small muted">Reminders are schedule rules, not medical advice or diagnosis.</p>
-  <h3>Story Studio — ${esc(a.name)}</h3>
-  <div class="field"><label for="posterAnimal">Poster animal</label>
-  <select id="posterAnimal">${S.animals.map(x=>`<option value="${x.id}" ${x.id===a.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
-  <div class="poster"><img src="${esc(a.img)}" alt="${esc(a.name)} adoption poster" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
-   <div class="pbody"><div class="pname">${esc(a.name).toUpperCase()}</div>
-   <p>${a.wait} DAYS WAITING · ${ageLabel(a).toUpperCase()} · ${esc(a.need)}</p>
-   <p class="muted">${esc(a.story)}</p>
-   <span class="tag push">Long-Wait Risk ${Math.round(risk(a)*100)}% → ${Math.round(risk(better)*100)}% with full profile</span></div></div>
-  <p><button class="btn" id="posterBtn" style="width:100%">Download poster PNG (1080×1350, demo)</button></p></section>
-  ${actionCol(a)}</div>`},
+  <p class="small muted">Reminders are schedule rules, not medical advice or diagnosis. Story Studio posters live on Campaign.</p></section></div>`},
  ledger(){return `<section class="panel"><h2>Trust Ledger — every demo ringgit, labelled</h2>
   <p><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>
   <span class="muted">All entries are simulated and can never be shown as real money. Amounts are signed: + into a campaign or pool, − out of the sponsor pool.</span></p>
@@ -944,13 +887,6 @@ const SCREENS={
      <span class="dist-bar"><i style="width:${Math.min(100,v*3000)}%"></i></span>
      <strong>${v.toFixed(3)}</strong></div>`).join("")}
   <p class="small muted">Risk raises promotion priority only — vulnerable animals are pushed up, never hidden or deprioritised for funding. Counterfactual lever deltas live in the Scenario Lab.</p>
-  <h3>Allocator v2 — how urgency enters the split</h3>
-  <p class="small">Alloc score blends three labelled signals. Only long-wait
-  priority comes from the official ML model; medical urgency (CareSplit case
-  or intake flag) and foster deadline countdown are deterministic rules a
-  shelter can audit and override — they are never presented as model output.</p>
-  ${Object.values(ALLOC_STRATEGIES).map(st=>`<div class="kv"><span>${st.label}</span><strong>priority ${Math.round(st.w[0]*100)}% · medical ${Math.round(st.w[1]*100)}% · foster ${Math.round(st.w[2]*100)}%</strong></div>`).join("")}
-  <p class="small muted">Foster deadlines are real calendar dates that count down at midnight. The signal decays with days left (due today or overdue ≈100, 7 days ≈46, 21 days ≈10), so a placement expiring this week can overtake a longer wait — and the plan shows exactly by how many places. Extending a deadline is recorded in the ledger.</p>
   <p class="small muted">Pipeline: official starter train.csv 14,993×24, sentiment coverage 96.3%, photo metadata 97.7%, GroupKFold RescuerID, Platt calibration. No competition data redistributed. Final submission still needs public notebook, writeup, video and Persona gate.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Demo database","RM0 (local)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
@@ -1237,8 +1173,8 @@ function bind(){
  if(statusSel)statusSel.onchange=()=>{const a=S.animals.find(x=>x.id===statusSel.dataset.statusFor);
   if(!a)return;a.status=statusSel.value;save();render();
   toast(a.name+" status set to "+a.status+" — queue and foster list rescored.")};
- const posterAnimal=$("#posterAnimal");
- if(posterAnimal)posterAnimal.onchange=()=>{selected=posterAnimal.value;render()};
+ const animalSel=$("#animalSel");
+ if(animalSel)animalSel.onchange=()=>{selected=animalSel.value;render()};
  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
  on("#ovUp",()=>{for(const k of Object.keys(S.overrides))
     if(k!==selected&&S.overrides[k]>=99)S.overrides[k]=98;
@@ -1440,7 +1376,7 @@ function syncHash(){const h="#/"+screen+(selected?"/"+selected:"");
  if(location.hash!==h)history.replaceState(null,"",h)}
 function render(){const draw=()=>{renderNav();strip();syncHash();
  const fn=SCREENS[screen]||SCREENS.today;
- $("#screen").innerHTML=fn();bind();
+ $("#screen").dataset.screen=screen;$("#screen").innerHTML=fn();bind();
 };
  const changed=_lastScreen!==null&&_lastScreen!==screen;_lastScreen=screen;
  if(changed&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
