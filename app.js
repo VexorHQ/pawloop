@@ -248,7 +248,7 @@ function readiness(a){const items=[
  ["Health plan clear",!a.health,15],["Need fully funded",leftOf(a)<=0,20]];
  return {score:items.reduce((t,i)=>t+(i[1]?i[2]:0),0),items,
   next:(items.find(i=>!i[1])||["Ready to promote — share the campaign"])[0]}}
-const queue=()=>[...S.animals].sort((x,y)=>priority(y)-priority(x));
+const queue=()=>[...S.animals].sort((x,y)=>priority(y)-priority(x)||y.wait-x.wait||String(x.id).localeCompare(String(y.id)));
 if(!selected&&queue()[0])selected=queue()[0].id;
 const label=p=>p>=70?["Urgent push","urgent"]:p>=50?["Push today","push"]:["Watch","watch"];
 const fosterWeeks=a=>Math.max(2,Math.round(2+10*risk(a)));
@@ -321,7 +321,7 @@ function strip(){
 function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${Math.min(i,8)*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p} of 100, ${t}">
  <span class="qnum">${i+1}</span><img src="${esc(a.img.replace("img/","img/thumb/"))}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" width="62" height="62" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
  <span class="qmeta"><strong>${esc(a.name)} · ${esc(a.species)}, ${ageLabel(a)}</strong><small>${esc(reasons(a))}</small><small>${esc(a.need)}</small>${signalTags(a)}</span>
- <span><span class="score flap">${p}</span><br><span class="tag ${c}">${t}</span></span></button>`}
+ <span><span class="qscore">${p}</span><br><span class="tag ${c}">${t}</span></span></button>`}
 function queueCol(title,list){const rows=list||queue();return `<section class="col-queue"><p class="label">${title||"Dispatch queue — Long-Wait Risk priority"}</p><div class="queue">${rows.length?rows.map(qrow).join(""):'<p class="muted">No animals in this list right now.</p>'}</div>
  <p class="small muted">Risk raises promotion priority — vulnerable animals are pushed up, never hidden. Model ${MODEL.model_version} (official starter HGB AUC 0.6790).</p></section>`}
 function subject(a){const p=priority(a),[t,c]=label(p);
@@ -722,26 +722,36 @@ const SCREENS={
     :t.status==="claimed"?`<span class="tag push">Claimed</span> <button class="btn small" data-task-done="${t.id}">Mark done</button>`
     :'<span class="tag ok">Done</span>'}</span></div>`).join("")}
   <p class="small muted">Each voucher sterilises one recorded female: unsterilised count drops and surge rescores. The sponsor pool itself lives on Quest.</p></aside></div>`},
- care(){return `<div class="cols2"><section class="panel"><h2>CareSplit — split the vet bill</h2>
-  <p class="notice"><strong>Not a diagnosis.</strong> A vet decides treatment. Cost ranges are synthetic-method estimates, shown as ranges, never certainty.</p>
-  ${[...S.care].sort((x,y)=>MED_SCORE[y.urgency]-MED_SCORE[x.urgency]).map(k=>{const a=S.animals.find(x=>x.id===k.animal);const left=leftOf(a);
+ care(){const cases=[...S.care].sort((x,y)=>MED_SCORE[y.urgency]-MED_SCORE[x.urgency]);
+  return `<div class="care-wrap"><section class="care-head motion-in" style="--i:0">
+   <h2>CareSplit — split the vet bill</h2>
+   <p class="notice"><strong>Not a diagnosis.</strong> A vet decides treatment. Cost ranges are synthetic-method estimates, shown as ranges, never certainty.</p></section>
+  <div class="care-cases">${cases.map((k,ci)=>{const a=S.animals.find(x=>x.id===k.animal);const left=leftOf(a);
    const micro=capped(a,30),matchAmt=Math.min(30,left,S.pool);
    const stageDone={intake:0,funding:1,treating:2,recovery:3,home:4,followup:5}[k.stage]||0;
+   const pct=a.target>0?Math.min(100,Math.round(a.raised/a.target*100)):0;
    const rangeNote=a.target<k.low?"campaign target "+rm(a.target)+" is below this estimate — the rest needs another milestone"
     :a.target>k.high?"campaign target "+rm(a.target)+" sits above this estimate"
     :"campaign target "+rm(a.target)+" sits inside this estimate range";
-   return `<div class="kv"><span><strong>${esc(a.name)}</strong> — ${esc(k.condition)}<br><small class="muted">${esc(k.procedure)} · stage: ${esc(k.stage)} · ${rangeNote}</small></span>
-   <span style="text-align:right"><strong class="mono">${rm(k.low)}–${rm(k.high)}</strong><br><span class="tag ${k.urgency==="high"?"urgent":"wait"}">${esc(k.urgency)} urgency</span></span></div>
-   <p class="small" style="margin:4px 0">${["Deposit","Treatment","Recovery boarding","Home","Follow-up check"].map((m,i)=>
-    `<span class="tag ${i<stageDone?"ok":"wait"}">${i+1}. ${m}: ${i<stageDone?"Confirmed":"Awaiting receipt"}</span>`).join(" ")}</p>
-   <p>${left>0?`<button class="btn small" data-fund="${a.id}" data-amt="${micro}" data-what="CareSplit micro-share (${esc(k.procedure)})">Give a ${rm(micro)} micro-share</button>`
+   return `<article class="care-case ${ci===0?"featured":""} motion-in" style="--i:${ci+1}">
+   <figure class="care-photo"><img src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.species)} in ${esc(a.region)} — representative photo" loading="${ci===0?"eager":"lazy"}">
+   <span class="tag ${k.urgency==="high"?"urgent":"wait"} care-urgency">${esc(k.urgency)} urgency</span></figure>
+   <div class="care-body">
+   <div class="care-title"><h3>${esc(a.name)} — ${esc(k.condition)}</h3>
+   <strong class="care-price mono">${rm(k.low)}–${rm(k.high)}</strong></div>
+   <p class="care-meta"><small class="muted">${esc(k.procedure)} · stage: ${esc(k.stage)} · ${rangeNote}</small></p>
+   <div class="bar care-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${rm(a.raised)} of ${rm(a.target)} pledged, ${pct}%" aria-label="Campaign progress"><i style="width:${pct}%"></i></div>
+   <p class="care-pledged mono">${rm(a.raised)} of ${rm(a.target)} pledged · ${rm(left)} to go</p>
+   <ol class="care-steps">${["Deposit","Treatment","Recovery boarding","Home","Follow-up check"].map((m,i)=>
+    `<li class="care-step ${i<stageDone?"done":"wait"}"><span class="care-dot" aria-hidden="true"></span><span class="tag ${i<stageDone?"ok":"wait"}">${i+1}. ${m}: ${i<stageDone?"Confirmed":"Awaiting receipt"}</span></li>`).join("")}</ol>
+   <p class="care-actions">${left>0?`<button class="btn small primary care-give" data-fund="${a.id}" data-amt="${micro}" data-what="CareSplit micro-share (${esc(k.procedure)})">Give a ${rm(micro)} micro-share</button>`
     :`<button class="btn small" disabled>Fully funded</button>`}
-   ${left>0&&S.pool>0?`<button class="btn small" data-match="${a.id}">Matching pool doubles it — ${rm(matchAmt)}</button>`
+   ${left>0&&S.pool>0?`<button class="btn small care-match" data-match="${a.id}">Matching pool doubles it — ${rm(matchAmt)}</button>`
     :`<button class="btn small" disabled>${left<=0?"Fully funded":"Matching pool empty"}</button>`}</p>
-   <div class="field"><label for="receipt-${a.id}">Upload vet receipt for ${esc(a.name)} (stays in this browser)</label>
+   <div class="field care-upload"><label for="receipt-${a.id}">Upload vet receipt for ${esc(a.name)} (stays in this browser)</label>
    <input type="file" id="receipt-${a.id}" data-receipt-for="${a.id}" accept="image/*,.pdf">
-   <div id="receiptPreview-${a.id}"></div></div>`}).join("")}</section>
-</div>`},
+   <div id="receiptPreview-${a.id}"></div></div>
+   </div></article>`}).join("")}</div></div>`},
  donor(){const m=donorMatches();const top=m.find(x=>leftOf(x.a)>0);
   const pct=a=>a.target>0?Math.min(100,Math.round(a.raised/a.target*100)):0;
   const fundBtn=(x,cls)=>{const give=capped(x.a,Math.min(donor.budget,ask(x.a)));
@@ -1082,7 +1092,12 @@ function bind(){
     "Long-Wait Risk now "+Math.round(risk(a)*100)+"% · priority "+prioOf(a)+" (official model)");
    save();render();
    toast("Scenario applied to "+a.name+" and recorded in the ledger — queue, allocator and donor match rescored.")};}
- document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{selected=b.dataset.sel;render()});
+ document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{selected=b.dataset.sel;render();
+  const row=document.querySelector('.col-queue .qrow[data-sel="'+selected+'"]');
+  const subj=document.querySelector(".col-subject");
+  if(innerWidth<=860&&subj){const r=subj.getBoundingClientRect();
+   if(r.top>innerHeight||r.bottom<0)subj.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}
+  else if(row)row.focus({preventScroll:true})});
  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
   const url=location.origin+location.pathname+"#/today/"+b.dataset.share;
   try{await navigator.clipboard.writeText(url);toast("Share link copied: "+url)}

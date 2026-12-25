@@ -1741,3 +1741,90 @@ html[data-theme=dark] #screen aside.panel:not(.donor-checkout){
 #screen[data-screen=more] .qrow:nth-child(1){background:#0E1D13}
 #screen[data-screen=more] .qrow:nth-child(6){background:var(--mint-soft)}
 #screen[data-screen=more] .qrow:nth-child(13){background:#B9E86B}
+
+/* r48 Care modern: kasus berfoto + stepper milestone, palet solid moss/lime/teal,
+   tanpa gradien baru, tanpa bingkai bersarang, teks utuh. */
+#screen[data-screen=care] .care-wrap{display:flex;flex-direction:column;gap:26px}
+#screen[data-screen=care] .care-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+ gap:18px;align-items:end}
+#screen[data-screen=care] .care-head h2{font-size:clamp(34px,5vw,54px);line-height:1.02;margin:0;max-width:12ch}
+#screen[data-screen=care] .care-head .notice{margin:0;background:var(--amber-soft);
+ border:0;border-left:6px solid var(--amber);border-radius:0 18px 18px 0;padding:14px 16px}
+#screen[data-screen=care] .care-cases{display:flex;flex-direction:column;gap:30px}
+#screen[data-screen=care] .care-case{display:grid;grid-template-columns:300px minmax(0,1fr);
+ gap:24px;align-items:start;padding-bottom:30px;border-bottom:1px solid var(--line)}
+#screen[data-screen=care] .care-case:last-child{border-bottom:0;padding-bottom:0}
+#screen[data-screen=care] .care-case.featured{background:#0E1D13;color:#EDF5E6;
+ border:0;border-radius:32px 32px 32px 10px;padding:22px;box-shadow:var(--shadow-lg)}
+#screen[data-screen=care] .care-photo{position:relative;margin:0;overflow:hidden;
+ border-radius:26px 26px 26px 8px;aspect-ratio:4/3;background:var(--card-2)}
+#screen[data-screen=care] .care-photo img{width:100%;height:100%;object-fit:cover;display:block;
+ transition:transform .6s var(--ease)}
+@media(hover:hover) and (pointer:fine){
+ #screen[data-screen=care] .care-case:hover .care-photo img{transform:scale(1.04)}}
+#screen[data-screen=care] .care-urgency{position:absolute;left:12px;bottom:12px;
+ background:#0E1D13;color:#B9E86B;padding:6px 12px;font-size:12.5px}
+#screen[data-screen=care] .care-body{min-width:0}
+#screen[data-screen=care] .care-title{display:flex;justify-content:space-between;
+ align-items:flex-start;gap:16px}
+#screen[data-screen=care] .care-title h3{font-size:clamp(21px,2.6vw,28px);margin:0;line-height:1.12}
+#screen[data-screen=care] .care-price{font-size:clamp(19px,2.4vw,25px);white-space:nowrap;
+ color:var(--page);padding-top:2px}
+#screen[data-screen=care] .featured .care-price{color:#B9E86B}
+#screen[data-screen=care] .care-meta{margin:8px 0 0}
+#screen[data-screen=care] .featured .muted{color:#C2D4BB}
+#screen[data-screen=care] .care-bar{height:12px;background:var(--card-2);margin:16px 0 8px}
+#screen[data-screen=care] .featured .care-bar{background:#1D2E21}
+#screen[data-screen=care] .care-bar i{background:#0B6E63;transition:width .7s var(--ease)}
+#screen[data-screen=care] .featured .care-bar i{background:#B9E86B}
+#screen[data-screen=care] .care-pledged{font-size:13px;margin:0;color:var(--muted)}
+#screen[data-screen=care] .featured .care-pledged{color:#C2D4BB}
+#screen[data-screen=care] .care-steps{list-style:none;display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0 0;padding:0;position:relative}
+#screen[data-screen=care] .care-steps:before{content:"";position:absolute;left:8px;right:8px;top:7px;
+ height:2px;background:var(--line)}
+#screen[data-screen=care] .featured .care-steps:before{background:#2A3D2E}
+#screen[data-screen=care] .care-step{position:relative;padding-top:24px;min-width:0}
+#screen[data-screen=care] .care-dot{position:absolute;left:0;top:0;width:16px;height:16px;
+ border-radius:50%;background:var(--card);border:3px solid var(--line)}
+#screen[data-screen=care] .care-step.done .care-dot{background:#B9E86B;border-color:#0B6E63}
+#screen[data-screen=care] .care-step .tag{background:transparent;padding:0;border-radius:0;
+ white-space:normal;font-size:12.5px;line-height:1.4;color:var(--muted)}
+#screen[data-screen=care] .care-step.done .tag{color:var(--ink)}
+#screen[data-screen=care] .featured .care-step .tag{color:#C2D4BB}
+#screen[data-screen=care] .featured .care-step.done .tag{color:#EDF5E6}
+#screen[data-screen=care] .care-actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+#screen[data-screen=care] .care-give{width:auto;background:#B9E86B;color:#122016;
+ box-shadow:0 14px 28px -14px rgba(11,110,99,.8)}
+#screen[data-screen=care] .care-give:after{display:none}
+#screen[data-screen=care] .care-match{background:transparent;border:1.5px solid var(--page);color:var(--ink)}
+#screen[data-screen=care] .featured .care-match{border-color:#B9E86B;color:#EDF5E6}
+#screen[data-screen=care] .care-upload{margin-top:20px}
+#screen[data-screen=care] .care-upload label{font-family:"Space Grotesk",sans-serif;
+ font-size:14px;font-weight:600;display:block;margin-bottom:8px}
+#screen[data-screen=care] input[type=file]{border:2px dashed var(--page);border-radius:18px;
+ background:var(--page-soft);padding:14px;width:100%;color:var(--ink);font:inherit;font-size:13.5px}
+#screen[data-screen=care] .featured input[type=file]{background:#14271A;color:#EDF5E6;border-color:#B9E86B}
+#screen[data-screen=care] input[type=file]::file-selector-button{font:inherit;font-weight:700;
+ background:#0E1D13;color:#B9E86B;border:0;border-radius:999px;padding:10px 16px;
+ margin-right:12px;cursor:pointer;min-height:44px}
+html[data-theme=dark] #screen[data-screen=care] .care-case.featured{background:#060D08}
+html[data-theme=dark] #screen[data-screen=care] input[type=file]{background:#14342A;color:#EDF5E6}
+@media(max-width:860px){
+ #screen[data-screen=care] .care-head{grid-template-columns:1fr;align-items:start}
+ #screen[data-screen=care] .care-case{grid-template-columns:1fr;gap:16px}
+ #screen[data-screen=care] .care-case.featured{padding:16px}
+ #screen[data-screen=care] .care-photo{aspect-ratio:16/10}
+ #screen[data-screen=care] .care-title{flex-direction:column;gap:6px}
+ #screen[data-screen=care] .care-steps{grid-template-columns:1fr;gap:0;margin-top:18px}
+ #screen[data-screen=care] .care-steps:before{left:7px;right:auto;top:8px;bottom:8px;width:2px;height:auto}
+ #screen[data-screen=care] .care-step{padding:6px 0 6px 30px}
+ #screen[data-screen=care] .care-dot{top:8px}
+ #screen[data-screen=care] .care-actions .btn{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+ #screen[data-screen=care] .care-photo img{transition:none}
+ #screen[data-screen=care] .care-case:hover .care-photo img{transform:none}
+}
+html[data-theme=dark] #screen[data-screen=care] .care-price{color:#5BD0AC}
+html[data-theme=dark] #screen[data-screen=care] .featured .care-price{color:#B9E86B}
