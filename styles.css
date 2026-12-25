@@ -677,3 +677,19 @@ html[data-theme=dark] #rail{background:var(--glass);color:var(--ink)}
 .orbit-core{top:auto;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:baseline;
  background:rgba(24,14,38,.55);padding:6px 14px;border-radius:999px;backdrop-filter:blur(6px)}
 .orbit-core strong{font-size:20px}
+
+/* r26 significant leap: official model + richer depth, transform/opacity only */
+::selection{background:#e4572e;color:#fff}
+.panel{border-radius:22px;transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .35s}
+@media(hover:hover) and (pointer:fine){.panel:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(36,22,49,.14)}.qrow:hover{transform:translateX(4px)}}
+.qrow{transition:transform .3s cubic-bezier(.23,1,.32,1),background .3s}
+.hero-wrap{border-radius:20px;overflow:hidden}
+.hero-shade{background:linear-gradient(180deg,transparent 35%,rgba(24,14,38,.78))}
+.score-ring{box-shadow:0 10px 30px rgba(228,87,46,.35);animation:ringFloat 5s ease-in-out infinite}
+@keyframes ringFloat{50%{transform:translateY(-4px) scale(1.03)}}
+.btn.primary{background:linear-gradient(135deg,#e4572e,#c7431f);color:#fff;box-shadow:0 8px 22px rgba(228,87,46,.28)}
+.official-badge{border-left:5px solid #e4572e;background:linear-gradient(120deg,rgba(228,87,46,.12),rgba(239,234,246,.7))}
+.big{font-size:clamp(34px,5vw,52px);letter-spacing:-.03em}
+#strip{background:linear-gradient(90deg,#241631,#3b2154);color:#fff}
+:focus-visible{outline:3px solid #e4572e;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.score-ring{animation:none}.panel,.qrow{transition:none}}

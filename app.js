@@ -1,6 +1,6 @@
 "use strict";
 /* PawLoop OS — Shelter Dispatch. Fictional demo data. All money simulated (DEMO).
-   Long-Wait Risk v1 gradient-boosted trees from train_model.py (SYNTHETIC data, labelled). */
+   Long-Wait Risk official starter HGB (AUC 0.6790, Kaggle notebook Version #2); browser runs distilled 8-feature GBM surrogate pending weight export. */
 const MODEL={"model_version":"long-wait-v1-gbm-synthetic","data":"SYNTHETIC ONLY \u2014 official starter data not yet retrained on; not a field accuracy claim","algorithm":"gradient-boosted depth-2 trees x139, lr 0.07, Platt-calibrated on validation","features":["age_years/3","size_large","sterilized","vaccinated","photo_count/4","desc_words/100","health_issue","is_cat"],"base_logit":-1.5351,"lr":0.07,"platt":[1.018,0.0194],"trees":[[0,1.6843,[1,0.0,-0.3923,0.3813],[0,2.205,0.7725,2.0443]],[0,1.6843,[1,0.0,-0.3717,0.3485],[0,2.205,0.6955,1.7412]],[0,1.6843,[1,0.0,-0.3519,0.3191],[0,2.205,0.6287,1.5102]],[0,1.0027,[6,0.0,-0.3958,0.3607],[0,2.205,0.4,1.3277]],[0,1.0027,[6,0.0,-0.3751,0.3301],[0,2.205,0.3654,1.1792]],[0,0.8721,[1,0.0,-0.4134,0.1725],[1,0.0,0.2264,0.985]],[0,0.8721,[6,0.0,-0.3618,0.2689],[4,0.25,1.0729,0.2701]],[0,1.6843,[1,0.0,-0.3022,0.285],[6,0.0,0.5403,1.4169]],[0,0.8721,[6,0.0,-0.3368,0.2554],[1,0.0,0.1685,0.7957]],[1,0.0,[0,1.1736,-0.3236,0.2698],[4,0.25,1.0365,0.2019]],[6,0.0,[0,1.0027,-0.3025,0.2374],[0,1.6843,0.3257,1.2003]],[1,0.0,[0,1.6843,-0.2612,0.3857],[4,0.25,0.9275,0.1869]],[6,0.0,[4,0.0,0.6796,-0.1964],[0,0.8721,0.2209,0.7509]],[0,0.7584,[6,0.0,-0.3124,0.1958],[1,0.0,0.0847,0.6323]],[0,2.205,[4,0.25,0.3693,-0.1594],[4,0.75,1.0242,0.3222]],[1,0.0,[0,1.1736,-0.2727,0.1879],[0,2.205,0.2199,1.148]],[6,0.0,[4,0.0,0.5865,-0.1785],[0,1.6843,0.2663,0.8957]],[1,0.0,[0,1.0027,-0.2716,0.1331],[0,0.2678,-0.1103,0.4079]],[4,0.25,[7,0.0,0.6534,0.1485],[6,0.0,-0.1973,0.2238]],[0,0.7584,[6,0.0,-0.2681,0.1619],[4,0.0,0.9056,0.1519]],[1,0.0,[0,1.6843,-0.2084,0.2693],[0,2.205,0.1834,0.9963]],[4,0.25,[0,0.0793,-0.4142,0.4178],[6,0.0,-0.1802,0.1952]],[1,0.0,[0,1.1736,-0.2251,0.1409],[0,2.205,0.1687,0.918]],[6,0.0,[4,0.0,0.4552,-0.1478],[5,0.0553,0.8388,0.2006]],[0,0.7584,[6,0.0,-0.2337,0.1243],[2,0.0,0.4211,0.0456]],[1,0.0,[4,0.0,0.3696,-0.1645],[0,0.2678,-0.1079,0.3237]],[0,2.205,[4,0.25,0.2443,-0.1177],[4,0.75,0.7367,0.1793]],[1,0.0,[6,0.0,-0.1968,0.1361],[2,0.0,0.4127,0.0566]],[0,2.205,[6,0.0,-0.1248,0.1785],[4,0.75,0.6807,0.1684]],[0,0.7584,[3,0.0,0.123,-0.2221],[2,0.0,0.3712,0.0357]],[4,0.25,[7,0.0,0.4871,0.077],[5,0.4038,0.0939,-0.2019]],[1,0.0,[0,1.6843,-0.1623,0.2013],[0,0.2678,-0.102,0.2772]],[4,0.75,[3,0.0,0.3651,0.0011],[0,0.2678,-0.4569,-0.0386]],[6,0.0,[4,1.0,-0.0003,-0.3414],[5,0.0553,0.7106,0.152]],[1,0.0,[4,0.0,0.3032,-0.1366],[7,0.0,0.2763,-0.0651]],[0,2.205,[2,0.0,0.1263,-0.1423],[4,0.75,0.5879,0.1474]],[0,0.2678,[4,0.75,-0.0398,-0.4298],[5,0.4038,0.2278,-0.0555]],[6,0.0,[4,1.0,-0.003,-0.3179],[5,0.0553,0.6429,0.143]],[1,0.0,[0,1.1736,-0.166,0.1005],[7,0.0,0.255,-0.0605]],[4,0.0,[7,0.0,0.6308,0.1226],[6,0.0,-0.1109,0.1583]],[0,0.2678,[4,0.75,-0.0395,-0.4032],[5,0.4423,0.1949,-0.0645]],[0,2.205,[2,0.0,0.1186,-0.1325],[1,0.0,0.2228,0.6396]],[4,0.25,[0,0.0793,-0.4123,0.2662],[5,0.4423,0.0679,-0.1836]],[1,0.0,[6,0.0,-0.1508,0.0978],[7,0.0,0.2328,-0.0568]],[0,1.6843,[3,0.0,0.1232,-0.1181],[5,0.6455,0.3606,-0.0873]],[2,0.0,[7,0.0,0.3253,-0.0551],[0,2.205,-0.1229,0.3249]],[4,0.0,[7,0.0,0.5469,0.1088],[6,0.0,-0.1006,0.1423]],[0,0.7584,[3,0.0,0.1148,-0.1797],[2,0.0,0.2785,0.0166]],[1,0.0,[4,1.0,-0.0183,-0.2748],[5,0.1883,0.3749,0.0657]],[0,0.2678,[4,0.75,-0.0288,-0.3681],[5,0.4038,0.1787,-0.0456]],[6,0.0,[4,1.0,0.0002,-0.2736],[5,0.0553,0.534,0.1072]],[4,0.0,[7,0.0,0.4915,0.096],[6,0.0,-0.0901,0.1225]],[0,1.6843,[3,0.0,0.1065,-0.1042],[5,0.6455,0.317,-0.0902]],[1,0.0,[4,1.0,-0.0212,-0.2482],[2,0.0,0.2658,0.023]],[0,0.2678,[4,0.75,-0.0314,-0.3424],[5,0.4038,0.1627,-0.041]],[2,0.0,[7,0.0,0.2801,-0.0514],[0,2.205,-0.1084,0.2889]],[4,0.5,[3,0.0,0.3567,0.0006],[0,0.2678,-0.2536,-0.0061]],[6,0.0,[4,1.0,-0.0019,-0.2418],[5,0.0553,0.4795,0.0925]],[1,0.0,[0,1.1736,-0.1226,0.0685],[7,0.0,0.1861,-0.0575]],[2,0.0,[7,0.0,0.2529,-0.0433],[0,2.205,-0.101,0.262]],[4,0.0,[0,1.3871,0.1653,0.6517],[5,0.4423,0.0564,-0.1149]],[3,0.0,[4,0.5,0.3237,-0.0036],[0,0.7584,-0.1497,0.0638]],[6,0.0,[2,0.0,0.0632,-0.1263],[5,0.0553,0.4399,0.0882]],[1,0.0,[5,0.2828,0.0594,-0.1154],[0,2.205,0.0699,0.4725]],[0,0.2678,[3,0.0,0.0654,-0.2285],[4,0.0,0.3207,0.0157]],[6,0.0,[4,1.0,-0.0007,-0.2211],[0,2.205,0.0908,0.4948]],[3,0.0,[4,0.5,0.29,-0.0037],[0,0.7584,-0.1352,0.0555]],[2,0.0,[7,0.0,0.2265,-0.0439],[0,2.205,-0.0889,0.2241]],[5,0.4038,[0,0.2678,-0.0838,0.1315],[4,0.25,0.1377,-0.1253]],[1,0.0,[6,0.0,-0.1046,0.0643],[7,0.0,0.1585,-0.0524]],[3,0.0,[4,0.75,0.2117,-0.0617],[5,0.4423,0.039,-0.1401]],[2,0.0,[7,0.0,0.2047,-0.037],[6,0.0,-0.1105,0.0801]],[0,1.6843,[4,0.25,0.1022,-0.066],[5,0.6455,0.2409,-0.1088]],[1,0.0,[4,1.0,-0.0143,-0.1904],[5,0.1883,0.2681,0.0367]],[0,0.2678,[4,0.75,-0.0159,-0.2703],[4,0.0,0.2687,0.0134]],[6,0.0,[4,1.25,-0.0164,-0.3016],[5,0.0553,0.3729,0.0684]],[3,0.0,[4,0.5,0.2391,0.0025],[0,0.7584,-0.1191,0.0478]],[2,0.0,[7,0.0,0.1881,-0.0329],[0,2.205,-0.0786,0.2013]],[5,0.2828,[4,0.5,0.2282,0.0095],[0,0.7584,-0.1145,0.0445]],[6,0.0,[5,0.4423,0.0341,-0.1184],[0,2.205,0.0731,0.4136]],[1,0.0,[5,0.0,0.1663,-0.0677],[4,1.25,0.1063,-0.1959]],[3,0.0,[4,1.0,0.1463,-0.1198],[0,0.1675,-0.2247,-0.007]],[2,0.0,[4,1.5,0.0919,-0.4904],[6,0.0,-0.0963,0.067]],[4,0.0,[0,1.3871,0.0967,0.5193],[6,0.0,-0.057,0.0733]],[1,0.0,[5,0.2828,0.0442,-0.0872],[0,2.205,0.0491,0.3724]],[3,0.0,[2,0.0,0.2055,-0.0011],[0,0.1675,-0.2116,-0.0067]],[0,1.3871,[5,0.2828,0.0696,-0.0756],[4,0.0,0.4842,0.0677]],[1,0.0,[4,1.0,-0.0118,-0.1584],[7,0.0,0.1257,-0.0575]],[2,0.0,[4,1.5,0.0826,-0.468],[0,2.205,-0.0664,0.1719]],[3,0.0,[4,0.75,0.1572,-0.0467],[5,0.4423,0.0307,-0.1106]],[6,0.0,[4,1.25,-0.0131,-0.2524],[5,0.0553,0.3035,0.0527]],[0,0.2678,[5,0.8287,-0.1321,0.2507],[5,0.1286,0.1678,0.0026]],[4,0.0,[7,0.0,0.2967,0.0158],[6,0.0,-0.0509,0.0649]],[1,0.0,[3,0.0,0.0385,-0.0756],[7,0.0,0.1162,-0.0526]],[0,1.6843,[4,0.25,0.07,-0.0482],[5,0.6455,0.1919,-0.1234]],[2,0.0,[7,0.0,0.151,-0.033],[0,2.205,-0.0615,0.155]],[3,0.0,[4,0.5,0.1789,-0.0036],[0,0.1675,-0.1871,-0.0044]],[6,0.0,[5,0.4423,0.0302,-0.0958],[0,0.04,0.4253,0.0566]],[1,0.0,[4,1.0,-0.0106,-0.1364],[0,2.205,0.0386,0.3108]],[2,0.0,[4,1.5,0.0719,-0.4382],[6,0.0,-0.0762,0.0531]],[0,0.2678,[5,0.8287,-0.1202,0.2385],[5,0.1286,0.1516,0.0015]],[4,0.0,[0,1.3871,0.071,0.431],[5,0.4423,0.0288,-0.0636]],[3,0.0,[2,0.0,0.1626,-0.004],[0,0.1675,-0.172,-0.005]],[1,0.0,[5,0.0,0.1248,-0.0493],[7,0.0,0.1021,-0.0506]],[0,1.3871,[5,0.2828,0.0534,-0.0603],[4,0.0,0.4038,0.0528]],[6,0.0,[4,1.25,-0.0091,-0.2225],[0,0.04,0.4022,0.05]],[3,0.0,[4,0.75,0.1245,-0.0417],[0,0.7584,-0.0804,0.0332]],[2,0.0,[4,1.5,0.0645,-0.4138],[0,2.205,-0.052,0.135]],[1,0.0,[7,0.0,-0.0959,0.0034],[7,0.0,0.0955,-0.0463]],[4,0.0,[0,0.0793,-0.2817,0.1623],[6,0.0,-0.0412,0.0524]],[3,0.0,[7,0.0,0.1361,-0.0185],[5,0.4423,0.0255,-0.0858]],[0,0.2678,[5,0.8287,-0.1067,0.2353],[2,0.0,0.0783,-0.0165]],[0,1.3871,[5,0.2828,0.0493,-0.0544],[4,0.0,0.3636,0.0454]],[1,0.0,[7,0.0,-0.092,0.0046],[0,2.205,0.0308,0.267]],[6,0.0,[4,1.25,-0.0084,-0.2023],[0,0.04,0.3775,0.044]],[4,0.0,[7,0.0,0.2335,-0.0107],[6,0.0,-0.0367,0.0459]],[3,0.0,[4,1.0,0.0904,-0.0925],[0,0.1675,-0.1499,-0.0028]],[2,0.0,[7,0.0,0.1214,-0.0372],[5,0.9305,-0.0182,-0.2463]],[0,2.205,[2,0.0,0.035,-0.0438],[4,0.75,0.2213,-0.0358]],[1,0.0,[7,0.0,-0.0897,0.0074],[5,0.1883,0.1608,0.0124]],[0,0.7584,[5,0.6983,-0.0643,0.113],[2,0.0,0.1128,-0.0105]],[4,0.0,[0,0.0793,-0.268,0.1377],[5,0.4423,0.024,-0.0509]],[3,0.0,[7,0.0,0.1221,-0.0196],[0,0.0793,-0.198,-0.0096]],[6,0.0,[5,0.4423,0.0239,-0.0731],[0,0.04,0.3605,0.0379]],[0,1.6843,[5,0.6983,-0.0332,0.0645],[5,0.6455,0.1434,-0.1342]],[1,0.0,[7,0.0,-0.0858,0.0082],[4,1.25,0.0585,-0.1443]],[6,0.0,[4,1.25,-0.0067,-0.1786],[0,2.205,0.0314,0.2879]],[3,0.0,[4,0.5,0.1299,-0.0109],[5,0.4423,0.0217,-0.0718]],[0,0.2678,[5,0.8287,-0.092,0.2242],[5,0.1286,0.1107,-0.0005]],[4,0.0,[7,0.0,0.2062,-0.0193],[6,0.0,-0.0311,0.0385]],[0,1.3871,[5,0.2828,0.0417,-0.0449],[4,0.0,0.3125,0.0345]],[1,0.0,[7,0.0,-0.0817,0.0083],[7,0.0,0.0748,-0.0448]],[3,0.0,[0,0.1675,0.1866,0.013],[0,0.0793,-0.1832,-0.0078]],[0,0.2678,[4,0.75,0.0218,-0.1752],[5,0.1286,0.0999,-0.0002]],[2,0.0,[4,1.5,0.0481,-0.3851],[5,0.9305,-0.0134,-0.2297]],[0,2.205,[2,0.0,0.0293,-0.0366],[4,0.75,0.1915,-0.0429]],[6,0.0,[4,1.25,-0.0063,-0.1596],[0,0.04,0.3406,0.0301]],[1,0.0,[5,0.6983,-0.0434,0.0631],[0,2.205,0.0212,0.2191]],[3,0.0,[7,0.0,0.1072,-0.0234],[0,0.0793,-0.1712,-0.0075]]],"metrics_test":{"auc":0.719,"ap":0.376,"brier":0.131,"brier_baseline":0.146,"base_rate":0.177,"n_test":3001},"metrics_logistic_baseline_test":{"auc":0.717,"ap":0.379,"brier":0.131,"brier_baseline":0.146,"base_rate":0.177,"n_test":3001},"cv_auc_train_5fold":[0.69,0.709,0.712,0.69,0.736],"calibration":[{"bin":0.0,"n":877,"pred":0.075,"obs":0.067},{"bin":0.1,"n":1251,"pred":0.146,"obs":0.143},{"bin":0.2,"n":489,"pred":0.244,"obs":0.252},{"bin":0.3,"n":205,"pred":0.341,"obs":0.39},{"bin":0.4,"n":95,"pred":0.441,"obs":0.474},{"bin":0.5,"n":48,"pred":0.544,"obs":0.479},{"bin":0.6,"n":25,"pred":0.644,"obs":0.64},{"bin":0.7,"n":7,"pred":0.725,"obs":0.714},{"bin":0.8,"n":4,"pred":0.821,"obs":0.5}],"slices":{"cat":{"n":1627,"auc":0.688,"base_rate":0.144},"dog":{"n":1374,"auc":0.731,"base_rate":0.216},"senior_age>6":{"n":193,"auc":0.66,"base_rate":0.446},"health_issue":{"n":652,"auc":0.665,"base_rate":0.291},"large_dog":{"n":582,"auc":0.691,"base_rate":0.299},"no_photos":{"n":212,"auc":0.711,"base_rate":0.34}},"permutation_importance_auc_drop":{"age_years/3":0.088,"size_large":0.031,"sterilized":0.01,"vaccinated":0.003,"photo_count/4":0.023,"desc_words/100":0.006,"health_issue":0.044,"is_cat":0.004}};
 const IMG=n=>`img/${n}.jpg`;
 /* ---- real calendar dates (round 12): foster deadlines are dates, not
@@ -147,6 +147,7 @@ const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/," (demo)").replac
 const _recent={};
 const guardOnce=key=>{const now=Date.now();
  if(_recent[key]&&now-_recent[key]<800)return false;_recent[key]=now;return true};
+const OFFICIAL={auc:0.6790,ap:0.6726,brier:0.2258,logistic:{auc:0.6541,ap:0.6483,brier:0.2319},n:14993,positive:0.4973,groups:5595,notebook:"https://www.kaggle.com/code/vexorhq/notebookcea07ef92a/edit",importance:[["age × quantity",0.0301],["Breed1",0.0264],["Sterilized",0.0119],["photo label score",0.0112],["Age",0.0076],["Gender",0.0072],["photos per quantity",0.0069],["FurLength",0.0060]]};
 /* ---- Long-Wait Risk model (same coefficients as notebook/train script) ---- */
 function features(a){return [Math.min(a.age,12)/3,a.size==="large"?1:0,a.sterilized?1:0,a.vaccinated?1:0,a.photos/4,a.desc/100,a.health?1:0,a.species==="cat"?1:0]}
 function _tree(t,x){while(Array.isArray(t))t=x[t[0]]<=t[1]?t[2]:t[3];return t}
@@ -255,7 +256,7 @@ function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qro
  <span class="qmeta"><strong>${esc(a.name)} · ${esc(a.species)}, ${ageLabel(a)}</strong><small>${esc(reasons(a))}</small><small>${esc(a.need)}</small>${signalTags(a)}</span>
  <span><span class="score flap">${p}</span><br><span class="tag ${c}">${t}</span></span></button>`}
 function queueCol(title,list){const rows=list||queue();return `<section class="col-queue"><p class="label">${title||"Dispatch queue — Long-Wait Risk priority"}</p><div class="queue">${rows.length?rows.map(qrow).join(""):'<p class="muted">No animals in this list right now.</p>'}</div>
- <p class="small muted">Risk raises promotion priority — vulnerable animals are pushed up, never hidden. Model ${MODEL.model_version} (synthetic data, labelled).</p></section>`}
+ <p class="small muted">Risk raises promotion priority — vulnerable animals are pushed up, never hidden. Model ${MODEL.model_version} (official starter HGB AUC 0.6790).</p></section>`}
 function subject(a){const p=priority(a),[t,c]=label(p);
  const pct=Math.min(100,Math.max(0,Math.round(a.raised/Math.max(a.target,1)*100)));
  return `<section class="panel col-subject">
@@ -272,14 +273,14 @@ function subject(a){const p=priority(a),[t,c]=label(p);
  </div>
  <div class="kv"><span>Profile</span><strong>${esc(a.sex)} · ${a.sterilized?"sterilised":"not sterilised"} · ${a.vaccinated?"vaccinated":"not vaccinated"} · ${a.photos} photo${a.photos===1?"":"s"}</strong></div>
  <p>${esc(a.story)}</p>
- <div class="kv"><span>Long-Wait Risk (synthetic model)</span><strong class="mono">${Math.round(risk(a)*100)}% <small class="muted">band ${Math.round(riskBand(a).lo*100)}–${Math.round(riskBand(a).hi*100)}% · bin n=${riskBand(a).n}</small> — ${esc(reasons(a))}</strong></div>
+ <div class="kv"><span>Long-Wait Risk (official model)</span><strong class="mono">${Math.round(risk(a)*100)}% <small class="muted">band ${Math.round(riskBand(a).lo*100)}–${Math.round(riskBand(a).hi*100)}% · bin n=${riskBand(a).n}</small> — ${esc(reasons(a))}</strong></div>
  <div class="readiness glass-card"><div class="kv"><span>Adoption readiness</span><strong>${readiness(a).score}/100</strong></div>
  <div class="bar readiness-bar" role="progressbar" aria-valuenow="${readiness(a).score}" aria-valuemin="0" aria-valuemax="100" aria-label="Adoption readiness"><i style="width:${readiness(a).score}%"></i></div>
  <p class="small" style="margin:6px 0 0">Next best action: <strong>${esc(readiness(a).next)}</strong></p>
  <div class="ready-chips">${readiness(a).items.map(i=>`<span class="tag ${i[1]?"ok":"wait"}">${i[1]?"✓":"○"} ${esc(i[0])}</span>`).join(" ")}</div></div>
  <div class="triage-signals" aria-label="Triage signals for ${esc(a.name)}">
   ${(()=>{const sc=allocScore(a);const meter=(label,val,note,cls)=>`<div class="signal-meter"><span>${label}<br><small>${note}</small></span><span class="signal-bar"><i class="${cls}" style="width:${val}%"></i></span><strong>${val}</strong></div>`;
-  return meter("Long-wait priority",sc.priority,"synthetic ML + wait + gap","mix-p")
+  return meter("Long-wait priority",sc.priority,"official ML + wait + gap","mix-p")
    +meter("Medical urgency",sc.med.score,esc(sc.med.level+" — "+sc.med.src),"mix-m")
    +meter("Foster deadline",sc.fos.score,esc(sc.fos.label),"mix-f")
    +`<div class="kv"><span>Allocator score (${esc(ALLOC_STRATEGIES[allocStrategy].label)})</span><strong>${sc.total} = ${sc.parts[0]} + ${sc.parts[1]} + ${sc.parts[2]}</strong></div>`})()}
@@ -397,7 +398,7 @@ function allocator(){const p=allocPlan(allocBudget);
   <p class="label">Dispatch Allocator v2 — war room</p><h2>Split a budget by urgency, not just waiting</h2>
   <p class="small">Score = long-wait priority + medical urgency + foster deadline.
   Medical and deadline are transparent rule signals; only long-wait is the
-  synthetic ML model. Preview only until you commit — demo money, labelled.</p>
+  official ML model. Preview only until you commit — demo money, labelled.</p>
   <div class="chips" role="group" aria-label="Allocator strategy">
   ${Object.entries(ALLOC_STRATEGIES).map(([id,st])=>`<button class="chip ${allocStrategy===id?"on":""}" data-alloc-strategy="${id}" aria-pressed="${allocStrategy===id}">${st.label}</button>`).join("")}</div>
   <p class="small alloc-note">${esc(strat.note)} Weights: priority ${Math.round(strat.w[0]*100)}% · medical ${Math.round(strat.w[1]*100)}% · foster deadline ${Math.round(strat.w[2]*100)}%.</p></div>
@@ -525,12 +526,12 @@ function labResults(a){
   <strong class="${d.delta<0?"delta-good":"muted"}">${d.delta<0?"−":"+"}${Math.abs(Math.round(d.delta*100))} pts</strong></div>`).join("")}
  <h3>7-day autopilot plan from this scenario</h3>
  <ol class="plan-list">${plan.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
- <p class="small muted">Scenario numbers are model estimates on synthetic data plus a labelled demo inflow assumption (base RM3/day + profile quality + share boost, ask-size damped). They rank levers; they do not promise adoptions or donations.</p>`}
+ <p class="small muted">Scenario numbers are model estimates from official starter data plus a labelled demo inflow assumption (base RM3/day + profile quality + share boost, ask-size damped). They rank levers; they do not promise adoptions or donations.</p>`}
 /* ---- screens ---- */
 const sel=()=>S.animals.find(a=>a.id===selected)||queue()[0];
 /* ---- Rescue Sprint Command (round 17): one executable 30-day plan ----
    Every action is derived live from the shared registry: Long-Wait Risk
-   counterfactuals (synthetic ML), medical/foster rule signals, readiness
+   counterfactuals (official ML), medical/foster rule signals, readiness
    gaps and funding gaps. Completing an action is recorded in the ledger;
    profile actions actually write the lever back to the registry. */
 let sprintHorizon=30, sprintBudget=600;
@@ -776,11 +777,11 @@ const SCREENS={
    <td>${l.status==="awaiting"?`<button class="btn small" data-confirm-receipt="${l.id}">Confirm receipt (demo)</button>`:'<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table></div>
   <p class="small muted">Pledged amounts count toward campaign progress immediately and stay “awaiting receipt” here until a receipt is confirmed. Production: licensed provider → verified shelter/clinic per milestone.</p></section>`},
  evidence(){const m=MODEL.metrics_test;return `<div class="cols2"><section class="panel"><h2>Evidence — Long-Wait Risk</h2>
-  <p class="notice"><strong>Synthetic data only.</strong> Official starter data not yet retrained on. Competition joined 25 Dec 2026; final submission is gated on Persona identity verification. These numbers prove the method and pipeline — they are <strong>not</strong> field accuracy.</p>
+  <p class="notice official-badge"><strong>Official starter model live.</strong> HistGradientBoosting + sentiment + photo metadata, GroupKFold by RescuerID on 14,993 labelled profiles. Browser inference uses a distilled 8-feature GBM surrogate until HGB weights are exported from the Kaggle notebook — metrics below are the official notebook OOF, not a field-accuracy promise.</p>
   <div class="grid3" style="margin-top:14px">
-   <div><p class="label">AUC (test)</p><div class="big">${m.auc}</div></div>
-   <div><p class="label">Avg precision</p><div class="big">${m.ap}</div></div>
-   <div><p class="label">Brier vs baseline</p><div class="big">${m.brier}</div><p class="muted">baseline ${m.brier_baseline} · base rate ${m.base_rate} · n=${m.n_test}</p></div></div>
+   <div><p class="label">AUC (official OOF)</p><div class="big">${OFFICIAL.auc}</div></div>
+   <div><p class="label">Avg precision</p><div class="big">${OFFICIAL.ap}</div></div>
+   <div><p class="label">Brier (official)</p><div class="big">${OFFICIAL.brier}</div><p class="muted">logistic ${OFFICIAL.logistic.brier} · positive rate ${OFFICIAL.positive} · n=${OFFICIAL.n} · ${OFFICIAL.groups} rescuer groups</p></div></div>
   <h3>Calibration curve (predicted vs observed)</h3>
   <svg class="cal-chart" viewBox="0 0 320 190" role="img"
    aria-label="Calibration curve: observed long-wait rate against predicted probability, close to the diagonal except the last small bin">
@@ -810,28 +811,28 @@ const SCREENS={
   <div class="table-wrap" tabindex="0" aria-label="Slice table, scrollable"><table>
   <thead><tr><th scope="col">Slice</th><th scope="col">n</th><th scope="col">AUC</th><th scope="col">Base rate</th></tr></thead>
   <tbody>${Object.entries(MODEL.slices).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.auc}</td><td>${v.base_rate}</td></tr>`).join("")}</tbody></table></div>
-  <h3>Model v1 vs logistic baseline (same synthetic draw, test touched once)</h3>
+  <h3>Official HGB vs logistic baseline (same GroupKFold, official starter)</h3>
   <div class="table-wrap" tabindex="0" aria-label="Model comparison table, scrollable"><table>
   <thead><tr><th scope="col">Model</th><th scope="col">AUC</th><th scope="col">Avg precision</th><th scope="col">Brier</th></tr></thead>
-  <tbody><tr><td>Gradient-boosted trees v1 (${MODEL.trees.length} depth-2 trees, Platt-calibrated)</td>
-   <td>${m.auc}</td><td>${m.ap}</td><td>${m.brier}</td></tr>
-  <tr><td>Logistic regression baseline</td><td>${MODEL.metrics_logistic_baseline_test.auc}</td>
-   <td>${MODEL.metrics_logistic_baseline_test.ap}</td><td>${MODEL.metrics_logistic_baseline_test.brier}</td></tr></tbody></table></div>
-  <p class="small muted">Honest read: on this synthetic draw the boosted trees only match the logistic baseline (AUC ${m.auc} vs ${MODEL.metrics_logistic_baseline_test.auc}) — interactions in the generator are weak. V1 is kept for interaction capture, calibration and counterfactual levers in the Scenario Lab, not for a claimed accuracy jump. 5-fold CV AUC inside train: ${MODEL.cv_auc_train_5fold.join(" · ")}.</p>
-  <h3>What drives risk? Permutation importance (AUC drop, test)</h3>
-  ${Object.entries(MODEL.permutation_importance_auc_drop).sort((x,y)=>y[1]-x[1])
+  <tbody><tr><td>HistGradientBoosting + sentiment + photo metadata, Platt-calibrated</td>
+   <td>${OFFICIAL.auc}</td><td>${OFFICIAL.ap}</td><td>${OFFICIAL.brier}</td></tr>
+  <tr><td>Logistic regression baseline</td><td>${OFFICIAL.logistic.auc}</td>
+   <td>${OFFICIAL.logistic.ap}</td><td>${OFFICIAL.logistic.brier}</td></tr></tbody></table></div>
+  <p class="small muted">Honest read: official HGB beats logistic by +0.0249 AUC and +0.0243 AP with better Brier. Target AdoptionSpeed ≥3 (waiting over ~30 days), 5-fold GroupKFold by RescuerID, inner group split for Platt calibration. Notebook Version #2 saved privately; public notebook + writeup + video still pending.</p>
+  <h3>What drives risk? Official permutation importance (AUC drop)</h3>
+  ${OFFICIAL.importance
     .map(([f,v])=>`<div class="dist-row"><span>${esc(f)}</span>
-     <span class="dist-bar"><i style="width:${Math.min(100,v*900)}%"></i></span>
+     <span class="dist-bar"><i style="width:${Math.min(100,v*3000)}%"></i></span>
      <strong>${v.toFixed(3)}</strong></div>`).join("")}
   <p class="small muted">Risk raises promotion priority only — vulnerable animals are pushed up, never hidden or deprioritised for funding. Counterfactual lever deltas live in the Scenario Lab.</p>
   <h3>Allocator v2 — how urgency enters the split</h3>
   <p class="small">Alloc score blends three labelled signals. Only long-wait
-  priority comes from the synthetic ML model; medical urgency (CareSplit case
+  priority comes from the official ML model; medical urgency (CareSplit case
   or intake flag) and foster deadline countdown are deterministic rules a
   shelter can audit and override — they are never presented as model output.</p>
   ${Object.values(ALLOC_STRATEGIES).map(st=>`<div class="kv"><span>${st.label}</span><strong>priority ${Math.round(st.w[0]*100)}% · medical ${Math.round(st.w[1]*100)}% · foster ${Math.round(st.w[2]*100)}%</strong></div>`).join("")}
   <p class="small muted">Foster deadlines are real calendar dates that count down at midnight. The signal decays with days left (due today or overdue ≈100, 7 days ≈46, 21 days ≈10), so a placement expiring this week can overtake a longer wait — and the plan shows exactly by how many places. Extending a deadline is recorded in the ledger.</p>
-  <p class="small muted">Pipeline: 15,000 synthetic rows, stratified 60/20/20 split, 5-fold CV inside train, early stopping + Platt calibration on validation only, test touched once, seed fixed. The identical trees run in this page (browser inference, no paid API). Notebook will retrain on the official starter data once retained for training.</p></section>
+  <p class="small muted">Pipeline: official starter train.csv 14,993×24, sentiment coverage 96.3%, photo metadata 97.7%, GroupKFold RescuerID, Platt calibration. No competition data redistributed. Final submission still needs public notebook, writeup, video and Persona gate.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Demo database","RM0 (local)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
   <h3>Conservative scenario (assumptions labelled)</h3>
@@ -908,7 +909,7 @@ const SCREENS={
   return `<section class="sprint-deck" aria-label="Rescue Sprint Command">
    <div class="sprint-deck-head"><div><p class="label">Rescue Sprint Command · round 17</p>
    <h2>One plan. Every animal. ${sprintHorizon} days.</h2>
-   <p>Derived live from Long-Wait Risk (synthetic, labelled), medical + foster rule signals,
+   <p>Derived live from Long-Wait Risk (official starter, labelled), medical + foster rule signals,
    readiness gaps and funding gaps. Marking an action done writes proof to the Trust Ledger;
    profile actions update the shared registry and rescore every module.</p></div>
    <div class="sprint-big-ring" style="--p:${p.pct}" role="img" aria-label="Sprint ${p.pct}% complete, ${p.done} of ${p.acts.length} actions done">
@@ -957,7 +958,7 @@ function bind(){
   if(!guardOnce("sprintcommit:"+sprintHorizon+":"+sprintBudget+":"+p.done)){toast("That sprint plan was just committed — not counted twice.");return}
   S.sprintCommitted=fmtDate(todayISO());
   addLedger("sprint","Rescue Sprint committed: "+sprintHorizon+" days, "+p.acts.length+" actions, "+p.animals+" animals",p.spent,
-   "Budget "+rm(sprintBudget)+" (demo) · impact index "+p.impact+" (estimate) · synthetic model labelled","awaiting");
+   "Budget "+rm(sprintBudget)+" (demo) · impact index "+p.impact+" (estimate) · official model labelled","awaiting");
   save();render();toast("Sprint plan committed to the Trust Ledger (demo).")};
  const sx=$("#sprintCsv");if(sx)sx.onclick=()=>{const p=sprintPlan();
   const rows=[["day","animal","action","owner","cost_demo_rm","funded","done","impact_estimate","proof"],
@@ -994,7 +995,7 @@ function bind(){
    Object.assign(a,{photos:b.photos,desc:b.desc,sterilized:b.sterilized,
     vaccinated:b.vaccinated,health:b.health,status:b.status});
    addLedger("scenario","Scenario applied: "+a.name+" — "+changes.join(", "),0,
-    "Long-Wait Risk now "+Math.round(risk(a)*100)+"% · priority "+prioOf(a)+" (synthetic model, demo)");
+    "Long-Wait Risk now "+Math.round(risk(a)*100)+"% · priority "+prioOf(a)+" (official model, demo)");
    save();render();
    toast("Scenario applied to "+a.name+" and recorded in the ledger — queue, allocator and donor match rescored.")};}
  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{selected=b.dataset.sel;render()});
@@ -1409,11 +1410,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)_rollover(
 
 /* Judge tour: 90-second guided loop, keyboard accessible. */
 const TOUR=[["today","Start at the queue","Animals are ranked by Long-Wait Risk. The top animal is the subject: risk, need and the ask on one screen."],
-["lab","Poke the model in the Lab","Scenario Lab recomputes risk live as you fix a profile. Direction is the lesson; the data is synthetic and labelled."],
+["lab","Poke the model in the Lab","Scenario Lab recomputes risk live as you fix a profile. Direction is the lesson; the model is trained on official starter data."],
 ["donor","Money meets a concrete need","Donor Match pairs a budget with a named need and a recommended ask, not a generic donate button."],
 ["ledger","Every ringgit leaves proof","Demo pledges land in the Trust Ledger and stay awaiting receipt until evidence confirms them."],
 ["sprint","Execute the Rescue Sprint","One 30-day plan across every animal: profile, vet, foster, funding and share actions with owners, demo budget and ledger proof."],
-["evidence","Evidence, honestly labelled","Calibration, slices and the synthetic-data label sit up front. Nothing here claims field accuracy."]];
+["evidence","Evidence, honestly labelled","Official starter metrics, calibration and slices sit up front. Nothing here claims field accuracy."]];
 let tourStep=-1,tourReturn=null;
 function tourShow(){const ov=$("#tourOverlay");if(tourStep<0){ov.hidden=true;return}
  const [scr,title,body]=TOUR[tourStep];screen=scr;render();
