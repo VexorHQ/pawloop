@@ -17,7 +17,7 @@
     panel.className = "orbit-panel";
     panel.setAttribute("aria-label", "Dispatch orbit: drag to spin the textured photo ring, tap a tile to open that animal.");
     var tiles = ANIMALS.map(function (a, i) {
-      return '<button type="button" class="orbit-tile" data-orbit="' + a[2] + '" style="--i:' + i + '" aria-label="Open ' + a[1] + ' in the dispatch queue"><img src="img/' + a[0] + '.jpg" alt="" loading="lazy" draggable="false"><span class="orbit-name">' + a[1] + "</span></button>";
+      return '<button type="button" class="orbit-tile" data-orbit="' + a[2] + '" style="--i:' + i + '" aria-label="Open ' + a[1] + ' in the dispatch queue"><img src="img/thumb/' + a[0] + '.jpg" alt="" loading="eager" decoding="async" draggable="false"><span class="orbit-name">' + a[1] + "</span></button>";
     }).join("");
     panel.innerHTML =
       '<div class="orbit-head"><div><h2>Dispatch orbit</h2>' +

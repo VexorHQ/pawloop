@@ -1413,3 +1413,116 @@ html[data-theme=dark] #screen[data-screen=add] .chip:has(input:checked){backgrou
 #screen .table-wrap{-webkit-mask-image:none;mask-image:none}
 /* nomor antrean mode gelap: hijau page terlalu samar di atas gelap */
 html[data-theme=dark] #screen[data-screen=today] .qnum{color:var(--coral-hi)}
+
+/* ---------- r41 bug visual menyeluruh (26 Dec 2026) ----------
+   Koreksi Junes 04:46 WIB: masih banyak bug visual. Audit screenshot
+   15 page x mobile/desktop/dark + terukur 6 viewport. Akar masalah:
+   (1) kalender Foster 7 kolom + alloc-head 300px di aside 350px ->
+       sel Tue+ keluar viewport desktop (terukur right 1593 > 1440);
+   (2) KPI Lab 4 kolom di aside sempit -> teks pecah per kata,
+       kolom Funding terpotong tepi panel;
+   (3) foto hero Donor crop bulu saja, wajah hewan tertutup kartu;
+   (4) tabel Ledger mobile terpotong tanpa petunjuk scroll;
+   (5) orbit: nama tile menimpa label core, tile keluar layar 320px,
+       foto lazy tampil hitam;
+   (6) antrean Today nomor terpotong garis terpilih, tag pill pecah;
+   (7) Care judul kasus kolom sempit, harga melayang;
+   (8) Sprint label Horizon yatim, tombol commit/export tak sejajar;
+   (9) More tile kosong besar, chevron jauh dari label.
+   Tidak ada text dihapus. */
+/* (1) kalender Foster muat di aside */
+#screen .deadline-cal .alloc-head{grid-template-columns:minmax(0,1fr) auto;gap:14px}
+#screen .deadline-cal .cal-summary{text-align:right;min-width:86px}
+#screen .deadline-cal .cal-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#screen .deadline-cal .cal-cell{min-height:92px;padding:8px;min-width:0}
+#screen .deadline-cal .cal-chip{padding:4px 7px 4px 4px;font-size:12px}
+#screen .deadline-cal .cal-chip img{width:22px;height:22px;flex:0 0 22px}
+#screen .deadline-cal .cal-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:560px){#screen .deadline-cal .cal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){#screen .deadline-cal .cal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* (2) KPI Lab/Evidence tidak pecah per kata */
+#screen .lab-results-panel .lab-kpis{grid-template-columns:1fr 1fr;gap:10px}
+#screen .kpi{min-width:0;padding:13px 14px}
+#screen .kpi b{font-size:23px;line-height:1.18;overflow-wrap:break-word}
+#screen .kpi span{letter-spacing:.06em}
+@media(max-width:640px){#screen .lab-kpis{grid-template-columns:1fr 1fr}}
+/* (3) wajah hewan terlihat di hero */
+#screen .donor-hero-img{object-position:50% 66%}
+#screen .hero-img{object-position:50% 34%}
+#screen .donor-card-photo img{object-position:50% 38%}
+/* (4) tabel: scroll jelas, bukan terpotong diam-diam */
+#screen .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#screen .table-wrap table{min-width:560px}
+@media(max-width:640px){
+ #screen .table-wrap table{min-width:520px}
+ #screen th,#screen td{padding:9px 10px}
+}
+/* (5) orbit: core tidak menimpa nama tile, muat 320px */
+#screen .orbit-core{top:2px;bottom:auto;transform:translateX(-50%);
+ background:rgba(6,16,9,.55);border:1px solid rgba(255,255,255,.18);
+ border-radius:999px;padding:5px 14px}
+#screen .orbit-core strong{display:inline;font-size:19px;margin-right:7px}
+#screen .orbit-core span{display:inline}
+@media(max-width:420px){
+ #screen .orbit-tile{width:92px;height:126px;left:-46px;top:-63px;
+  transform:rotateY(calc(var(--i)*45deg)) translateZ(138px)}
+ #screen .orbit-stage{height:248px}
+}
+/* (6) antrean: nomor utuh, tag tidak pecah aneh */
+#screen .qrow{padding-left:16px}
+#screen .qrow.sel:before{left:5px}
+#screen .qnum{min-width:24px}
+#screen .signal-tags .tag{white-space:nowrap}
+#screen .qmeta strong{line-height:1.3}
+/* (7) Care: judul kasus lega, harga sejajar */
+#screen[data-screen=care] .kv{align-items:flex-start}
+#screen[data-screen=care] .kv>span{flex:1 1 auto}
+#screen[data-screen=care] .kv>strong{flex:0 0 auto;text-align:right}
+/* (8) Sprint: kontrol sejajar */
+#screen .sprint-controls{align-items:flex-end}
+#screen .sprint-controls .btn{min-height:46px}
+#screen .sprint-route circle{fill:var(--coral-hi);stroke:rgba(6,16,9,.5);stroke-width:1}
+/* (9) More: tile tidak kosong melompong */
+#screen[data-screen=more] .qrow{min-height:104px}
+@media(min-width:901px){#screen[data-screen=more] .qrow{min-height:112px}}
+/* Foster: Accept/Decline sejajar lebar masuk akal */
+#screen[data-screen=foster] .btn{max-width:100%}
+/* kv nilai panjang tidak menekan label jadi kolom sempit */
+#screen .kv>span{min-width:0}
+#screen .kv>strong{overflow-wrap:break-word}
+/* gambar belum termuat: latar lembut, bukan hitam */
+#screen img{background:var(--card-2)}
+#screen .orbit-tile img,#screen .hero-img,#screen .donor-hero-img{background:var(--plum)}
+/* r41b: chip kalender nama utuh, wajah Donor mobile, tabel Ledger utuh */
+#screen .deadline-cal .cal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#screen .deadline-cal .cal-chip{min-height:36px}
+#screen .deadline-cal .cal-chip span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+@media(max-width:640px){
+ #screen .donor-hero-img{height:540px;margin-top:-86px}
+ #screen .table-wrap{overflow-x:visible}
+ #screen .table-wrap table{min-width:0;table-layout:fixed;width:100%}
+ #screen th,#screen td{white-space:normal;overflow-wrap:anywhere;padding:8px 6px;font-size:11.5px;line-height:1.35}
+ #screen th{font-size:10px;letter-spacing:.04em}
+ #screen td .tag{white-space:normal;text-align:center}
+ #screen td .btn.small{padding:6px 7px;font-size:11.5px;white-space:normal;line-height:1.3}
+}
+/* r41c: kartu Donor di bawah foto (wajah terlihat), tabel scroll jelas */
+#screen .donor-hero{display:flex;flex-direction:column}
+#screen .donor-hero-img{height:340px;object-position:50% 56%}
+#screen .donor-hero-shade{height:340px;bottom:auto}
+#screen .donor-hero-card{position:relative;left:auto;right:auto;bottom:auto;margin:-54px 16px 16px}
+@media(max-width:640px){
+ #screen .donor-hero-img{height:300px;margin-top:0;object-position:50% 58%}
+ #screen .donor-hero-shade{height:300px}
+ #screen .donor-hero-card{margin:-46px 12px 12px}
+ /* tabel Ledger: scroll horizontal disengaja + kolom pertama menempel */
+ #screen .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;
+  box-shadow:inset -18px 0 18px -18px rgba(18,32,22,.45)}
+ #screen .table-wrap table{min-width:600px;table-layout:auto}
+ #screen th,#screen td{white-space:nowrap;overflow-wrap:normal;padding:10px 12px;font-size:13px}
+ #screen th:first-child,#screen td:first-child{position:sticky;left:0;z-index:1;
+  background:var(--card);box-shadow:6px 0 10px -8px rgba(18,32,22,.5)}
+ #screen th:first-child{background:var(--card-2)}
+ #screen td .tag{white-space:nowrap}
+ #screen td .btn.small{white-space:nowrap;padding:7px 10px;font-size:12.5px}
+}

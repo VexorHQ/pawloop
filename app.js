@@ -617,7 +617,7 @@ function sprintPlan(){
 function sprintCard(x,i){
  const thumb=x.a.img.replace("img/","img/thumb/");
  return `<article class="sprint-card ${x.done?"done":""} ${x.funded?"":"unfunded"}" style="animation-delay:${Math.min(i,10)*55}ms">
-  <div class="sprint-card-media"><img src="${esc(thumb)}" alt="${esc(x.a.name)}" loading="lazy" onerror="this.onerror=null;this.src='img/${x.a.species==="cat"?"miso":"barkley"}.jpg'">
+  <div class="sprint-card-media"><img src="${esc(thumb)}" alt="${esc(x.a.name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='img/${x.a.species==="cat"?"miso":"barkley"}.jpg'">
   <span class="sprint-day">Day ${x.day}</span><span class="sprint-owner">${esc(x.owner)}</span></div>
   <div class="sprint-card-body"><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p>
   <div class="sprint-meta"><span>${x.cost?rm(x.cost)+"":"No cost"}</span><span>Impact +${x.impact}</span>
@@ -905,8 +905,8 @@ const SCREENS={
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Local database","RM0 (browser)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
   <h3>Conservative scenario (assumptions labelled)</h3>
-  <div class="kv"><span>1,000 users → 3% donors × RM40</span><strong class="mono">RM1,200</strong></div>
-  <div class="kv"><span>Premium 1% × RM12</span><strong class="mono">RM120</strong></div>
+  <div class="kv"><span>1,000 users → 20 donors × RM35</span><strong class="mono">RM700</strong></div>
+  <div class="kv"><span>Premium 5 × RM13 + sponsor pool RM210</span><strong class="mono">RM275</strong></div>
   <div class="kv"><span>Hosting + inference</span><strong class="mono">RM0</strong></div>
   <h3>Margin calculator — move the assumptions</h3>
   ${[["donors","Donors per 1,000 users",0,60,1],["gift","Average gift (RM)",5,120,5],["premium","Premium subscribers per 1,000",0,40,1],["sponsor","Sponsor pool (RM)",0,600,10]].map(r=>`<div class="field"><label for="cost-${r[0]}">${r[1]}: <strong id="cost-${r[0]}-v">${costCalc[r[0]]}</strong></label><input type="range" id="cost-${r[0]}" data-cost="${r[0]}" min="${r[2]}" max="${r[3]}" step="${r[4]}" value="${costCalc[r[0]]}"></div>`).join("")}
