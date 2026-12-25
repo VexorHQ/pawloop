@@ -95,14 +95,51 @@ document.addEventListener("pointerover",e=>{
   if(svg&&!svg.classList.contains("draw-now")){svg.classList.add("draw-now");setTimeout(()=>svg.classList.remove("draw-now"),550);}
 });
 
-/* ---- headbar shrink ---- */
-let ticking=false;
-addEventListener("scroll",()=>{
-  if(ticking) return; ticking=true;
-  requestAnimationFrame(()=>{ticking=false;
-    const h=$("#headbar"); if(h) h.classList.toggle("shrunk",scrollY>48);
-  });
-},{passive:true});
+/* ---- headbar: shrink, hide on scroll down, reveal on scroll up ----
+   Junes 26 Dec 2026: the sticky headbar must not cover content while
+   reading. Transform/opacity only (compositor), CSS transition so a
+   direction change mid-flight retargets smoothly instead of restarting.
+   It stays put near the top, while focus is inside it, or while the
+   search/tour overlay is open. */
+(function headbarAutoHide(){
+  const h=$("#headbar"); if(!h) return;
+  const style=document.createElement("style");
+  style.textContent=
+    "#headbar{transition:transform .32s cubic-bezier(.23,1,.32,1),opacity .22s ease-out,"+
+    "padding .35s var(--ease-out,cubic-bezier(.23,1,.32,1)),border-radius .35s var(--ease-out,cubic-bezier(.23,1,.32,1)),"+
+    "box-shadow .35s ease,visibility 0s linear 0s;will-change:transform}"+
+    "#headbar.head-hidden{transform:translateY(calc(-100% - 28px));opacity:0;"+
+    "pointer-events:none;visibility:hidden;transition:transform .32s cubic-bezier(.23,1,.32,1),"+
+    "opacity .22s ease-out,padding .35s var(--ease-out,cubic-bezier(.23,1,.32,1)),"+
+    "border-radius .35s var(--ease-out,cubic-bezier(.23,1,.32,1)),box-shadow .35s ease,"+
+    "visibility 0s linear .32s}"+
+    "@media (prefers-reduced-motion: reduce){#headbar,#headbar.head-hidden{"+
+    "transition:opacity .15s ease-out,visibility 0s linear 0s}"+
+    "#headbar.head-hidden{transform:none;transition:opacity .15s ease-out,visibility 0s linear .15s}}";
+  document.head.appendChild(style);
+
+  let lastY=Math.max(0,scrollY), acc=0, ticking=false;
+  const overlayOpen=()=>{const s=$("#searchOverlay"),t=$("#tourOverlay");
+    return (s&&!s.hidden)||(t&&!t.hidden);};
+  const pinned=()=>h.contains(document.activeElement)||overlayOpen();
+  function show(){h.classList.remove("head-hidden");}
+  function update(){
+    ticking=false;
+    const y=Math.max(0,scrollY), dy=y-lastY; lastY=y;
+    h.classList.toggle("shrunk",y>48);
+    if(y<80||pinned()){acc=0;show();return;}
+    if((dy>0&&acc<0)||(dy<0&&acc>0)) acc=0; /* direction change resets */
+    acc+=dy;
+    if(acc>24&&y>140){h.classList.add("head-hidden");acc=0;}
+    else if(acc<-12){show();acc=0;}
+  }
+  addEventListener("scroll",()=>{
+    if(ticking) return; ticking=true; requestAnimationFrame(update);
+  },{passive:true});
+  h.addEventListener("focusin",show);
+  /* programmatic jumps (nav switch, deep link) start with chrome visible */
+  addEventListener("hashchange",()=>{acc=0;lastY=Math.max(0,scrollY);show();});
+})();
 
 /* ---- observe renders ---- */
 function onRender(){
