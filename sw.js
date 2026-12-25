@@ -1,8 +1,8 @@
 "use strict";
 /* PawLoop OS service worker — offline app shell. Bump VERSION on each deploy. */
-const VERSION = "pawloop-v30";
+const VERSION = "pawloop-v31";
 const CORE = [
-  ".", "index.html", "styles.css", "app.js", "enhancements.js", "texture3d.js", "shaped3d.js", "manifest.webmanifest",
+  ".", "index.html", "styles.css", "official-model.js", "app.js", "enhancements.js", "texture3d.js", "shaped3d.js", "manifest.webmanifest",
   "fonts/spacegrotesk-var.woff2", "fonts/ibmplexsans-var.woff2",
   "fonts/ibmplexmono-400.woff2", "fonts/ibmplexmono-600.woff2",
   "icons/icon-192.png", "icons/icon-512.png",

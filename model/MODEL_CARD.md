@@ -1,19 +1,19 @@
 # Model Card — PawLoop Long-Wait Risk v2 (official starter retrain)
 
-**Status 26 Dec 2026 r27: official HGB trained in Kaggle notebook Version #2
-(AUC 0.6790 / AP 0.6726 / Brier 0.2258, GroupKFold RescuerID). Exact
-in-browser HGB inference engine shipped in app.js (hgbRisk, categorical +
-missing handling, unit-tested); weight export script ready in
-export_hgb_weights.py — run it in the notebook and embed OFFICIAL_MODEL
-to replace the labelled surrogate. Until then metrics are official OOF,
-browser inference is the distilled surrogate, labelled in the UI.**
-The Kaggle account has joined PetFinder.my — AI Fur Good and accepted the
-rules; the starter mount still has to be verified in a logged-in session,
-and final submission / public notebook publication is gated on the account
-holder's Kaggle identity verification (Persona). The live web app still
-runs `long-wait-v1-gbm-synthetic`, labelled synthetic. Nothing in this card
-is a field-accuracy claim until the official run below is executed and its
-`report.json` is recorded here.
+**Status 26 Dec 2026: official HGB trained in Kaggle notebook Version #2
+(AUC 0.6790 / AP 0.6726 / Brier 0.2258, GroupKFold by RescuerID) and its
+exact exported weights are now embedded in the web app.** The notebook export
+`model_official.json` (497,453 bytes, 109 trees, 6,649 nodes) is kept in this
+folder; `build_official_model_js.py` converts it losslessly to the compact
+`../official-model.js` the browser loads before `app.js`. Browser inference
+runs all 109 trees with the exported baseline and mean-fold Platt calibration
+(coef 0.6579, intercept -0.0586). The web profile does not collect every one
+of the 55 training inputs: breed, colour, state, sentiment and photo-metadata
+fields take the exported training median/mode, the same imputation the
+notebook pipeline applies to missing values. Metrics are official notebook
+OOF, not a field-accuracy promise. Final submission / public notebook
+publication remains gated on the account holder's Kaggle identity
+verification (Persona).
 
 ## Intended use
 Prioritise fundraising, foster placement and profile coaching toward
@@ -40,14 +40,15 @@ override always wins over the score.
   its biases. The model directs *more* support to predicted long-waiters.
 
 ## Features
-Web model (shipped to browser, identical trees in `app.js`): age, large
-size, sterilized, vaccinated, photo count, description words, health
-issue, is-cat — mapped from official columns in `features_web()`. Unknown
-codes (0 = not specified, 3 = not sure) collapse to 0 in these binaries;
-that information loss is a known limitation.
-Extended reference model (notebook only): + gender, maturity, fur length,
-dewormed, quantity, fee, video count, name presence, breed-mix, colour
-count, state and breed codes as categoricals.
+Shipped browser model: the full extended HGB — 41 numeric inputs
+(age, quantity, fee, video/photo counts, sentiment, photo metadata, name and
+description text features, keyword flags, photo-per-quantity, age×quantity)
+plus 14 categorical inputs (type, breed 1/2, gender, colours, maturity, fur
+length, vaccinated, dewormed, sterilized, health, state), one-hot encoded to
+169 transformed features with infrequent-category grouping. The PawLoop
+profile supplies species, age, sex, size, sterilized, vaccinated, health,
+photo count, description words and story keywords; every other input is
+median/mode-imputed from the export, labelled in the Evidence page.
 
 ## Validation protocol
 - GroupKFold(5) by `RescuerID`, balanced greedy assignment, zero group
@@ -85,7 +86,12 @@ refusal without `--official-confirmed` verified.
    verification by the account holder.
 
 ## Limitations
-Historical bias inherited; unknown-code collapse in web features; no
-image/sentiment features yet (starter folders unverified); calibration
-fit on OOF; breed/state only in the reference model; score is a
-prioritisation aid with uncertainty bands in the app, not a promise.
+Historical bias inherited; Platt calibration is the mean of fold calibrators
+fit on OOF predictions (mild optimism possible); the shipped trees train on
+all rows while OOF metrics describe the validation protocol; web profiles
+impute breed/colour/state/sentiment/photo-metadata at training median/mode,
+so browser scores are exact for the mapped+imputed input, not for a fully
+observed listing; description length is approximated from the profile word
+count; the calibration chart in the app still shows the legacy synthetic
+bins and is not the official model's calibration; score is a prioritisation
+aid, not a promise.
