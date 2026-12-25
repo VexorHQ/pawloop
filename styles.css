@@ -693,3 +693,24 @@ html[data-theme=dark] #rail{background:var(--glass);color:var(--ink)}
 #strip{background:linear-gradient(90deg,#241631,#3b2154);color:#fff}
 :focus-visible{outline:3px solid #e4572e;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.score-ring{animation:none}.panel,.qrow{transition:none}}
+
+/* r27 Mission Control */
+.mc{margin-bottom:16px;background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--coral) 7%,var(--card)))}
+.mc-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mc-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+@media(max-width:760px){.mc-grid{grid-template-columns:1fr}}
+.mc-bars{display:flex;align-items:flex-end;gap:10px;height:128px;padding-top:8px}
+.mc-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.mc-bar span{width:100%;max-width:56px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,var(--coral),color-mix(in srgb,var(--coral) 55%,var(--plum,#241631)));transform-origin:bottom;animation:mcGrow .7s cubic-bezier(.23,1,.32,1) both}
+.mc-bar:nth-child(2) span{animation-delay:.06s}.mc-bar:nth-child(3) span{animation-delay:.12s}
+.mc-bar:nth-child(4) span{animation-delay:.18s}.mc-bar:nth-child(5) span{animation-delay:.24s}
+.mc-bar small{text-align:center;color:var(--muted);line-height:1.25}
+@keyframes mcGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.mc-act{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+.mc-act:last-child{border-bottom:0}
+.mc-act img{border-radius:14px;object-fit:cover}
+.mc-act .qmeta{flex:1;min-width:0}
+@media(prefers-reduced-motion:reduce){.mc-bar span{animation:none}}
+.mc-act .btn{flex:0 0 auto;width:auto;white-space:nowrap}
+.mc-act .qmeta{min-width:120px}
+@media(max-width:560px){.mc-act{flex-wrap:wrap}.mc-act .btn{margin-left:66px}}

@@ -151,7 +151,23 @@ const OFFICIAL={auc:0.6790,ap:0.6726,brier:0.2258,logistic:{auc:0.6541,ap:0.6483
 /* ---- Long-Wait Risk model (same coefficients as notebook/train script) ---- */
 function features(a){return [Math.min(a.age,12)/3,a.size==="large"?1:0,a.sterilized?1:0,a.vaccinated?1:0,a.photos/4,a.desc/100,a.health?1:0,a.species==="cat"?1:0]}
 function _tree(t,x){while(Array.isArray(t))t=x[t[0]]<=t[1]?t[2]:t[3];return t}
-function risk(a){const x=features(a);let z=MODEL.base_logit;
+/* Exact official HGB inference: paste exported weights (model/export_hgb_weights.py,
+   run in the Kaggle notebook) as OFFICIAL_MODEL to replace the surrogate.
+   Node: [feature,threshold,left,right,value,missingLeft,isLeaf,isCat,catWords...] */
+const OFFICIAL_MODEL=null;
+function officialFeatures(a){return [Math.log1p(Math.min(a.age,15)*12),a.species==="cat"?1:0,
+ a.gender==="male"?1:a.gender==="female"?2:3,{small:1,medium:2,large:3}[a.size]||2,
+ a.fur==="short"?1:a.fur==="medium"?2:3,a.vaccinated?1:2,a.dewormed?1:2,
+ a.sterilized?1:2,a.health?2:1,1,0,0,a.photos,a.desc,a.name?1:0,0,0,0,0,0]}
+function _hgbTree(nodes,x){let i=0;for(;;){const n=nodes[i];if(n[6])return n[4];
+ const v=x[n[0]];if(v==null||Number.isNaN(v)){i=n[5]?n[2]:n[3];continue}
+ if(n[7]){const c=Math.round(v),w=n[8+Math.floor(c/32)]||0;i=((w>>>(c%32))&1)?n[2]:n[3]}
+ else i=v<=n[1]?n[2]:n[3]}}
+function hgbRisk(a){const x=officialFeatures(a);let z=OFFICIAL_MODEL.baseline;
+ for(const t of OFFICIAL_MODEL.trees)z+=_hgbTree(t,x);
+ const p=OFFICIAL_MODEL.platt||[1,0];return 1/(1+Math.exp(-(p[0]*z+p[1])))}
+function risk(a){if(OFFICIAL_MODEL)return hgbRisk(a);
+ const x=features(a);let z=MODEL.base_logit;
  for(const t of MODEL.trees)z+=MODEL.lr*_tree(t,x);
  return 1/(1+Math.exp(-(MODEL.platt[0]*z+MODEL.platt[1])))}
 /* Counterfactual deltas: risk change if one lever is pulled, model-only. */
@@ -593,8 +609,22 @@ function sprintCard(x,i){
   <button class="btn small ${x.done?"":"primary"}" data-sprint-toggle="${esc(x.id)}" aria-pressed="${x.done}">
    ${x.done?"Done — recorded ✓ (tap to reopen)":"Mark done + record"}</button></div></article>`;
 }
+function missionControl(){const q=queue();const buckets=[0,0,0,0,0];
+ q.forEach(a=>buckets[Math.min(4,Math.floor(risk(a)*5))]++);
+ const max=Math.max(...buckets,1);
+ const acts=q.slice(0,3).map(a=>{const rd=readiness(a);const give=capped(a,ask(a));
+  return `<div class="mc-act"><img src="${esc(a.img.replace("img/","img/thumb/"))}" alt="" loading="lazy" width="54" height="54" onerror="this.onerror=null;this.src='img/miso.jpg'">
+  <span class="qmeta"><strong>${esc(a.name)} — next best action</strong><small>${esc(rd.next)} · readiness ${rd.score}/100 · risk ${Math.round(risk(a)*100)}%</small></span>
+  ${give>0?`<button class="btn small primary" data-fund="${a.id}" data-amt="${give}" data-what="next best action">Fund ${rm(give)} (demo)</button>`:'<span class="tag ok">Fully funded</span>'}</div>`}).join("");
+ return `<section class="panel mc" aria-label="Mission control"><div class="mc-head"><h2>Mission control</h2>
+  <span class="tag ${OFFICIAL_MODEL?"ok":"push"}">${OFFICIAL_MODEL?"Exact official HGB inference":"Official metrics · surrogate inference"}</span></div>
+  <div class="mc-grid"><div><p class="label">Long-Wait Risk distribution — whole queue</p>
+  <div class="mc-bars" role="img" aria-label="Risk buckets ${buckets.join(", ")}">${buckets.map((b,i)=>
+   `<div class="mc-bar"><span style="height:${Math.round(12+88*b/max)}%"></span><small>${i*20}–${i*20+20}%<br>${b}</small></div>`).join("")}</div>
+  <p class="small muted">Live from the model over ${q.length} animals. High risk = more push, never less care.</p></div>
+  <div><p class="label">Next best actions — top of queue</p>${acts}</div></div></section>`}
 const SCREENS={
- today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${sprintTeaser()}${deadlineCalendar()}${allocator()}
+ today(){const a=sel();return `${missionControl()}<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${sprintTeaser()}${deadlineCalendar()}${allocator()}
   <section class="panel" style="margin-top:16px"><h2>Today by role — ${esc(role)}</h2><div class="grid3">
   ${[["Shelter","Push queue #1, approve the ask, upload a receipt"],["Donor","Fund a concrete need that fits your budget"],["Foster","Accept a match; the kit is sponsor-funded"],["Judge","Add a fresh animal and watch score, ask and match change"],["Community","Finish a quest to open the sponsor pool"],["Premium","Pet Passport allocation flows to the shelter pool"]].map(([r,t])=>`<div><p class="label">${r}</p><p>${t}</p></div>`).join("")}
   </div></section>`},
@@ -777,7 +807,7 @@ const SCREENS={
    <td>${l.status==="awaiting"?`<button class="btn small" data-confirm-receipt="${l.id}">Confirm receipt (demo)</button>`:'<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table></div>
   <p class="small muted">Pledged amounts count toward campaign progress immediately and stay “awaiting receipt” here until a receipt is confirmed. Production: licensed provider → verified shelter/clinic per milestone.</p></section>`},
  evidence(){const m=MODEL.metrics_test;return `<div class="cols2"><section class="panel"><h2>Evidence — Long-Wait Risk</h2>
-  <p class="notice official-badge"><strong>Official starter model live.</strong> HistGradientBoosting + sentiment + photo metadata, GroupKFold by RescuerID on 14,993 labelled profiles. Browser inference uses a distilled 8-feature GBM surrogate until HGB weights are exported from the Kaggle notebook — metrics below are the official notebook OOF, not a field-accuracy promise.</p>
+  <p class="notice official-badge"><strong>Official starter model live.</strong> HistGradientBoosting + sentiment + photo metadata, GroupKFold by RescuerID on 14,993 labelled profiles. Browser inference ${OFFICIAL_MODEL?"runs the exact exported HGB trees":"uses a distilled 8-feature GBM surrogate until HGB weights are exported from the Kaggle notebook (export script ready in model/)"} — metrics below are the official notebook OOF, not a field-accuracy promise.</p>
   <div class="grid3" style="margin-top:14px">
    <div><p class="label">AUC (official OOF)</p><div class="big">${OFFICIAL.auc}</div></div>
    <div><p class="label">Avg precision</p><div class="big">${OFFICIAL.ap}</div></div>

@@ -1,6 +1,12 @@
 # Model Card — PawLoop Long-Wait Risk v2 (official starter retrain)
 
-**Status 26 Dec 2026: pipeline ready, NOT yet retrained on official data.**
+**Status 26 Dec 2026 r27: official HGB trained in Kaggle notebook Version #2
+(AUC 0.6790 / AP 0.6726 / Brier 0.2258, GroupKFold RescuerID). Exact
+in-browser HGB inference engine shipped in app.js (hgbRisk, categorical +
+missing handling, unit-tested); weight export script ready in
+export_hgb_weights.py — run it in the notebook and embed OFFICIAL_MODEL
+to replace the labelled surrogate. Until then metrics are official OOF,
+browser inference is the distilled surrogate, labelled in the UI.**
 The Kaggle account has joined PetFinder.my — AI Fur Good and accepted the
 rules; the starter mount still has to be verified in a logged-in session,
 and final submission / public notebook publication is gated on the account
