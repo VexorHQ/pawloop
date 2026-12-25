@@ -625,7 +625,7 @@ function missionControl(){const q=queue();const buckets=[0,0,0,0,0];
   <div><p class="label">Next best actions — top of queue</p>${acts}</div></div></section>`}
 const SCREENS={
  today(){const a=sel();return `${missionControl()}<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${sprintTeaser()}${deadlineCalendar()}${allocator()}
-  <section class="panel" style="margin-top:16px"><h2>Today by role — ${esc(role)}</h2><div class="grid3">
+  <section class="panel role-panel" style="margin-top:16px"><h2>Today by role — ${esc(role)}</h2><div class="grid3">
   ${[["Shelter","Push queue #1, approve the ask, upload a receipt"],["Donor","Fund a concrete need that fits your budget"],["Foster","Accept a match; the kit is sponsor-funded"],["Judge","Add a fresh animal and watch score, ask and match change"],["Community","Finish a quest to open the sponsor pool"],["Premium","Pet Passport allocation flows to the shelter pool"]].map(([r,t])=>`<div><p class="label">${r}</p><p>${t}</p></div>`).join("")}
   </div></section>`},
  triage(){const a=sel();return `<div class="cols">${queueCol("Registry — every animal, one profile")}${subject(a)}

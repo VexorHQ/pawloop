@@ -811,3 +811,69 @@ html[data-theme=dark] #rail{background:var(--glass);color:var(--ink)}
  .donor-card-photo img{height:210px}}
 @media(prefers-reduced-motion:reduce){
  .donor-hero-img{animation:none}.donor-card,.donor-card-photo img{transition:none}}
+
+/* ---------- r29 kurangi bingkai teks berlebihan (26 Dec 2026) ----------
+   Koreksi Junes: JANGAN hilangkan semua bingkai. Panel utama, kartu foto,
+   checkout, hero glass, war-room, orbit tetap berbingkai demi keterbacaan.
+   Yang dikurangi: kotak bersarang di dalam panel (baris antrean, KPI,
+   sel kalender, sel wilayah, baris allocator, receipt, tabel, readiness)
+   dan strip gelap penuh. Hierarki diganti ruang + garis rambut + tipografi. */
+/* strip: teks dispatch polos, bukan blok gelap */
+#strip{background:transparent;color:var(--muted);padding:0 4px}
+#strip .dispatch-clock{color:var(--coral)}
+/* antrean: baris terbuka di dalam panel, bukan kartu di dalam kartu */
+.qrow{border:0;border-radius:16px;background:transparent;box-shadow:none;padding:10px 8px}
+.qrow:hover{border-color:transparent;background:var(--card-2)}
+.qrow.sel{background:var(--coral-soft);box-shadow:none}
+.qrow.sel:before{top:10px;bottom:10px}
+.queue{gap:2px}
+/* KPI: angka terbuka, bukan lima kotak */
+.kpi,.sprint-kpi{background:transparent;border:0;box-shadow:none;border-radius:0;
+ padding:6px 4px 10px;border-top:3px solid var(--coral)}
+.kpi:hover{transform:none;border-color:var(--coral)}
+/* readiness + notice + badge: tanpa kotak bersarang */
+.readiness{background:transparent;border:0;border-radius:0;padding:10px 0 2px}
+.notice{border:0;border-left:4px solid var(--amber);border-radius:0 14px 14px 0}
+.official-badge{border-left:0;background:transparent;padding-left:0}
+/* kv: garis rambut saja, bukan putus-putus */
+.kv{border-bottom:1px solid var(--line)}
+/* kalender + wilayah: sel terbuka */
+.cal-cell{border:0;background:transparent;border-radius:0;padding:8px 6px;min-height:92px}
+.cal-cell.today{background:transparent;box-shadow:inset 0 3px 0 var(--coral)}
+.cal-chip{border:0;background:var(--card-2)}
+.region-cell{border:0;background:transparent;border-radius:0;padding:10px 6px;
+ border-top:3px solid var(--line)}
+.region-cell:hover{transform:none;border-color:var(--coral)}
+.region-cell.hot{background:transparent;border-top-color:var(--coral)}
+.region-cell.hot .surge{color:var(--coral)}
+.colony-card{border:0;background:transparent;border-radius:0;padding:8px 2px;
+ border-top:1px solid var(--line)}
+.colony-card.surge{border-top:3px solid var(--coral)}
+/* allocator: panggung war-room tetap, baris + budget terbuka */
+.alloc-budget{background:transparent;border:0;border-radius:0;padding:4px 0}
+.alloc-row{background:transparent;border:0;border-radius:0;padding:10px 2px;
+ border-bottom:1px solid rgba(255,255,255,.14)}
+.alloc-row:last-child{border-bottom:0}
+/* donor: kartu foto + checkout tetap; receipt + filter bersarang dikurangi */
+.donor-receipt{background:transparent;border:0;border-radius:0;padding:6px 0}
+.donor-filters{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* tabel: tanpa bingkai luar, header polos */
+.table-wrap{border:0;border-radius:0}
+th{background:transparent}
+/* sprint: kartu aksi tetap (foto+aksi), meta tetap pill */
+.sprint-card{box-shadow:none}
+/* poster: foto tetap, tanpa bingkai ganda */
+.poster{border:0;box-shadow:none}
+.poster img{border-radius:var(--r-l)}
+/* panel utama tetap, bayangan dilembutkan agar tidak terasa kotak berat */
+.panel{box-shadow:0 1px 2px rgba(43,27,64,.04)}
+@media(hover:hover) and (pointer:fine){.panel:hover{box-shadow:0 10px 30px -18px rgba(43,27,64,.22)}}
+html[data-theme=dark] .panel{box-shadow:0 1px 2px rgba(0,0,0,.3)}
+@media(max-width:860px){.qrow{padding:10px 6px}.kpi{padding-top:8px}}
+.sprint-deck .sprint-kpi{color:#fff}
+.sprint-deck .sprint-kpi span{color:#C9B6E4}
+/* contoh Junes: Today by role tanpa bingkai */
+.role-panel{background:transparent;border:0;box-shadow:none;border-radius:0;padding:10px 4px}
+@media(hover:hover) and (pointer:fine){.role-panel:hover{transform:none;box-shadow:none}}
+.role-panel .grid3{gap:22px}
+html[data-theme=dark] .role-panel{box-shadow:none}
