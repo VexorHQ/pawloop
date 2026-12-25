@@ -1741,3 +1741,8 @@ html[data-theme=dark] #screen aside.panel:not(.donor-checkout){
 #screen[data-screen=more] .qrow:nth-child(1){background:#0E1D13}
 #screen[data-screen=more] .qrow:nth-child(6){background:var(--mint-soft)}
 #screen[data-screen=more] .qrow:nth-child(13){background:#B9E86B}
+
+/* r44 dispatch queue: skor persis, baris tidak bergeser saat dipilih */
+.qscore{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.col-queue .qrow,.col-queue .qrow.motion-in{animation:none}
+.col-subject{scroll-margin-top:96px}
