@@ -49,7 +49,9 @@ const SEED=()=>({
 let S; try{S=JSON.parse(localStorage.getItem("pawloop"))}catch(e){S=null}
 if(!S||!Array.isArray(S.animals)||!S.animals.length||!Array.isArray(S.ledger)||!Array.isArray(S.quests)){S=SEED()}
 S.fosters=S.fosters||SEED().fosters;S.colonies=S.colonies||SEED().colonies;S.care=S.care||SEED().care;
-S.overrides=S.overrides||{};S.checkins=S.checkins||{};S.pool=+S.pool||0;S.trust=+S.trust||50;
+S.overrides=S.overrides||{};S.checkins=S.checkins||{};
+S.pool=Math.max(0,+S.pool||0);
+S.trust=Math.min(100,Math.max(0,Number.isFinite(+S.trust)?+S.trust:50));
 S.passport=S.passport||SEED().passport;
 let screen="today", selected="a1", role="Shelter", donor={species:"any",budget:50,freq:"once",type:"any"}, lastStamp="";
 const save=()=>{try{localStorage.setItem("pawloop",JSON.stringify(S))}catch(e){}};
@@ -71,7 +73,11 @@ const queue=()=>[...S.animals].sort((x,y)=>priority(y)-priority(x));
 const label=p=>p>=70?["Urgent push","urgent"]:p>=50?["Push today","push"]:["Watch","watch"];
 const fosterWeeks=a=>Math.max(2,Math.round(2+10*risk(a)));
 const kitCost=a=>Math.round(40+22*fosterWeeks(a)+(a.health?45:0));
-const ask=a=>{const left=Math.max(a.target-a.raised,0);return Math.max(10,Math.min(left||10,Math.round(left/3/5)*5||10))};
+const leftOf=a=>Math.max(a.target-a.raised,0);
+/* Nominal tombol tidak pernah melebihi sisa target: yang dilabeli = yang masuk ledger. */
+const capped=(a,amt)=>Math.min(amt,leftOf(a));
+const ask=a=>{const left=leftOf(a);if(left<=0)return 0;
+ return Math.min(left,Math.max(10,Math.round(left/3/5)*5||10))};
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
 function addLedger(type,labelText,amount,evidence,status){S.ledger.unshift({id:"l"+Date.now()+Math.random().toString(36).slice(2,6),type,label:labelText,amount,evidence:evidence||"Awaiting receipt",status:status||(evidence?"confirmed":"awaiting")});save()}
 function fund(id,amount,what){const a=S.animals.find(x=>x.id===id);if(!a)return;
@@ -133,13 +139,14 @@ function subject(a){const p=priority(a),[t,c]=label(p);return `<section class="p
  <div class="bar" role="progressbar" aria-valuenow="${Math.round(a.raised/a.target*100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Campaign progress"><i style="width:${Math.min(100,a.raised/a.target*100)}%"></i></div>
  ${lastStamp===a.id?'<p><span class="stamp-demo stamp-fall">DEMO FUNDED</span></p>':""}
 </section>`}
-function actionCol(a){const matches=donorMatches().slice(0,2);
+function actionCol(a){const matches=donorMatches().slice(0,2);const left=leftOf(a),askAmt=ask(a);
  return `<aside class="panel"><p class="label">Action — money to a concrete need</p>
  <h2>Fund ${esc(a.name)}'s next step</h2>
- <div class="kv"><span>Recommended ask</span><strong class="mono">${rm(ask(a))}</strong></div>
+ <div class="kv"><span>Recommended ask</span><strong class="mono">${left>0?rm(askAmt):"—"}</strong></div>
  <div class="kv"><span>Foster forecast</span><strong>${fosterWeeks(a)} weeks · kit ${rm(kitCost(a))}</strong></div>
- <div class="kv"><span>Alternatives</span><strong class="mono">${rm(Math.max(10,ask(a)-15))} · ${rm(ask(a)+25)}</strong></div>
- <p><button class="btn primary" data-fund="${a.id}" data-amt="${ask(a)}" data-what="${esc(a.need)}">Fund the need — ${rm(ask(a))} (demo)</button></p>
+ <div class="kv"><span>Alternatives</span><strong class="mono">${left>0?rm(capped(a,Math.max(10,askAmt-15)))+" · "+rm(capped(a,askAmt+25)):"—"}</strong></div>
+ <p>${left>0?`<button class="btn primary" data-fund="${a.id}" data-amt="${askAmt}" data-what="${esc(a.need)}">Fund the need — ${rm(askAmt)} (demo)</button>`
+  :`<button class="btn primary" disabled>Fully funded (demo)</button>`}</p>
  <p><button class="btn" data-go2="campaign" style="width:100%">Open campaign + Story Studio</button></p>
  <h3>Donor Match</h3>${matches.map(m=>`<div class="kv"><span>${esc(m.a.name)} — ${esc(m.a.need)}</span><strong>${m.score}</strong></div><p class="small muted" style="margin:2px 0 8px">${esc(m.why)}</p>`).join("")}
  <h3>Latest ledger proof</h3>${S.ledger.slice(0,3).map(l=>`<div class="kv"><span>${esc(l.label)}</span><strong class="mono">${rm(l.amount)}</strong></div>`).join("")}
@@ -153,7 +160,7 @@ function donorMatches(){return S.animals.map(a=>{let s=priority(a);const why=[];
 /* ---- screens ---- */
 const sel=()=>S.animals.find(a=>a.id===selected)||queue()[0];
 const SCREENS={
- today(){const a=queue()[0];selected=a.id;return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>
+ today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>
   <section class="panel" style="margin-top:16px"><h2>Today by role — ${esc(role)}</h2><div class="grid3">
   ${[["Shelter","Push queue #1, approve the ask, upload a receipt"],["Donor","Fund a concrete need that fits your budget"],["Foster","Accept a match; the kit is sponsor-funded"],["Judge","Add a fresh animal and watch score, ask and match change"],["Community","Finish a quest to open the sponsor pool"],["Premium","Pet Passport allocation flows to the shelter pool"]].map(([r,t])=>`<div><p class="label">${r}</p><p>${t}</p></div>`).join("")}
   </div></section>`},
@@ -187,7 +194,8 @@ const SCREENS={
   ${matches.map(m=>`<div class="kv"><span>${esc(m.f.label)}<br><small class="muted">${esc(m.why)}</small></span><strong>${m.s}</strong></div>`).join("")}
   <div class="kv"><span>Forecast stay</span><strong>${fosterWeeks(a)} weeks</strong></div>
   <div class="kv"><span>Kit cost</span><strong class="mono">${rm(kitCost(a))}</strong></div>
-  <p><button class="btn primary" data-fund="${a.id}" data-amt="${kitCost(a)}" data-what="foster kit (${fosterWeeks(a)} weeks)">Sponsor the foster kit (demo)</button></p>
+  <p>${leftOf(a)>0?`<button class="btn primary" data-fund="${a.id}" data-amt="${capped(a,kitCost(a))}" data-what="foster kit (${fosterWeeks(a)} weeks)">Sponsor the foster kit — ${rm(capped(a,kitCost(a)))} (demo)</button>`
+   :`<button class="btn primary" disabled>Fully funded (demo)</button>`}</p>
   <h3>Check-in</h3><p>${esc(S.checkins[a.id]||"No check-in yet — first check-in creates the adoption showcase.")}</p>
   <p><button class="btn" id="checkinBtn" style="width:100%">Add check-in: eating well, settling in</button></p></aside></div>`},
  colony(){return `<div class="cols2"><section class="panel"><h2>ColonyCare Grid — prevention first</h2>
@@ -201,20 +209,26 @@ const SCREENS={
   <h3>Sponsor pool</h3><div class="big mono">${rm(S.pool)}</div><p class="muted">Demo pool open for vouchers and kits.</p></aside></div>`},
  care(){return `<div class="cols2"><section class="panel"><h2>CareSplit — split the vet bill</h2>
   <p class="notice"><strong>Not a diagnosis.</strong> A vet decides treatment. Cost ranges are synthetic-method estimates, shown as ranges, never certainty.</p>
-  ${S.care.map(k=>{const a=S.animals.find(x=>x.id===k.animal);return `<div class="kv"><span><strong>${esc(a.name)}</strong> — ${esc(k.condition)}<br><small class="muted">${esc(k.procedure)} · stage: ${k.stage}</small></span>
+  ${S.care.map(k=>{const a=S.animals.find(x=>x.id===k.animal);const left=leftOf(a);
+   const micro=capped(a,30),matchAmt=Math.min(30,left,S.pool);
+   return `<div class="kv"><span><strong>${esc(a.name)}</strong> — ${esc(k.condition)}<br><small class="muted">${esc(k.procedure)} · stage: ${k.stage}</small></span>
    <span style="text-align:right"><strong class="mono">${rm(k.low)}–${rm(k.high)}</strong><br><span class="tag ${k.urgency==="high"?"urgent":"wait"}">${k.urgency} urgency</span></span></div>
-   <p><button class="btn small" data-fund="${a.id}" data-amt="30" data-what="CareSplit micro-share (${esc(k.procedure)})">Give a ${rm(30)} micro-share (demo)</button>
-   <button class="btn small" data-match="${a.id}">Matching pool doubles it</button></p>`}).join("")}</section>
+   <p>${left>0?`<button class="btn small" data-fund="${a.id}" data-amt="${micro}" data-what="CareSplit micro-share (${esc(k.procedure)})">Give a ${rm(micro)} micro-share (demo)</button>`
+    :`<button class="btn small" disabled>Fully funded (demo)</button>`}
+   ${left>0&&S.pool>0?`<button class="btn small" data-match="${a.id}">Matching pool doubles it — ${rm(matchAmt)} (demo)</button>`
+    :`<button class="btn small" disabled>${left<=0?"Fully funded (demo)":"Matching pool empty (demo)"}</button>`}</p>`}).join("")}</section>
   <aside class="panel"><h2>Milestones</h2>
   ${["Deposit","Treatment","Recovery boarding","Home","Follow-up check"].map((m,i)=>`<div class="kv"><span>${i+1}. ${m}</span><span class="tag ${i<2?"ok":"wait"}">${i<2?"Confirmed":"Awaiting receipt"}</span></div>`).join("")}
   <p class="small muted">Production funds go to the partner clinic per confirmed milestone — never held by PawLoop.</p></aside></div>`},
  donor(){const m=donorMatches();return `<div class="cols2"><section class="panel"><h2>Donor Match + Ask Optimizer</h2>
-  <p class="label">Species</p><div class="chips">${["any","cat","dog"].map(s=>`<button class="chip ${donor.species===s?"on":""}" data-dspecies="${s}">${s}</button>`).join("")}</div>
-  <p class="label" style="margin-top:14px">Budget</p><div class="chips">${[25,50,100,200].map(v=>`<button class="chip ${donor.budget===v?"on":""}" data-dbudget="${v}">${rm(v)}</button>`).join("")}</div>
-  <p class="label" style="margin-top:14px">Frequency</p><div class="chips">${["once","monthly"].map(f=>`<button class="chip ${donor.freq===f?"on":""}" data-dfreq="${f}">${f}</button>`).join("")}</div>
+  <p class="label">Species</p><div class="chips">${["any","cat","dog"].map(s=>`<button class="chip ${donor.species===s?"on":""}" data-dspecies="${s}" aria-pressed="${donor.species===s}">${s}</button>`).join("")}</div>
+  <p class="label" style="margin-top:14px">Budget</p><div class="chips">${[25,50,100,200].map(v=>`<button class="chip ${donor.budget===v?"on":""}" data-dbudget="${v}" aria-pressed="${donor.budget===v}">${rm(v)}</button>`).join("")}</div>
+  <p class="label" style="margin-top:14px">Frequency</p><div class="chips">${["once","monthly"].map(f=>`<button class="chip ${donor.freq===f?"on":""}" data-dfreq="${f}" aria-pressed="${donor.freq===f}">${f}</button>`).join("")}</div>
   <h3>Matches, explained</h3>
-  ${m.slice(0,5).map((x,i)=>`<div class="kv"><span><strong>${i+1}. ${esc(x.a.name)}</strong> — ${esc(x.a.need)}<br><small class="muted">${esc(x.why)} · ask ${rm(ask(x.a))} ${donor.freq}</small></span><strong>${x.score}</strong></div>
-   <p><button class="btn small" data-fund="${x.a.id}" data-amt="${Math.min(donor.budget,ask(x.a))}" data-what="${esc(x.a.need)}">Fund ${rm(Math.min(donor.budget,ask(x.a)))} (demo)</button></p>`).join("")}</section>
+  ${m.slice(0,5).map((x,i)=>{const give=capped(x.a,Math.min(donor.budget,ask(x.a)));
+   return `<div class="kv"><span><strong>${i+1}. ${esc(x.a.name)}</strong> — ${esc(x.a.need)}<br><small class="muted">${esc(x.why)} · ${leftOf(x.a)>0?"ask "+rm(ask(x.a))+" "+donor.freq:"fully funded"}</small></span><strong>${x.score}</strong></div>
+   <p>${give>0?`<button class="btn small" data-fund="${x.a.id}" data-amt="${give}" data-what="${esc(x.a.need)}">Fund ${rm(give)} (demo)</button>`
+    :`<button class="btn small" disabled>Fully funded (demo)</button>`}</p>`}).join("")}</section>
   <aside class="panel"><h2>Checkout (simulated)</h2>
   <div class="kv"><span>Step 1</span><strong>Concrete need chosen</strong></div>
   <div class="kv"><span>Step 2</span><strong>Milestone + receipt label</strong></div>
@@ -263,11 +277,11 @@ const SCREENS={
    <div><p class="label">Avg precision</p><div class="big">${m.ap}</div></div>
    <div><p class="label">Brier vs baseline</p><div class="big">${m.brier}</div><p class="muted">baseline ${m.brier_baseline} · base rate ${m.base_rate} · n=${m.n_test}</p></div></div>
   <h3>Calibration (predicted vs observed)</h3>
-  <table><thead><tr><th>Bin</th><th>n</th><th>Predicted</th><th>Observed</th></tr></thead>
-  <tbody>${MODEL.calibration.map(c=>`<tr><td>${c.bin}</td><td>${c.n}</td><td>${c.pred}</td><td>${c.obs}</td></tr>`).join("")}</tbody></table>
+  <div class="table-wrap"><table><thead><tr><th>Bin</th><th>n</th><th>Predicted</th><th>Observed</th></tr></thead>
+  <tbody>${MODEL.calibration.map(c=>`<tr><td>${c.bin}</td><td>${c.n}</td><td>${c.pred}</td><td>${c.obs}</td></tr>`).join("")}</tbody></table></div>
   <h3>Slice error analysis</h3>
-  <table><thead><tr><th>Slice</th><th>n</th><th>AUC</th><th>Base rate</th></tr></thead>
-  <tbody>${Object.entries(MODEL.slices).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.auc}</td><td>${v.base_rate}</td></tr>`).join("")}</tbody></table>
+  <div class="table-wrap"><table><thead><tr><th>Slice</th><th>n</th><th>AUC</th><th>Base rate</th></tr></thead>
+  <tbody>${Object.entries(MODEL.slices).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.auc}</td><td>${v.base_rate}</td></tr>`).join("")}</tbody></table></div>
   <p class="small muted">Pipeline: preprocessing fit on train fold only, stratified split, test touched once, seed fixed. Same coefficients run in this page (&lt;1 KB, browser inference, no paid API). Notebook will retrain on the official starter data once inventoried.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Demo database","RM0 (local)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
@@ -298,7 +312,7 @@ const SCREENS={
   <p><button class="btn" id="csvBtn" style="width:100%">Import rows</button></p><div id="csvOut" class="small"></div></section>
   <aside class="panel"><h2>Live preview</h2><div id="addPreview"></div>
   <h3>Settings / data</h3>
-  <p><button class="btn" id="largerBtn" style="width:100%">Toggle larger text</button></p>
+  <p><button class="btn" id="largerBtn" style="width:100%" aria-pressed="${document.documentElement.classList.contains("larger")}">Toggle larger text</button></p>
   <p><button class="btn" id="exportBtn" style="width:100%">Export demo data (JSON)</button></p>
   <p><button class="btn" id="resetBtn" style="width:100%">Reset to fictional seed</button></p>
   <p class="small muted">Demo data is fictional and stored only in this browser. No personal data, no accounts.</p></aside></div>`},
@@ -308,14 +322,23 @@ const SCREENS={
 };
 function bind(){
  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{selected=b.dataset.sel;render()});
- document.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{screen=b.dataset.go2;render()});
+ /* Navigasi dari dalam layar (mis. More) diikat di sini, sesudah innerHTML,
+    supaya handler rail/tabbar dari renderNav() tidak ditimpa dan fokus pindah ke layar baru. */
+ document.querySelectorAll("#screen [data-go]").forEach(b=>b.onclick=()=>{screen=b.dataset.go;render();$("#screen").focus()});
+ document.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{screen=b.dataset.go2;render();$("#screen").focus()});
  document.querySelectorAll("[data-fund]").forEach(b=>b.onclick=()=>fund(b.dataset.fund,+b.dataset.amt,b.dataset.what));
  document.querySelectorAll("[data-voucher]").forEach(b=>b.onclick=()=>{
    if(S.pool<85){toast("Sponsor pool is below RM85 — finish a quest to open more (demo).");return}
    S.pool-=85;
    addLedger("voucher","TNR voucher — "+b.dataset.region,85,"Clinic confirmation pending","awaiting");save();render();
    toast("TNR voucher funded (demo). Pool and ledger updated.")});
- document.querySelectorAll("[data-match]").forEach(b=>b.onclick=()=>fund(b.dataset.match,30,"matching pool share"));
+ document.querySelectorAll("[data-match]").forEach(b=>b.onclick=()=>{
+   const a=S.animals.find(x=>x.id===b.dataset.match);if(!a)return;
+   const give=Math.min(30,leftOf(a),S.pool);
+   if(give<=0){toast(leftOf(a)<=0?a.name+"'s campaign is already fully funded (demo)."
+     :"Matching pool is empty — finish a quest to open more (demo).");return}
+   S.pool-=give;save();
+   fund(a.id,give,"matching pool share")});
  document.querySelectorAll("[data-quest]").forEach(b=>b.onclick=()=>{const q=S.quests.find(x=>x.id===b.dataset.quest);
    q.done=true;S.pool+=q.reward;S.trust=Math.min(100,S.trust+3);
    addLedger("sponsor_pool","Quest passed: "+q.action,q.reward,"Trust audit passed");save();render();
@@ -330,7 +353,7 @@ function bind(){
  on("#botBtn",()=>{S.trust=Math.max(5,S.trust-35);addLedger("sponsor_pool","Bot burst held — pool NOT opened",0,"Trust audit: burst held");save();render();toast("Bot burst detected and held. Pool did not open.")});
  on("#passportBtn",()=>{S.passport.allocation+=4;S.pool+=4;addLedger("premium_allocation","Pet Passport premium → shelter pool",4,"Passport #demo-104");save();render();toast("Premium paid (demo). RM4 allocated to the shelter pool.")});
  on("#posterBtn",()=>downloadPoster(sel()));
- on("#largerBtn",()=>{const on2=document.documentElement.classList.toggle("larger");localStorage.setItem("pawloop-larger",on2?"1":"0");toast("Larger text "+(on2?"on":"off")+".")});
+ on("#largerBtn",e=>{const on2=document.documentElement.classList.toggle("larger");e.currentTarget.setAttribute("aria-pressed",on2);localStorage.setItem("pawloop-larger",on2?"1":"0");toast("Larger text "+(on2?"on":"off")+".")});
  on("#resetBtn",()=>{S=SEED();selected="a1";lastStamp="";save();render();toast("Reset to fictional seed data.")});
  on("#exportBtn",()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pawloop-demo.json";a.click()});
@@ -406,18 +429,18 @@ function downloadPoster(a){
 }
 function render(){renderNav();strip();
  const fn=SCREENS[screen]||SCREENS.today;
- $("#screen").innerHTML=fn();bind();renderNav();
- document.querySelectorAll("#rail [data-go],#tabbar [data-go]").forEach(b=>b.onclick=()=>{screen=b.dataset.go;render()});
+ $("#screen").innerHTML=fn();bind();
 }
 /* theme + role + search */
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("pawloop-theme",t);
- $("#themeBtn").innerHTML=icon(t==="dark"?"sun":"moon")}
+ $("#themeBtn").innerHTML=icon(t==="dark"?"sun":"moon");
+ $("#themeBtn").setAttribute("aria-pressed",t==="dark")}
 (function initTheme(){const saved=localStorage.getItem("pawloop-theme");
  setTheme(saved||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})();
 $("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 role=localStorage.getItem("pawloop-role")||"Shelter";$("#roleSel").value=role;
 if(localStorage.getItem("pawloop-larger")==="1")document.documentElement.classList.add("larger");
-$("#roleSel").onchange=e=>{role=e.target.value;localStorage.setItem("pawloop-role",role);render();toast("Role: "+role+" — action center updated, data stays visible.")};
+$("#roleSel").onchange=e=>{role=e.target.value;localStorage.setItem("pawloop-role",role);render();toast("Role: "+role+" — view label only in this demo; controls and data stay the same.")};
 function openSearch(){$("#searchOverlay").hidden=false;$("#searchInput").value="";searchRun("");$("#searchInput").focus()}
 function closeSearch(){$("#searchOverlay").hidden=true}
 function searchRun(q){q=q.toLowerCase();

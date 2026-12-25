@@ -144,3 +144,10 @@ html[data-theme=dark] .poster{border-color:var(--lilac)}
 .qrow img{width:46px;height:46px;flex-basis:46px}
 .qnum{font-size:34px;min-width:30px}
 @media(max-width:1099px){.cols{grid-template-columns:minmax(0,1fr) 320px}}
+
+/* round 3: ikon modul di halaman More memakai .qnum — beri ukuran eksplisit */
+.qnum svg{width:22px;height:22px;display:block;margin:0 auto}
+
+/* round 3 audit fix: evidence panel must not expand past mobile viewport */
+.cols2>*,.cols>*,.grid3>*,.panel{min-width:0}
+.table-wrap{max-width:100%}

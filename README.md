@@ -31,3 +31,17 @@ MIT licence. Documentation CC BY 4.0.
 - Self-hosted fonts (Space Grotesk, IBM Plex Sans/Mono; OFL licences in `fonts/`) — zero external requests.
 - Audit fixes: funding capped at campaign target, voucher pool guard + awaiting-receipt status, stricter CSV validation, corrupted localStorage recovery, role/larger-text persistence, mobile subject-first order, queue layout widened.
 - Competition joined 25 Dec 2026 (VexorHQ). Final submission gate: Persona identity verification.
+
+## Round 3
+Audit P1 fixes (text edits only, not yet visually verified in a browser):
+Today queue clicks now keep the selected animal (`sel()` instead of resetting
+to queue #1); More-page module icons get an explicit 22px size; Evidence tables
+are wrapped in `.table-wrap` so they scroll inside the panel on mobile; every
+fund button label is capped at the remaining target (`min(amount, left)`,
+`ask()` never floors above what's left) and becomes a disabled "Fully funded
+(demo)" at zero; the CareSplit matching pool now actually deducts from the
+sponsor pool with a guard and carries a "(demo)" label with the real amount;
+the role toast states honestly that role is a view label only in this demo;
+keyboard focus moves to the new screen on navigation (double nav binding
+removed). Also: pool/trust clamped on load, `aria-pressed` on donor chips,
+larger-text and theme toggles.
