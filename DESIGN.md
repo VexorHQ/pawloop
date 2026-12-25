@@ -84,3 +84,17 @@ never copied raw. Identity: **Shelter Dispatch** — a living dispatch board.
   route stroke-draw, conic progress ring, glass KPI, textured photo cards
   with 3D tilt on fine pointers, reduced-motion/transparency fallbacks.
 - Nav/search/tour/deep-link include Sprint. SW pawloop-v17.
+
+## Round 30 After-Hours Moss (26 Dec 2026)
+- Junes: design "gitu-gitu aja", minta referensi lain. Arah baru dari
+  referensi Junes sendiri: styles.refero.design (Wise deep moss + lime
+  voltage, Figma white gallery), openhype.com (panggung gelap, objek
+  bertekstur, angka raksasa), backgrounds.supply Nocturne/Horizon
+  (backdrop pita horizon ter-bake), 60fps.design (score ring),
+  mobbin.com (dock native).
+- Coral/plum/kertas hangat pensiun total (termasuk poster + chart).
+  Shell: slab moss menempel tepi (desktop) / dock moss (mobile),
+  headbar bukan kotak kaca, strip pita lime, label kalimat biasa,
+  judul + angka lebih besar, aksi lime teks moss.
+- Koreksi bingkai r29 dipertahankan: panel utama tetap berbingkai,
+  kotak bersarang tetap dikurangi. SW pawloop-v30.
