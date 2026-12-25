@@ -24,3 +24,10 @@ Demo data is fictional and stored only in the browser.
 preprocessing fit on train fold only).
 
 MIT licence. Documentation CC BY 4.0.
+
+## Round 2
+- Real Story Studio poster export: 1080×1350 PNG via canvas (DEMO stamp included).
+- PWA: `manifest.webmanifest` + `sw.js` offline app shell, installable icons.
+- Self-hosted fonts (Space Grotesk, IBM Plex Sans/Mono; OFL licences in `fonts/`) — zero external requests.
+- Audit fixes: funding capped at campaign target, voucher pool guard + awaiting-receipt status, stricter CSV validation, corrupted localStorage recovery, role/larger-text persistence, mobile subject-first order, queue layout widened.
+- Competition joined 25 Dec 2026 (VexorHQ). Final submission gate: Persona identity verification.

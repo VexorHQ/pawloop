@@ -1,3 +1,8 @@
+/* Self-hosted fonts (OFL, see fonts/OFL-*.txt) — no external requests */
+@font-face{font-family:"Space Grotesk";src:url("fonts/spacegrotesk-var.woff2") format("woff2");font-weight:500 700;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("fonts/ibmplexsans-var.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/ibmplexmono-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/ibmplexmono-600.woff2") format("woff2");font-weight:600;font-display:swap}
 :root{--plum:#241631;--lilac:#EFEAF6;--surface:#fff;--bg:#EFEAF6;--ink:#241631;--muted:#5c4a6e;--coral:#E4572E;--mint:#2E7D6B;--amber:#B7791F;--line:rgba(36,22,49,.14);--rail:#241631;--rail-ink:#EFEAF6;--radius:14px;--fs:15px}
 html[data-theme=dark]{--bg:#170E22;--surface:#241631;--ink:#EFEAF6;--muted:#c4b3d9;--line:rgba(239,234,246,.16);--mint:#3FA98F;--amber:#D9A441;--rail:#120a1a}
 html.larger{--fs:17.5px}
@@ -120,3 +125,22 @@ html[data-theme=dark] .poster{border-color:var(--lilac)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .qmeta strong{white-space:normal}
 @media(max-width:767px){.queue{flex-direction:column;overflow:visible}.qrow{min-width:0;width:100%}.qnum{font-size:30px;min-width:26px}#strip{font-size:15px}}
+
+/* round 2 visual fixes */
+.qrow{display:grid;grid-template-columns:38px 52px minmax(0,1fr) auto;align-items:center}
+.qrow .qmeta strong{white-space:normal}
+.hero-img{height:260px}
+.table-wrap{overflow-x:auto}
+@media(max-width:767px){
+ .cols{display:flex;flex-direction:column}
+ .cols>.panel:first-of-type{order:1}.cols>.col-queue{order:3}.cols>aside{order:2}
+ .hero-img{height:210px}
+ #headbar{gap:8px;padding:10px 12px}
+ .brand strong{font-size:15px}
+ table{min-width:560px}
+}
+.cols{grid-template-columns:364px minmax(0,1fr) 326px}
+.qrow{grid-template-columns:30px 46px minmax(0,1fr) auto;gap:10px}
+.qrow img{width:46px;height:46px;flex-basis:46px}
+.qnum{font-size:34px;min-width:30px}
+@media(max-width:1099px){.cols{grid-template-columns:minmax(0,1fr) 320px}}

@@ -46,7 +46,11 @@ const SEED=()=>({
  pool:420, trust:82, overrides:{}, checkins:{a3:"Eating well, litter trained.",a8:"Slept through the night."},
  passport:{pet:"Comel",species:"cat",next:"Vaccine booster in 21 days",allocation:18}
 });
-let S; try{S=JSON.parse(localStorage.getItem("pawloop"))||SEED()}catch(e){S=SEED()}
+let S; try{S=JSON.parse(localStorage.getItem("pawloop"))}catch(e){S=null}
+if(!S||!Array.isArray(S.animals)||!S.animals.length||!Array.isArray(S.ledger)||!Array.isArray(S.quests)){S=SEED()}
+S.fosters=S.fosters||SEED().fosters;S.colonies=S.colonies||SEED().colonies;S.care=S.care||SEED().care;
+S.overrides=S.overrides||{};S.checkins=S.checkins||{};S.pool=+S.pool||0;S.trust=+S.trust||50;
+S.passport=S.passport||SEED().passport;
 let screen="today", selected="a1", role="Shelter", donor={species:"any",budget:50,freq:"once",type:"any"}, lastStamp="";
 const save=()=>{try{localStorage.setItem("pawloop",JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -69,9 +73,11 @@ const fosterWeeks=a=>Math.max(2,Math.round(2+10*risk(a)));
 const kitCost=a=>Math.round(40+22*fosterWeeks(a)+(a.health?45:0));
 const ask=a=>{const left=Math.max(a.target-a.raised,0);return Math.max(10,Math.min(left||10,Math.round(left/3/5)*5||10))};
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
-function addLedger(type,labelText,amount,evidence){S.ledger.unshift({id:"l"+Date.now(),type,label:labelText,amount,evidence:evidence||"Awaiting receipt",status:evidence?"confirmed":"awaiting"});save()}
+function addLedger(type,labelText,amount,evidence,status){S.ledger.unshift({id:"l"+Date.now()+Math.random().toString(36).slice(2,6),type,label:labelText,amount,evidence:evidence||"Awaiting receipt",status:status||(evidence?"confirmed":"awaiting")});save()}
 function fund(id,amount,what){const a=S.animals.find(x=>x.id===id);if(!a)return;
- const give=Math.min(amount,Math.max(a.target-a.raised,0)||amount);
+ const left=Math.max(a.target-a.raised,0);
+ if(left<=0){toast(a.name+"'s campaign is already fully funded (demo).");return}
+ const give=Math.min(amount,left);
  a.raised+=give;addLedger("donation_demo",`${a.name} — ${what}`,give);
  lastStamp=a.id;save();render();
  toast(`${rm(give)} demo funded for ${a.name} — ${what}. Ledger updated.`)}
@@ -106,7 +112,7 @@ function renderNav(){
 function strip(){
  const q=queue(),urgent=q.filter(a=>priority(a)>=70).length;
  const awaiting=S.ledger.filter(l=>l.status==="awaiting").length;
- $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animals need a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestones awaiting receipts</span><span class="stamp-demo">DEMO</span>`;
+ $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestones awaiting receipts</span><span class="stamp-demo">DEMO</span>`;
 }
 function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${i*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p}, ${t}">
  <span class="qnum">${i+1}</span><img src="${a.img}" alt="${esc(a.name)}, ${a.status}" loading="lazy">
@@ -242,16 +248,16 @@ const SCREENS={
    <p>${a.wait} DAYS WAITING · ${esc(a.need)}</p>
    <p class="muted">${esc(a.story)}</p>
    <span class="tag push">Long-Wait Risk ${Math.round(risk(a)*100)}% → ${Math.round(risk(better)*100)}% with full profile</span></div></div>
-  <p><button class="btn" id="posterBtn" style="width:100%">Download poster (demo PNG)</button></p></section>
+  <p><button class="btn" id="posterBtn" style="width:100%">Download poster PNG (1080×1350, demo)</button></p></section>
   ${actionCol(a)}</div>`},
  ledger(){return `<section class="panel"><h2>Trust Ledger — every demo ringgit, labelled</h2>
   <p><span class="tag ok">Simulation filter always on</span> <span class="muted">Demo entries can never be shown as real money.</span></p>
-  <table><thead><tr><th>Type</th><th>Campaign / milestone</th><th>Amount</th><th>Evidence</th><th>Status</th></tr></thead>
+  <div class="table-wrap"><table><thead><tr><th>Type</th><th>Campaign / milestone</th><th>Amount</th><th>Evidence</th><th>Status</th></tr></thead>
   <tbody>${S.ledger.map(l=>`<tr><td>${esc(l.type)}</td><td>${esc(l.label)}</td><td class="mono">${rm(l.amount)}</td>
-   <td>${esc(l.evidence)}</td><td><span class="tag ${l.status==="confirmed"?"ok":"wait"}">${l.status==="confirmed"?"Confirmed":"Awaiting receipt"}</span></td></tr>`).join("")}</tbody></table>
+   <td>${esc(l.evidence)}</td><td><span class="tag ${l.status==="confirmed"?"ok":"wait"}">${l.status==="confirmed"?"Confirmed":"Awaiting receipt"}</span></td></tr>`).join("")}</tbody></table></div>
   <p class="small muted">Confirmed milestones require a receipt label. Production: licensed provider → verified shelter/clinic per milestone.</p></section>`},
  evidence(){const m=MODEL.metrics_test;return `<div class="cols2"><section class="panel"><h2>Evidence — Long-Wait Risk</h2>
-  <p class="notice"><strong>Synthetic data only.</strong> Starter dataset not yet inventoried (join + phone verification pending). These numbers prove the method and pipeline — they are <strong>not</strong> field accuracy.</p>
+  <p class="notice"><strong>Synthetic data only.</strong> Starter dataset not yet inventoried. Competition joined 25 Dec 2026; final submission is gated on Persona identity verification. These numbers prove the method and pipeline — they are <strong>not</strong> field accuracy.</p>
   <div class="grid3" style="margin-top:14px">
    <div><p class="label">AUC (test)</p><div class="big">${m.auc}</div></div>
    <div><p class="label">Avg precision</p><div class="big">${m.ap}</div></div>
@@ -262,7 +268,7 @@ const SCREENS={
   <h3>Slice error analysis</h3>
   <table><thead><tr><th>Slice</th><th>n</th><th>AUC</th><th>Base rate</th></tr></thead>
   <tbody>${Object.entries(MODEL.slices).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.auc}</td><td>${v.base_rate}</td></tr>`).join("")}</tbody></table>
-  <p class="small muted">Pipeline: preprocessing fit on train fold only, stratified split, test touched once, seed fixed. Same coefficients run in this page (&lt;1 KB, browser inference, no paid API). Notebook will retrain on the official starter data after join.</p></section>
+  <p class="small muted">Pipeline: preprocessing fit on train fold only, stratified split, test touched once, seed fixed. Same coefficients run in this page (&lt;1 KB, browser inference, no paid API). Notebook will retrain on the official starter data once inventoried.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Demo database","RM0 (local)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
   <h3>Conservative scenario (assumptions labelled)</h3>
@@ -304,8 +310,10 @@ function bind(){
  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{selected=b.dataset.sel;render()});
  document.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{screen=b.dataset.go2;render()});
  document.querySelectorAll("[data-fund]").forEach(b=>b.onclick=()=>fund(b.dataset.fund,+b.dataset.amt,b.dataset.what));
- document.querySelectorAll("[data-voucher]").forEach(b=>b.onclick=()=>{S.pool=Math.max(0,S.pool-85);
-   addLedger("voucher","TNR voucher — "+b.dataset.region,85,"Clinic confirmation pending");save();render();
+ document.querySelectorAll("[data-voucher]").forEach(b=>b.onclick=()=>{
+   if(S.pool<85){toast("Sponsor pool is below RM85 — finish a quest to open more (demo).");return}
+   S.pool-=85;
+   addLedger("voucher","TNR voucher — "+b.dataset.region,85,"Clinic confirmation pending","awaiting");save();render();
    toast("TNR voucher funded (demo). Pool and ledger updated.")});
  document.querySelectorAll("[data-match]").forEach(b=>b.onclick=()=>fund(b.dataset.match,30,"matching pool share"));
  document.querySelectorAll("[data-quest]").forEach(b=>b.onclick=()=>{const q=S.quests.find(x=>x.id===b.dataset.quest);
@@ -316,13 +324,13 @@ function bind(){
  document.querySelectorAll("[data-dbudget]").forEach(b=>b.onclick=()=>{donor.budget=+b.dataset.dbudget;render()});
  document.querySelectorAll("[data-dfreq]").forEach(b=>b.onclick=()=>{donor.freq=b.dataset.dfreq;render()});
  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
- on("#ovUp",()=>{S.overrides[selected]=99;addLedger("milestone_release_demo","Override recorded: "+sel().name+" pushed to top",0,"Shelter override");save();screen="triage";render();toast("Override recorded and visible in the ledger.")});
+ on("#ovUp",()=>{S.overrides[selected]=99;addLedger("override","Override recorded: "+sel().name+" pushed to top",0,"Shelter override");save();screen="triage";render();toast("Override recorded and visible in the ledger.")});
  on("#ovClear",()=>{delete S.overrides[selected];save();render()});
- on("#checkinBtn",()=>{S.checkins[selected]="Eating well, settling in, new photos added.";const a=sel();a.photos=Math.min(8,a.photos+2);save();render();toast("Check-in saved — showcase photos improved, risk rescored.")});
+ on("#checkinBtn",()=>{const a=sel();const first=!S.checkins[selected];S.checkins[selected]="Eating well, settling in, new photos added.";if(first)a.photos=Math.min(8,a.photos+2);save();render();toast(first?"Check-in saved — showcase photos improved, risk rescored.":"Check-in updated.")});
  on("#botBtn",()=>{S.trust=Math.max(5,S.trust-35);addLedger("sponsor_pool","Bot burst held — pool NOT opened",0,"Trust audit: burst held");save();render();toast("Bot burst detected and held. Pool did not open.")});
  on("#passportBtn",()=>{S.passport.allocation+=4;S.pool+=4;addLedger("premium_allocation","Pet Passport premium → shelter pool",4,"Passport #demo-104");save();render();toast("Premium paid (demo). RM4 allocated to the shelter pool.")});
- on("#posterBtn",()=>toast("Poster export is a demo stub in round 1 — Story Studio preview above is live."));
- on("#largerBtn",()=>{document.documentElement.classList.toggle("larger");toast("Larger text toggled.")});
+ on("#posterBtn",()=>downloadPoster(sel()));
+ on("#largerBtn",()=>{const on2=document.documentElement.classList.toggle("larger");localStorage.setItem("pawloop-larger",on2?"1":"0");toast("Larger text "+(on2?"on":"off")+".")});
  on("#resetBtn",()=>{S=SEED();selected="a1";lastStamp="";save();render();toast("Reset to fictional seed data.")});
  on("#exportBtn",()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pawloop-demo.json";a.click()});
@@ -333,9 +341,9 @@ function bind(){
    <div class="kv"><span>Reasons</span><strong>${esc(reasons(a))}</strong></div>
    <div class="kv"><span>Foster forecast</span><strong>${fosterWeeks(a)} weeks · kit ${rm(kitCost(a))}</strong></div>`};
   const readForm=()=>({id:"a"+Date.now(),name:$("#fName").value.trim()||"Unnamed",species:$("#fSpecies").value,
-   age:+$("#fAge").value||0,size:$("#fSize").value,sex:"female",sterilized:$("#fSter").checked,
-   vaccinated:$("#fVacc").checked,photos:+$("#fPhotos").value||0,desc:+$("#fDesc").value||0,
-   health:$("#fHealth").checked,wait:+$("#fWait").value||0,status:"shelter",region:"Kuala Lumpur",
+   age:Math.min(25,Math.max(0,+$("#fAge").value||0)),size:$("#fSize").value,sex:"female",sterilized:$("#fSter").checked,
+   vaccinated:$("#fVacc").checked,photos:Math.min(20,Math.max(0,+$("#fPhotos").value||0)),desc:Math.min(500,Math.max(0,+$("#fDesc").value||0)),
+   health:$("#fHealth").checked,wait:Math.min(999,Math.max(0,+$("#fWait").value||0)),status:"shelter",region:"Kuala Lumpur",
    need:"Foster kit + first vet check",target:150,raised:0,
    img:IMG($("#fSpecies").value==="cat"?"miso":"barkley"),
    story:"Fresh intake — profile built from shelter input."});
@@ -347,13 +355,54 @@ function bind(){
    toast(a.name+" added — queue, ask and donor match rescored.")};}
  on("#csvBtn",()=>{const lines=$("#csvText").value.trim().split(/\n+/).filter(Boolean);let ok=0;const errs=[];
   lines.forEach((ln,i)=>{const p=ln.split(",").map(s=>s.trim());
-   if(p.length<7||!p[0]||!["cat","dog"].includes(p[1])||isNaN(+p[2])){errs.push(`Row ${i+1}: invalid — skipped`);return}
+   if(p.length<7||!p[0]||!["cat","dog"].includes(p[1])||!["small","medium","large"].includes(p[3])||[2,4,5,6].some(j=>isNaN(+p[j])||+p[j]<0)||+p[2]>25){errs.push(`Row ${i+1}: invalid — skipped`);return}
    S.animals.push({id:"a"+Date.now()+i,name:p[0],species:p[1],age:+p[2],size:p[3]||"small",sex:"female",
-    sterilized:false,vaccinated:false,photos:+p[5]||0,desc:+p[6]||0,health:false,wait:+p[4]||0,
+    sterilized:false,vaccinated:false,photos:Math.min(20,+p[5]||0),desc:Math.min(500,+p[6]||0),health:false,wait:+p[4]||0,
     status:"shelter",region:"Kuala Lumpur",need:"Foster kit + first vet check",target:150,raised:0,
     img:IMG(p[1]==="cat"?"miso":"barkley"),story:"Imported from CSV."});ok++});
   save();$("#csvOut").innerHTML=`Imported ${ok} animals.`+(errs.length?"<br>"+errs.map(esc).join("<br>"):"");
   strip();toast(`CSV import: ${ok} added, ${errs.length} rows skipped.`)});
+}
+
+/* ---- Story Studio poster: real PNG via canvas ---- */
+function wrapText(ctx,text,x,y,maxW,lh,maxLines){const words=String(text).split(/\s+/);let line="",lines=0;
+ for(const w of words){const test=line?line+" "+w:w;
+  if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;lines++;line=w;if(lines>=maxLines)return y}
+  else line=test}
+ if(line&&lines<maxLines){ctx.fillText(line,x,y);y+=lh}return y}
+function downloadPoster(a){
+ const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;
+ const x=c.getContext("2d");
+ x.fillStyle="#241631";x.fillRect(0,0,W,H);
+ x.fillStyle="#EFEAF6";x.fillRect(48,48,W-96,H-96);
+ const finish=img=>{
+  if(img)x.drawImage(img,48,48,W-96,620);
+  x.fillStyle="#E4572E";x.fillRect(48,668,W-96,10);
+  x.fillStyle="#241631";x.textAlign="left";
+  x.font="700 96px 'Space Grotesk',sans-serif";
+  x.fillText(a.name.toUpperCase(),84,800);
+  x.font="600 40px 'IBM Plex Sans',sans-serif";x.fillStyle="#E4572E";
+  x.fillText(a.wait+" DAYS WAITING · "+a.species.toUpperCase()+", "+a.age+" YEARS",84,858);
+  x.fillStyle="#241631";x.font="400 38px 'IBM Plex Sans',sans-serif";
+  let y=wrapText(x,a.story,84,922,W-168,50,3);
+  x.font="600 38px 'IBM Plex Sans',sans-serif";
+  y=wrapText(x,"Need: "+a.need,84,y+16,W-168,50,2);
+  x.font="400 32px 'IBM Plex Mono',monospace";
+  x.fillText("Raised (demo) "+rm(a.raised)+" / "+rm(a.target),84,y+28);
+  x.fillText("Long-Wait Risk "+Math.round(risk(a)*100)+"%",84,y+76);
+  x.save();x.translate(W-250,H-150);x.rotate(-0.06);
+  x.strokeStyle="#E4572E";x.lineWidth=5;x.strokeRect(-130,-44,260,88);
+  x.fillStyle="#E4572E";x.font="700 44px 'Space Grotesk',sans-serif";x.textAlign="center";
+  x.fillText("DEMO",0,16);x.restore();
+  x.fillStyle="#5c4a6e";x.font="400 28px 'IBM Plex Sans',sans-serif";x.textAlign="left";
+  x.fillText("PawLoop OS · Shelter Dispatch · fictional demo data",84,H-84);
+  c.toBlob(b=>{if(!b){toast("Poster export failed in this browser.");return}
+   const u=URL.createObjectURL(b),l=document.createElement("a");
+   l.href=u;l.download="pawloop-poster-"+a.name.toLowerCase()+".png";l.click();
+   setTimeout(()=>URL.revokeObjectURL(u),4000);
+   toast("Poster PNG downloaded for "+a.name+" (demo).")},"image/png")};
+ const img=new Image();
+ img.onload=()=>finish(img);img.onerror=()=>finish(null);img.src=a.img;
 }
 function render(){renderNav();strip();
  const fn=SCREENS[screen]||SCREENS.today;
@@ -366,7 +415,9 @@ function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setIt
 (function initTheme(){const saved=localStorage.getItem("pawloop-theme");
  setTheme(saved||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})();
 $("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-$("#roleSel").onchange=e=>{role=e.target.value;render();toast("Role: "+role+" — action center updated, data stays visible.")};
+role=localStorage.getItem("pawloop-role")||"Shelter";$("#roleSel").value=role;
+if(localStorage.getItem("pawloop-larger")==="1")document.documentElement.classList.add("larger");
+$("#roleSel").onchange=e=>{role=e.target.value;localStorage.setItem("pawloop-role",role);render();toast("Role: "+role+" — action center updated, data stays visible.")};
 function openSearch(){$("#searchOverlay").hidden=false;$("#searchInput").value="";searchRun("");$("#searchInput").focus()}
 function closeSearch(){$("#searchOverlay").hidden=true}
 function searchRun(q){q=q.toLowerCase();
