@@ -1938,3 +1938,23 @@ thead th:first-child{border-radius:20px 0 0 6px} thead th:last-child{border-radi
 #screen .btn.small,.btn.small{border-radius:16px 5px 16px 5px}
 .panel:has(>.queue>.qrow[data-go]) .qrow{background-image:var(--weave)}
 #screen .panel.alloc.warroom{background-image:var(--weave-dark)}
+/* ---------- r53 teks cerah/gelap jelas (26 Dec 2026) ----------
+   Koreksi Junes 05:48 WIB: sesuaikan text mode cerah dan gelap agar
+   terlihat jelas. Audit r53: mode gelap terlemah 8,8:1 (kuat), tapi
+   mode cerah label panggung gelap + KPI Sprint gelap-di-atas-gelap
+   rasio 1,03 (r45 melepas latar pill label + latar KPI, warna teks
+   gelap r38 tertinggal). Angka aksen --page cerah 3,6-6,5 diperkuat
+   dicampur --ink (cerah jadi lebih gelap, gelap jadi lebih terang).
+   Tidak ada text dihapus. */
+#screen .alloc.warroom .label,#screen .sprint-deck .label,
+#screen .sprint-teaser .label,#screen .orbit-panel .label{color:#DFF0CB}
+#screen[data-screen=sprint] .sprint-deck .sprint-kpi{color:#EDF5E6}
+#screen[data-screen=sprint] .sprint-deck .sprint-kpi span{color:#C9D8BE}
+#screen[data-screen=sprint] .sprint-deck .sprint-kpi strong{color:#fff}
+#screen .big{color:color-mix(in srgb,var(--page) 68%,var(--ink))}
+#screen[data-screen=today] .qnum{color:color-mix(in srgb,var(--page) 60%,var(--ink))}
+#screen[data-screen=care] .care-price{color:color-mix(in srgb,var(--page) 68%,var(--ink))}
+.tag.push,.tag.wait{color:#5C3802}
+html[data-theme=dark] .tag.push,html[data-theme=dark] .tag.wait{color:#FFD27A}
+.notice strong{color:#5C3802}
+html[data-theme=dark] .notice strong{color:#FFD27A}
