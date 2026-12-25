@@ -10,7 +10,7 @@
   scene.setAttribute("aria-hidden", "true");
   scene.innerHTML =
     '<div class="parcel3d-float"><div class="parcel3d">' +
-    '<div class="parcel-face photo parcel-front"><span class="parcel-tag">CARE KIT · DEMO</span></div>' +
+    '<div class="parcel-face photo parcel-front"><span class="parcel-tag">CARE KIT</span></div>' +
     '<div class="parcel-face photo parcel-back"><span class="parcel-tag">FOSTER KIT</span></div>' +
     '<div class="parcel-face photo parcel-right"><span class="parcel-tag">VET CARE</span></div>' +
     '<div class="parcel-face photo parcel-left"><span class="parcel-tag">SHELTER</span></div>' +

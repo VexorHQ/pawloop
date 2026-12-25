@@ -16,9 +16,9 @@ official starter data.
 
 ## Run
 Static site, no build step: open `index.html` or serve the folder
-(`python3 -m http.server`). All money is simulated and labelled DEMO; production
+(`python3 -m http.server`). All money is simulated; the single DEMO stamp lives in the headbar, and production
 payments would go through a licensed provider directly to verified shelters.
-Demo data is fictional and stored only in the browser.
+Data is fictional and stored only in the browser.
 
 ## Reproduce the model
 `python3 train_model.py` regenerates `model.json` (seed fixed, stratified
@@ -28,7 +28,7 @@ validation, test touched once, logistic baseline + permutation importance).
 MIT licence. Documentation CC BY 4.0.
 
 ## Round 2
-- Real Story Studio poster export: 1080×1350 PNG via canvas (DEMO stamp included).
+- Real Story Studio poster export: 1080×1350 PNG via canvas (simulated-money note included).
 - PWA: `manifest.webmanifest` + `sw.js` offline app shell, installable icons.
 - Self-hosted fonts (Space Grotesk, IBM Plex Sans/Mono; OFL licences in `fonts/`) — zero external requests.
 - Audit fixes: funding capped at campaign target, voucher pool guard + awaiting-receipt status, stricter CSV validation, corrupted localStorage recovery, role/larger-text persistence, mobile subject-first order, queue layout widened.
@@ -40,10 +40,9 @@ Today queue clicks now keep the selected animal (`sel()` instead of resetting
 to queue #1); More-page module icons get an explicit 22px size; Evidence tables
 are wrapped in `.table-wrap` so they scroll inside the panel on mobile; every
 fund button label is capped at the remaining target (`min(amount, left)`,
-`ask()` never floors above what's left) and becomes a disabled "Fully funded
-(demo)" at zero; the CareSplit matching pool now actually deducts from the
-sponsor pool with a guard and carries a "(demo)" label with the real amount;
-the role toast states honestly that role is a view label only in this demo;
+`ask()` never floors above what's left) and becomes a disabled "Fully funded" at zero; the CareSplit matching pool now actually deducts from the
+sponsor pool with a guard and carries the real amount;
+the role toast states honestly that role is a view label only here;
 keyboard focus moves to the new screen on navigation (double nav binding
 removed). Also: pool/trust clamped on load, `aria-pressed` on donor chips,
 larger-text and theme toggles.
@@ -52,7 +51,7 @@ larger-text and theme toggles.
 Audit P2/P3 fixes (text edits; visual verification still owed by parent):
 deep localStorage validation with per-field clamps (animals, ledger, quests,
 fosters, colonies, care, passport, overrides, check-ins, tasks) and a visible
-toast when saving fails; DEMO labels at every money point that lacked one;
+toast when saving fails; money labels cleaned so the headbar DEMO stamp is the only one;
 ledger shows human type names, signed amounts (+ in / − out of pool), a
 confirm-receipt action for awaiting entries, and `scope="col"` headers;
 quests are two-step (start → confirm, self-reported labelled) and the bot
@@ -83,12 +82,12 @@ slugified, story truncation gets an ellipsis; campaign needs have fund
 buttons capped at the remaining target; Today donor matches and alternative
 amounts are fundable; Evidence flags unstable calibration bins and lists the
 model features with weights; reset needs a second confirming click; funding
-is double-click guarded. Money stays RM and labelled DEMO throughout.
+is double-click guarded. Money stays RM; the headbar DEMO stamp is the single simulated-money label.
 
-## Real demo photography
+## Real representative photography
 Basic cartoon animal SVGs were replaced with eight representative real
 photographs from Pexels (1200×900 crops, local files, offline-cached).
-Profiles remain fictional and are labelled “Representative demo photo” in the
+Profiles remain fictional and are labelled “Representative photo” in the
 app; source IDs and licence provenance are in `img/CREDITS.md`. Production
 must replace them with shelter-supplied photos of each actual animal.
 
@@ -127,7 +126,7 @@ gate is Persona identity verification by Junes.
   priority, queue rank, foster forecast, funding ETA, a 30-day forecast chart,
   whole-shelter burn-down, counterfactual lever ranking and a 7-day autopilot
   plan live. Applying a scenario writes to the shared registry and records it
-  in the Trust Ledger. Inflow is a labelled demo assumption.
+  in the Trust Ledger. Inflow is a labelled assumption.
 - Cinematic hero: full-bleed photo, gradient shade, giant name, conic score
   ring; Lab CTA in the action column.
 - Audit: 13 screens × desktop/tablet/mobile/320px/dark, overflow 0, console
@@ -138,7 +137,7 @@ gate is Persona identity verification by Junes.
 - Rescue Sprint Command (new Sprint screen + Today teaser): one executable
   7/14/30-day plan across every animal, derived live from Long-Wait Risk
   counterfactuals (synthetic, labelled), medical/foster rule signals,
-  readiness and funding gaps. Owners, demo budget allocation, impact index
+  readiness and funding gaps. Owners, budget allocation, impact index
   (labelled estimate), mark-done writes ledger proof, profile actions update
   the shared registry and rescore all modules, commit plan + CSV export.
 - Dark plum glass command deck, animated route line, conic progress ring,

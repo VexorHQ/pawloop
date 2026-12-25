@@ -33,8 +33,8 @@ never copied raw. Identity: **Shelter Dispatch** — a living dispatch board.
 - styles.refero.design — this file: tokens and rules written down, no new hues.
 
 ## Rules
-- First screen proves risk → need → demo money → proof without a click.
-- DEMO stamp permanent; money always labelled simulated.
+- First screen proves risk → need → simulated money → proof without a click.
+- DEMO stamp permanent in the headbar only; money is simulated and said so in plain words, not repeated stamps.
 - Nav labels always visible; touch targets ≥48px; WCAG AA both themes.
 - No emoji icons (SVG stroke-draw), no inert controls, no copied layouts.
 
@@ -77,7 +77,7 @@ never copied raw. Identity: **Shelter Dispatch** — a living dispatch board.
   7/14/30-day plan derived live from Long-Wait Risk counterfactuals
   (synthetic, labelled), medical/foster rule signals, readiness gaps and
   funding gaps — 34 actions across 8 animals at seed, owners per action,
-  demo budget allocation greedy by score, impact index labelled estimate.
+  budget allocation greedy by score, impact index labelled estimate.
 - Marking done writes ledger proof; profile actions write the lever back
   to the shared registry and rescore every module. Commit plan + CSV export.
 - Design: dark plum glass command deck, halftone texture, animated SVG

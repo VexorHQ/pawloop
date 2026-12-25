@@ -81,7 +81,7 @@ refusal without `--official-confirmed` verified.
 3. `python train_official.py --official-confirmed --promote-to ../model.json`
    and update `app.js` copy that currently says "synthetic" (Evidence page
    pipeline text + MODEL comment) in the same commit.
-4. Re-audit Evidence page screenshots; keep the DEMO money labels.
+4. Re-audit Evidence page screenshots; keep the single headbar DEMO stamp.
 5. Publish notebook publicly + final submission only after Persona
    verification by the account holder.
 

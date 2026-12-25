@@ -1,6 +1,6 @@
 "use strict";
 /* PawLoop texture 3D orbit — real photo textures moving in 3D space.
-   Tiles are the shelter animals' representative demo photos (Pexels,
+   Tiles are the shelter animals' representative photos (Pexels,
    img/CREDITS.md), never basic shapes. Decorative + labelled; the dispatch
    queue below stays the source of truth. Pauses on hover/focus and fully
    stops under prefers-reduced-motion (CSS). */

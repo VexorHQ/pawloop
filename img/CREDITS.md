@@ -1,10 +1,10 @@
-# Demo animal photo credits
+# Animal photo credits
 
-The eight animal profiles in PawLoop are fictional demo profiles. Their pictures are representative real photographs from Pexels, cropped and resized for the demo; they are not photographs of real PawLoop animals and must be replaced by shelter-supplied photos in production.
+The eight animal profiles in PawLoop are fictional profiles. Their pictures are representative real photographs from Pexels, cropped and resized for PawLoop; they are not photographs of real PawLoop animals and must be replaced by shelter-supplied photos in production.
 
 Pexels photos may be used and modified for free under the Pexels License; attribution is not required, but source IDs are recorded here for provenance: https://www.pexels.com/license/
 
-| Demo profile | Pexels photo ID | Source |
+| Profile | Pexels photo ID | Source |
 |---|---:|---|
 | Miso | 34195657 | https://www.pexels.com/photo/34195657/ |
 | Barkley | 13818119 | https://www.pexels.com/photo/13818119/ |
