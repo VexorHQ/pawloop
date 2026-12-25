@@ -1,13 +1,15 @@
 "use strict";
 /* PawLoop OS service worker — offline app shell. Bump VERSION on each deploy. */
-const VERSION = "pawloop-v8";
+const VERSION = "pawloop-v9";
 const CORE = [
-  ".", "index.html", "styles.css", "motion.css", "inspire.css", "app.js", "motion.js", "inspire.js", "manifest.webmanifest",
+  ".", "index.html", "styles.css", "motion.css", "inspire.css", "leap.css", "app.js", "motion.js", "inspire.js", "leap.js", "manifest.webmanifest",
   "fonts/spacegrotesk-var.woff2", "fonts/ibmplexsans-var.woff2",
   "fonts/ibmplexmono-400.woff2", "fonts/ibmplexmono-600.woff2",
   "icons/icon-192.png", "icons/icon-512.png",
   "img/miso.jpg", "img/barkley.jpg", "img/pipit.jpg", "img/rocky.jpg",
-  "img/luna.jpg", "img/kopi.jpg", "img/siti.jpg", "img/milo.jpg"
+  "img/luna.jpg", "img/kopi.jpg", "img/siti.jpg", "img/milo.jpg",
+  "img/thumb/miso.jpg", "img/thumb/barkley.jpg", "img/thumb/pipit.jpg", "img/thumb/rocky.jpg",
+  "img/thumb/luna.jpg", "img/thumb/kopi.jpg", "img/thumb/siti.jpg", "img/thumb/milo.jpg"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

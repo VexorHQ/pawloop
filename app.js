@@ -45,6 +45,7 @@ const SEED=()=>({
  ],
  pool:420, trust:82, overrides:{}, checkins:{a3:"Eating well, litter trained.",a8:"Slept through the night."}, botTested:false,
  tasks:[{id:"t1",label:"Trap + transport — riverside blocks",status:"open"},{id:"t2",label:"Recovery boarding — 3 cats",status:"open"},{id:"t3",label:"Release + feeding rota",status:"open"},{id:"t4",label:"Vet partner confirms voucher",status:"open"}],
+ fosterDecisions:{},
  passport:{pet:"Comel",species:"cat",next:"Vaccine booster in 21 days",allocation:18,lastPaid:""}
 });
 /* ---- localStorage: validasi dalam + clamp. Data rusak tidak boleh membuat
@@ -101,14 +102,16 @@ function sanitize(raw){
  const tasks=(Array.isArray(raw.tasks)&&raw.tasks.length?raw.tasks:seed.tasks)
   .filter(t=>t&&typeof t==="object").map((t,i)=>({id:_str(t.id,"t"+(i+1),40),
    label:_str(t.label,"Field task",120),status:_one(t.status,["open","claimed","done"],"open")}));
+ const fosterDecisions={}; for(const [k,v] of Object.entries(_obj(raw.fosterDecisions)))
+  if(/^[\w-]+:[\w-]+$/.test(k)&&["accepted","declined"].includes(v))fosterDecisions[k]=v;
  const pp=_obj(raw.passport);
- return {animals,ledger,quests,fosters,colonies,care,overrides,checkins,tasks,
+ return {animals,ledger,quests,fosters,colonies,care,overrides,checkins,tasks,fosterDecisions,
   pool:_int(raw.pool,0,0,1000000),trust:_int(raw.trust,50,0,100),botTested:raw.botTested===true,
   passport:{pet:_str(pp.pet,seed.passport.pet,40),species:_one(pp.species,["cat","dog"],"cat"),
    next:_str(pp.next,seed.passport.next,120),allocation:_int(pp.allocation,0,0,100000),
    lastPaid:typeof pp.lastPaid==="string"&&/^\d{4}-\d{2}$/.test(pp.lastPaid)?pp.lastPaid:""}}}
 let S; try{S=sanitize(JSON.parse(localStorage.getItem("pawloop")))}catch(e){S=SEED()}
-let screen="today", selected="a1", role="Shelter", donor={species:"any",budget:50,freq:"once",type:"any"}, lastStamp="";
+let screen="today", selected="", role="Shelter", donor={species:"any",budget:50,freq:"once",type:"any"}, lastStamp="";
 let saveWarned=false;
 const save=()=>{try{localStorage.setItem("pawloop",JSON.stringify(S));saveWarned=false;return true}
  catch(e){if(!saveWarned){saveWarned=true;
@@ -122,7 +125,7 @@ const ageLabel=a=>a.age<1?Math.max(1,Math.round(a.age*12))+" months"
 const LEDGER_TYPES={donation_demo:"Donation (demo)",sponsor_pool:"Sponsor pool (demo)",
  milestone_release_demo:"Milestone release (demo)",premium_allocation:"Premium allocation (demo)",
  premium_platform:"Premium — platform share (demo)",matching:"Matching pool out (demo)",
- voucher:"TNR voucher out (demo)",override:"Override record"};
+ voucher:"TNR voucher out (demo)",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload (demo)"};
 const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/," (demo)").replace(/_/g," ");
 const _recent={};
 const guardOnce=key=>{const now=Date.now();
@@ -140,6 +143,7 @@ function reasons(a){const r=[];
 function priority(a){const base=Math.round(100*(0.62*risk(a)+0.23*Math.min(a.wait,120)/120+0.15*(1-a.raised/Math.max(a.target,1))));
  return S.overrides[a.id]!=null?S.overrides[a.id]:base}
 const queue=()=>[...S.animals].sort((x,y)=>priority(y)-priority(x));
+if(!selected&&queue()[0])selected=queue()[0].id;
 const label=p=>p>=70?["Urgent push","urgent"]:p>=50?["Push today","push"]:["Watch","watch"];
 const fosterWeeks=a=>Math.max(2,Math.round(2+10*risk(a)));
 const kitCost=a=>Math.round(40+22*fosterWeeks(a)+(a.health?45:0));
@@ -199,7 +203,7 @@ function strip(){
  $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestone${awaiting===1?"":"s"} awaiting receipt${awaiting===1?"":"s"}</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
 }
 function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${Math.min(i,8)*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p} of 100, ${t}">
- <span class="qnum">${i+1}</span><img src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
+ <span class="qnum">${i+1}</span><img src="${esc(a.img.replace("img/","img/thumb/"))}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" width="62" height="62" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
  <span class="qmeta"><strong>${esc(a.name)} · ${esc(a.species)}, ${ageLabel(a)}</strong><small>${esc(reasons(a))}</small><small>${esc(a.need)}</small></span>
  <span><span class="score flap">${p}</span><br><span class="tag ${c}">${t}</span></span></button>`}
 function queueCol(title,list){const rows=list||queue();return `<section class="col-queue"><p class="label">${title||"Dispatch queue — Long-Wait Risk priority"}</p><div class="queue">${rows.length?rows.map(qrow).join(""):'<p class="muted">No animals in this list right now.</p>'}</div>
@@ -288,7 +292,9 @@ const SCREENS={
   <p><button class="btn" data-checkin="${a.id}" style="width:100%">Add check-in + showcase photos (demo)</button></p></section></div>
   ${actionCol(a)}</div>`},
  foster(){const needy=queue().filter(x=>x.status==="shelter"||x.status==="colony");
-  const a=needy.find(x=>x.id===selected)||needy[0]||sel();
+  const a=needy.find(x=>x.id===selected)
+   ||S.animals.find(x=>x.id===selected&&Object.entries(S.fosterDecisions).some(([k,v])=>k.startsWith(x.id+":")&&v==="accepted"))
+   ||needy[0]||sel();
   const sizeRank={small:1,medium:2,large:3};
   const matches=S.fosters.filter(f=>f.species===a.species).map(f=>{let s=40;const why=["species fit"];s+=30;
    if(f.size===a.size){s+=15;why.push("exact size fit")}
@@ -304,7 +310,12 @@ const SCREENS={
   return `<div class="cols">${queueCol("Animals needing foster (shelter + colony)",needy)}${subject(a)}
   <aside class="panel"><h2>FosterBridge match</h2>
   <p class="small muted">Compatibility is rule-based (labelled), score out of 100; only ${esc(a.species)}-matching foster homes are shown. Stay length comes from Long-Wait Risk.</p>
-  ${matches.length?matches.map(m=>`<div class="kv"><span>${esc(m.f.label)}<br><small class="muted">${esc(m.why)}</small></span><strong>${m.s}/100</strong></div>`).join("")
+  ${matches.length?matches.map(m=>{const dec=S.fosterDecisions[a.id+":"+m.f.id];
+   return `<div class="kv"><span>${esc(m.f.label)}<br><small class="muted">${esc(m.why)}</small></span><strong>${m.s}/100</strong></div>
+   <div class="decision-row">${dec==="accepted"?'<span class="tag ok">Accepted — placement recorded</span>'
+    :dec==="declined"?'<span class="tag wait">Declined — recorded, next match stays open</span>'
+    :`<button class="btn small primary" data-foster-accept="${a.id}:${m.f.id}">Accept match</button>
+      <button class="btn small" data-foster-decline="${a.id}:${m.f.id}">Decline</button>`}</div>`}).join("")
    :'<p class="muted">No species-matching foster home yet — recruit one before promising a placement.</p>'}
   <div class="kv"><span>Forecast stay</span><strong>${fosterWeeks(a)} weeks</strong></div>
   <div class="kv"><span>Kit cost (demo)</span><strong class="mono">${rm(kitCost(a))}</strong></div>
@@ -316,10 +327,15 @@ const SCREENS={
   <p><button class="btn" data-checkin="${a.id}" style="width:100%">Save check-in</button></p></aside></div>`},
  colony(){return `<div class="cols2"><section class="panel"><h2>ColonyCare Grid — prevention first</h2>
   <p class="notice"><strong>Privacy:</strong> colony locations are blurred to area level only. No exact coordinates, ever.</p>
-  ${S.colonies.map(c=>{const surge=Math.max(0,Math.min(95,Math.round(18+c.unster*4+c.kittens*3-c.tnr)));return `<div class="kv"><span><strong>${esc(c.region)}</strong><br><small class="muted">${c.cats} cats · ${c.dogs} dogs · ${c.unster} unsterilised females · ${c.kittens} kittens seen · TNR history ${c.tnr}</small></span>
+  <div class="region-grid" role="group" aria-label="Colony areas, blurred">
+  ${S.colonies.map(c=>{const surge=Math.max(0,Math.min(95,Math.round(18+c.unster*4+c.kittens*3-c.tnr)));
+   return `<button class="region-cell ${surge>=70?"hot":""}" data-colony-focus="${c.id}">
+    <span class="surge">${surge}</span><br><strong>${esc(c.region)}</strong><br>
+    <small class="muted">surge risk · area blurred</small></button>`}).join("")}</div>
+  ${S.colonies.map(c=>{const surge=Math.max(0,Math.min(95,Math.round(18+c.unster*4+c.kittens*3-c.tnr)));return `<div class="colony-card" id="colony-${c.id}"><div class="kv"><span><strong>${esc(c.region)}</strong><br><small class="muted">${c.cats} cats · ${c.dogs} dogs · ${c.unster} unsterilised females · ${c.kittens} kittens seen · TNR history ${c.tnr}</small></span>
    <span style="text-align:right"><span class="score">${surge}</span><br><span class="tag ${surge>=70?"urgent":surge>=50?"push":"watch"}">${surge>=70?"Urgent push":surge>=50?"Push today":"Watch"}</span></span></div>
    <p>${c.unster>0?`<button class="btn small" data-voucher="${c.id}">Fund TNR voucher ${rm(85)} (demo) — sterilises 1 female</button>`
-    :'<button class="btn small" disabled>No unsterilised females recorded</button>'}</p>`}).join("")}
+    :'<button class="btn small" disabled>No unsterilised females recorded</button>'}</p></div>`}).join("")}
   <p class="small muted">Surge risk is a transparent mechanistic score (synthetic labels) — not a field accuracy claim. Prevention is cheaper than the next litter.</p></section>
   <aside class="panel"><h2>Field task board</h2>
   ${S.tasks.map(t=>`<div class="kv"><span>${esc(t.label)}</span><span>
@@ -342,7 +358,10 @@ const SCREENS={
    <p>${left>0?`<button class="btn small" data-fund="${a.id}" data-amt="${micro}" data-what="CareSplit micro-share (${esc(k.procedure)})">Give a ${rm(micro)} micro-share (demo)</button>`
     :`<button class="btn small" disabled>Fully funded (demo)</button>`}
    ${left>0&&S.pool>0?`<button class="btn small" data-match="${a.id}">Matching pool doubles it — ${rm(matchAmt)} (demo)</button>`
-    :`<button class="btn small" disabled>${left<=0?"Fully funded (demo)":"Matching pool empty (demo)"}</button>`}</p>`}).join("")}</section>
+    :`<button class="btn small" disabled>${left<=0?"Fully funded (demo)":"Matching pool empty (demo)"}</button>`}</p>
+   <div class="field"><label for="receipt-${a.id}">Upload vet receipt for ${esc(a.name)} (demo, stays in this browser)</label>
+   <input type="file" id="receipt-${a.id}" data-receipt-for="${a.id}" accept="image/*,.pdf">
+   <div id="receiptPreview-${a.id}"></div></div>`}).join("")}</section>
   <aside class="panel"><h2>How milestones confirm</h2>
   ${[["Intake","no milestone confirmed yet"],["Funding","deposit confirmed"],["Treating","deposit + treatment confirmed"],["Recovery","recovery boarding confirmed"],["Home","home confirmed"],["Follow-up","all five confirmed"]].map(([st,t])=>`<div class="kv"><span>${st}</span><strong>${t}</strong></div>`).join("")}
   <p class="small muted">Each case above shows its own milestones from its stage — a funding-stage case never shows treatment as confirmed. Confirm receipts in the Ledger. Production funds go to the partner clinic per confirmed milestone — never held by PawLoop.</p></aside></div>`},
@@ -408,6 +427,7 @@ const SCREENS={
  ledger(){return `<section class="panel"><h2>Trust Ledger — every demo ringgit, labelled</h2>
   <p><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>
   <span class="muted">All entries are simulated and can never be shown as real money. Amounts are signed: + into a campaign or pool, − out of the sponsor pool.</span></p>
+  <p><button class="btn" id="ledgerCsvBtn">Export ledger CSV (demo)</button></p>
   <div class="table-wrap" tabindex="0" aria-label="Ledger table, scrollable"><table>
   <thead><tr><th scope="col">Type</th><th scope="col">Campaign / milestone</th><th scope="col">Amount (demo)</th><th scope="col">Evidence</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
   <tbody>${S.ledger.map(l=>`<tr><td>${esc(typeLabel(l.type))}</td><td>${esc(l.label)}</td><td class="mono">${rmSigned(l.amount)}</td>
@@ -420,6 +440,25 @@ const SCREENS={
    <div><p class="label">AUC (test)</p><div class="big">${m.auc}</div></div>
    <div><p class="label">Avg precision</p><div class="big">${m.ap}</div></div>
    <div><p class="label">Brier vs baseline</p><div class="big">${m.brier}</div><p class="muted">baseline ${m.brier_baseline} · base rate ${m.base_rate} · n=${m.n_test}</p></div></div>
+  <h3>Calibration curve (predicted vs observed)</h3>
+  <svg class="cal-chart" viewBox="0 0 320 190" role="img"
+   aria-label="Calibration curve: observed long-wait rate against predicted probability, close to the diagonal except the last small bin">
+   <line class="diag" x1="34" y1="160" x2="300" y2="18"/>
+   <polyline class="curve" points="${MODEL.calibration.map(c=>
+     (34+(c.pred/0.7)*266).toFixed(1)+","+(160-(c.obs/0.7)*142).toFixed(1)).join(" ")}"/>
+   ${MODEL.calibration.map(c=>`<circle cx="${(34+(c.pred/0.7)*266).toFixed(1)}"
+     cy="${(160-(c.obs/0.7)*142).toFixed(1)}" r="${Math.max(3,Math.min(8,Math.sqrt(c.n)/3))}">
+     <title>bin ${c.bin}: predicted ${c.pred}, observed ${c.obs}, n=${c.n}</title></circle>`).join("")}
+   <text x="34" y="182" font-size="11" fill="currentColor">predicted →</text>
+   <text x="2" y="24" font-size="11" fill="currentColor">observed</text></svg>
+  <p class="small muted">Dot size = bin n. The last bin (n=15) sits below the diagonal and is flagged unstable below — not hidden.</p>
+  <h3>Dispatch queue priority distribution (live)</h3>
+  ${[["Urgent 70+",queue().filter(a=>priority(a)>=70).length],
+     ["Push 50–69",queue().filter(a=>priority(a)>=50&&priority(a)<70).length],
+     ["Watch <50",queue().filter(a=>priority(a)<50).length]]
+    .map(([n,v])=>`<div class="dist-row"><span>${n}</span>
+     <span class="dist-bar"><i style="width:${S.animals.length?Math.round(v/S.animals.length*100):0}%"></i></span>
+     <strong>${v}</strong></div>`).join("")}
   <h3>Calibration (predicted vs observed)</h3>
   <div class="table-wrap" tabindex="0" aria-label="Calibration table, scrollable"><table>
   <thead><tr><th scope="col">Bin</th><th scope="col">n</th><th scope="col">Predicted</th><th scope="col">Observed</th><th scope="col">Flag</th></tr></thead>
@@ -489,6 +528,19 @@ function bind(){
  document.querySelectorAll("#screen [data-go]").forEach(b=>b.onclick=()=>{screen=b.dataset.go;render();$("#screen").focus()});
  document.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{screen=b.dataset.go2;render();$("#screen").focus()});
  document.querySelectorAll("[data-fund]").forEach(b=>b.onclick=()=>fund(b.dataset.fund,+b.dataset.amt,b.dataset.what));
+ document.querySelectorAll("[data-foster-accept],[data-foster-decline]").forEach(b=>b.onclick=()=>{
+   const accept=b.hasAttribute("data-foster-accept");
+   const [aid,fid]=(accept?b.dataset.fosterAccept:b.dataset.fosterDecline).split(":");
+   const a=S.animals.find(x=>x.id===aid),f=S.fosters.find(x=>x.id===fid);
+   if(!a||!f||S.fosterDecisions[aid+":"+fid])return;
+   S.fosterDecisions[aid+":"+fid]=accept?"accepted":"declined"; selected=aid;
+   if(accept){a.status="foster";
+    S.checkins[a.id]="Placement accepted with "+f.label+" — first check-in due in 48 hours.";}
+   addLedger("foster_match",(accept?"Foster match accepted: ":"Foster match declined: ")+a.name+" ↔ "+f.label,0,
+    accept?"Placement recorded (demo)":"Decline recorded (demo)");
+   save();render();
+   toast(accept?a.name+" placed with "+f.label+" — status foster, kit sponsor still open (demo)."
+               :"Match declined and recorded — "+a.name+" stays in the foster queue.")});
  document.querySelectorAll("[data-voucher]").forEach(b=>b.onclick=()=>{
    const c=S.colonies.find(x=>x.id===b.dataset.voucher);if(!c)return;
    if(c.unster<=0){toast("No unsterilised females recorded in this colony.");return}
@@ -497,6 +549,10 @@ function bind(){
    S.pool-=85;c.unster-=1;c.tnr+=1;
    addLedger("voucher","TNR voucher — "+c.region,-85,"Clinic confirmation pending","awaiting");save();render();
    toast("TNR voucher funded (demo): 1 female sterilised, "+c.unster+" unsterilised left, surge rescored.")});
+ document.querySelectorAll("[data-colony-focus]").forEach(b=>b.onclick=()=>{
+   const el=document.getElementById("colony-"+b.dataset.colonyFocus);if(!el)return;
+   el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+   el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)});
  document.querySelectorAll("[data-task-claim]").forEach(b=>b.onclick=()=>{
    const t=S.tasks.find(x=>x.id===b.dataset.taskClaim);if(!t||t.status!=="open")return;
    t.status="claimed";save();render();toast("Task claimed: "+t.label)});
@@ -516,6 +572,20 @@ function bind(){
    S.pool-=give;
    if(!fund(a.id,give,"matching pool share")){S.pool+=give;save();render()}
    else addLedger("matching","Matching pool share — "+a.name,-give,"Awaiting receipt","awaiting"),save(),render()});
+ document.querySelectorAll("[data-receipt-for]").forEach(inp=>inp.onchange=()=>{
+   const a=S.animals.find(x=>x.id===inp.dataset.receiptFor);const file=inp.files&&inp.files[0];
+   if(!a||!file)return;
+   if(file.size>5*1024*1024){toast("Receipt file is over 5 MB — choose a smaller file.");inp.value="";return}
+   if(!/^(image\/|application\/pdf)/.test(file.type)){toast("Receipt must be an image or PDF.");inp.value="";return}
+   addLedger("receipt_upload","Vet receipt uploaded — "+a.name,0,
+    "Receipt file (demo): "+file.name+" — awaiting clinic confirmation","awaiting");
+   save();
+   const prev=document.getElementById("receiptPreview-"+a.id);
+   if(prev&&file.type.startsWith("image/")){
+     const img=document.createElement("img");img.className="receipt-preview";
+     img.alt="Uploaded receipt preview for "+a.name;img.src=URL.createObjectURL(file);prev.replaceChildren(img);}
+   strip();
+   toast("Receipt recorded for "+a.name+" (demo) — ledger awaiting clinic confirmation.")});
  document.querySelectorAll("[data-quest-start]").forEach(b=>b.onclick=()=>{
    const q=S.quests.find(x=>x.id===b.dataset.questStart);if(!q||q.done)return;
    q.started=true;save();render();
@@ -567,6 +637,15 @@ function bind(){
    addLedger("premium_platform","Pet Passport premium → platform / operations",8,"Passport #demo-104");
    save();render();
    toast("Premium paid (demo): RM4 to shelter pool, RM8 platform share — both in the ledger.")});
+ on("#ledgerCsvBtn",()=>{
+   const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';
+   const rows=[["type","label","amount_rm_demo","evidence","status"],
+     ...S.ledger.map(l=>[typeLabel(l.type),l.label,l.amount,l.evidence,l.status])];
+   const blob=new Blob([rows.map(r=>r.map(cell).join(",")).join("\n")],{type:"text/csv"});
+   const u=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=u;a.download="pawloop-ledger-demo.csv";a.click();
+   setTimeout(()=>URL.revokeObjectURL(u),4000);
+   toast("Ledger CSV exported — every amount labelled demo.")});
  on("#posterBtn",()=>downloadPoster(sel()));
  on("#largerBtn",e=>{const on2=document.documentElement.classList.toggle("larger");
    e.currentTarget.setAttribute("aria-pressed",on2);
@@ -581,7 +660,7 @@ function bind(){
      if(document.body.contains(btn))btn.textContent="Reset to fictional seed"},6000);
     toast("Reset armed: click again within 6 seconds to confirm.");return}
    clearTimeout(resetTimer);resetArmed=false;
-   S=SEED();selected="a1";lastStamp="";save();render();toast("Reset to fictional seed data.")});
+   S=SEED();selected=queue()[0].id;lastStamp="";save();render();toast("Reset to fictional seed data.")});
  on("#exportBtn",()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
    const u=URL.createObjectURL(blob),a=document.createElement("a");
    a.href=u;a.download="pawloop-demo.json";a.click();

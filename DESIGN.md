@@ -37,3 +37,16 @@ never copied raw. Identity: **Shelter Dispatch** — a living dispatch board.
 - DEMO stamp permanent; money always labelled simulated.
 - Nav labels always visible; touch targets ≥48px; WCAG AA both themes.
 - No emoji icons (SVG stroke-draw), no inert controls, no copied layouts.
+
+## Round 9 leap (26 Dec 2026)
+- Editorial dispatch board: dark live ticker strip with dispatch clock,
+  outline queue numerals (coral when selected), magazine subject name/score,
+  pill buttons with press physics, scroll progress, hero parallax,
+  magnetic primary buttons, keyboard shortcuts 1–0, mobile swipe tabs,
+  one-row mobile headbar with circular search.
+- Function: foster accept/decline recorded in ledger, CareSplit receipt
+  upload with preview (browser-only, awaiting clinic confirmation),
+  ledger CSV export, colony region grid with focus flash, Evidence
+  calibration curve + live priority distribution, queue thumbnails
+  (320px, ~88 KB total vs 1.2 MB full photos).
+- Subject defaults to queue #1. Overflow 0 at 1440/1024/390/320 + dark.
