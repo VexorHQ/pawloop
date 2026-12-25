@@ -269,3 +269,136 @@ window.__pawInspire={enhance};
    },{passive:true});
  }
 })();
+
+/* ===== scene3d (round 14): living 3D loop + depth glare =====
+   Canvas 2D with real 3D projection (rotate X/Y/Z + perspective):
+   a rotating torus "loop" of shelter-signal dots behind the app,
+   mouse parallax, scroll spin, depth-sized points, FPS guard.
+   No library, no WebGL context cost, pauses when tab hidden.
+   prefers-reduced-motion: one static frame, no loop. */
+(function(){
+"use strict";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+const fine=matchMedia("(hover:hover) and (pointer:fine)");
+
+const style=document.createElement("style");
+style.textContent=`
+#paw3d{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+[data-theme="dark"] #paw3d{opacity:.75}
+.panel{transform-style:preserve-3d}
+.glare3d{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+ background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.20),transparent 55%);
+ opacity:0;transition:opacity .35s ease}
+.panel:hover .glare3d{opacity:1}
+.hero-wrap{transform-style:preserve-3d}
+.hero-img{will-change:transform}
+.hero-overlay{transform:translateZ(34px)}
+.hero-tag{transform:translateZ(46px)}
+@media(prefers-reduced-motion:reduce){.glare3d{display:none}.hero-overlay,.hero-tag{transform:none}}`;
+document.head.appendChild(style);
+
+const cv=document.createElement("canvas");
+cv.id="paw3d"; cv.setAttribute("aria-hidden","true");
+document.body.prepend(cv);
+const ctx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR=Math.min(devicePixelRatio||1,1.5);
+  W=innerWidth; H=innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR;
+  cv.style.width=W+"px"; cv.style.height=H+"px";
+}
+resize(); addEventListener("resize",resize,{passive:true});
+
+/* torus point cloud: the PawLoop loop in 3D */
+const mobile=innerWidth<720;
+let NU=mobile?64:96, NV=mobile?14:20;
+let pts=[];
+function build(){
+  pts=[];
+  const R=1,r=.36;
+  for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){
+    const u=i/NU*Math.PI*2, v=j/NV*Math.PI*2;
+    pts.push({x:(R+r*Math.cos(v))*Math.cos(u),y:(R+r*Math.cos(v))*Math.sin(u),z:r*Math.sin(v),u});
+  }
+}
+build();
+
+let mx=0,my=0,tx=0,ty=0,scrollSpin=0,lastScroll=scrollY;
+if(fine.matches)addEventListener("pointermove",e=>{
+  tx=(e.clientX/innerWidth-.5)*.9; ty=(e.clientY/innerHeight-.5)*.7;
+},{passive:true});
+addEventListener("scroll",()=>{
+  scrollSpin+=(scrollY-lastScroll)*.00045; lastScroll=scrollY;
+},{passive:true});
+
+const COLS=["228,87,46","36,22,49","46,160,113","228,87,46"];
+function frame(t){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  mx+=(tx-mx)*.045; my+=(ty-my)*.045;
+  const ay=t*.00016+mx+scrollSpin, ax=.62+my+Math.sin(t*.00011)*.14, az=.18;
+  const cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),cz=Math.cos(az),sz=Math.sin(az);
+  const cxp=W*(mobile?.5:.72), cyp=H*(mobile?.30:.42);
+  const scale=Math.min(W,H)*(mobile?.34:.40);
+  const dark=document.documentElement.dataset.theme==="dark";
+  const proj=new Array(pts.length);
+  for(let k=0;k<pts.length;k++){
+    const p=pts[k];
+    let x=p.x*cy+p.z*sy, z=-p.x*sy+p.z*cy, y=p.y;
+    let y2=y*cx-z*sx, z2=y*sx+z*cx;
+    let x2=x*cz-y2*sz, y3=x*sz+y2*cz;
+    const persp=2.6/(2.6+z2);
+    proj[k]={sx:cxp+x2*scale*persp,sy:cyp+y3*scale*persp,z:z2,persp,u:p.u};
+  }
+  /* ring wires along u */
+  ctx.lineWidth=1;
+  for(let j=0;j<NV;j+=4){
+    ctx.beginPath();
+    for(let i=0;i<=NU;i++){
+      const q=proj[(i%NU)*NV+j];
+      i?ctx.lineTo(q.sx,q.sy):ctx.moveTo(q.sx,q.sy);
+    }
+    ctx.strokeStyle=dark?"rgba(239,234,246,.10)":"rgba(36,22,49,.10)";
+    ctx.stroke();
+  }
+  proj.sort((a,b)=>b.z-a.z);
+  for(const q of proj){
+    const depth=(1.4-q.z)/2.8;               /* 0 far .. 1 near */
+    const rad=.7+depth*2.5;
+    const seg=Math.floor(q.u/(Math.PI*2)*COLS.length)%COLS.length;
+    const col=dark&&seg===1?"196,181,232":COLS[seg];
+    ctx.beginPath();
+    ctx.arc(q.sx,q.sy,rad,0,6.2832);
+    ctx.fillStyle=`rgba(${col},${(.14+depth*.62).toFixed(3)})`;
+    ctx.fill();
+  }
+}
+
+let raf=0,last=0,slowFrames=0;
+function loop(t){
+  raf=requestAnimationFrame(loop);
+  if(document.hidden)return;
+  if(last&&t-last>34){ if(++slowFrames>90&&NU>40){NU=44;NV=10;build();slowFrames=0;} }
+  else slowFrames=Math.max(0,slowFrames-1);
+  last=t;
+  frame(t);
+}
+if(reduce.matches){ frame(1200); }
+else raf=requestAnimationFrame(loop);
+document.addEventListener("visibilitychange",()=>{last=0;});
+
+/* depth glare following the pointer on panels (fine pointer only) */
+if(fine.matches&&!reduce.matches){
+  document.addEventListener("pointermove",e=>{
+    const p=e.target.closest&&e.target.closest(".panel");
+    if(!p)return;
+    let g=p.querySelector(":scope > .glare3d");
+    if(!g){g=document.createElement("span");g.className="glare3d";g.setAttribute("aria-hidden","true");p.appendChild(g);}
+    const r=p.getBoundingClientRect();
+    g.style.setProperty("--gx",((e.clientX-r.left)/r.width*100)+"%");
+    g.style.setProperty("--gy",((e.clientY-r.top)/r.height*100)+"%");
+  },{passive:true});
+}
+window.__paw3d={points:()=>pts.length,canvas:()=>!!document.getElementById("paw3d")};
+})();
