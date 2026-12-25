@@ -5,14 +5,14 @@ const MODEL={"mu":[0.7300830347415551,0.29777777777777775,0.6163888888888889,0.7
 const IMG=n=>`img/${n}.jpg`;
 const SEED=()=>({
  animals:[
-  {id:"a1",name:"Miso",species:"cat",age:9,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:1,desc:18,health:true,wait:96,status:"shelter",region:"Kuala Lumpur",need:"Foster kit — food, litter, senior check",target:180,raised:65,img:IMG("miso"),story:"Senior cat, gentle, overlooked because her profile has one blurry photo."},
-  {id:"a2",name:"Barkley",species:"dog",age:4,size:"large",sex:"male",sterilized:false,vaccinated:true,photos:2,desc:30,health:false,wait:74,status:"shelter",region:"Petaling Jaya",need:"Sterilisation + foster kit",target:240,raised:90,img:IMG("barkley"),story:"Big friendly dog who needs a yard and a routine."},
-  {id:"a3",name:"Pipit",species:"cat",age:0.4,size:"small",sex:"female",sterilized:false,vaccinated:false,photos:5,desc:80,health:false,wait:12,status:"foster",region:"Kuala Lumpur",need:"Vaccine course",target:90,raised:70,img:IMG("pipit"),story:"Kitten found near a market, now eating well in foster care."},
-  {id:"a4",name:"Rocky",species:"dog",age:7,size:"large",sex:"male",sterilized:true,vaccinated:true,photos:1,desc:12,health:true,wait:121,status:"clinic",region:"Shah Alam",need:"Dental treatment, part 2 of 3",target:420,raised:180,img:IMG("rocky"),story:"Senior dog recovering well; dental bill is split into three milestones."},
-  {id:"a5",name:"Luna",species:"cat",age:2,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:6,desc:95,health:false,wait:20,status:"shelter",region:"Subang Jaya",need:"Adoption showcase boost",target:60,raised:45,img:IMG("luna"),story:"Confident young cat, ready for a home with a window seat."},
-  {id:"a6",name:"Kopi",species:"dog",age:1.5,size:"medium",sex:"male",sterilized:false,vaccinated:false,photos:0,desc:8,health:false,wait:58,status:"colony",region:"Klang",need:"Neuter voucher + first vaccines",target:150,raised:20,img:IMG("kopi"),story:"Street dog fed by a colony caretaker; no profile photos yet."},
-  {id:"a7",name:"Siti",species:"cat",age:5,size:"small",sex:"female",sterilized:false,vaccinated:true,photos:3,desc:40,health:true,wait:67,status:"colony",region:"Klang",need:"TNR voucher + recovery boarding",target:130,raised:55,img:IMG("siti"),story:"Colony mother; sterilising her prevents the next litter."},
-  {id:"a8",name:"Milo",species:"dog",age:0.8,size:"medium",sex:"male",sterilized:false,vaccinated:true,photos:4,desc:60,health:false,wait:9,status:"foster",region:"Petaling Jaya",need:"Puppy food for 4 weeks",target:110,raised:95,img:IMG("milo"),story:"Puppy in foster care, learning stairs and people."}
+  {id:"a1",name:"Miso",species:"cat",age:9,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:1,desc:18,health:true,wait:96,med:"medium",fosterBy:3,status:"shelter",region:"Kuala Lumpur",need:"Foster kit — food, litter, senior check",target:180,raised:65,img:IMG("miso"),story:"Senior cat, gentle, overlooked because her profile has one blurry photo."},
+  {id:"a2",name:"Barkley",species:"dog",age:4,size:"large",sex:"male",sterilized:false,vaccinated:true,photos:2,desc:30,health:false,wait:74,med:"low",fosterBy:5,status:"shelter",region:"Petaling Jaya",need:"Sterilisation + foster kit",target:240,raised:90,img:IMG("barkley"),story:"Big friendly dog who needs a yard and a routine."},
+  {id:"a3",name:"Pipit",species:"cat",age:0.4,size:"small",sex:"female",sterilized:false,vaccinated:false,photos:5,desc:80,health:false,wait:12,med:"medium",fosterBy:14,status:"foster",region:"Kuala Lumpur",need:"Vaccine course",target:90,raised:70,img:IMG("pipit"),story:"Kitten found near a market, now eating well in foster care."},
+  {id:"a4",name:"Rocky",species:"dog",age:7,size:"large",sex:"male",sterilized:true,vaccinated:true,photos:1,desc:12,health:true,wait:121,med:"high",fosterBy:2,status:"clinic",region:"Shah Alam",need:"Dental treatment, part 2 of 3",target:420,raised:180,img:IMG("rocky"),story:"Senior dog recovering well; dental bill is split into three milestones."},
+  {id:"a5",name:"Luna",species:"cat",age:2,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:6,desc:95,health:false,wait:20,med:"none",fosterBy:21,status:"shelter",region:"Subang Jaya",need:"Adoption showcase boost",target:60,raised:45,img:IMG("luna"),story:"Confident young cat, ready for a home with a window seat."},
+  {id:"a6",name:"Kopi",species:"dog",age:1.5,size:"medium",sex:"male",sterilized:false,vaccinated:false,photos:0,desc:8,health:false,wait:58,med:"high",fosterBy:7,status:"colony",region:"Klang",need:"Neuter voucher + first vaccines (overdue)",target:150,raised:20,img:IMG("kopi"),story:"Street dog fed by a colony caretaker; no profile photos yet."},
+  {id:"a7",name:"Siti",species:"cat",age:5,size:"small",sex:"female",sterilized:false,vaccinated:true,photos:3,desc:40,health:true,wait:67,med:"medium",fosterBy:1,status:"colony",region:"Klang",need:"TNR voucher + recovery boarding",target:130,raised:55,img:IMG("siti"),story:"Colony mother; sterilising her prevents the next litter."},
+  {id:"a8",name:"Milo",species:"dog",age:0.8,size:"medium",sex:"male",sterilized:false,vaccinated:true,photos:4,desc:60,health:false,wait:9,med:"low",fosterBy:10,status:"foster",region:"Petaling Jaya",need:"Puppy food for 4 weeks",target:110,raised:95,img:IMG("milo"),story:"Puppy in foster care, learning stairs and people."}
  ],
  fosters:[
   {id:"f1",label:"Aina — apartment, cat-experienced",species:"cat",size:"small",exp:"experienced",weeks:8,other:true},
@@ -66,7 +66,8 @@ function sanitize(raw){
    size:_one(a.size,["small","medium","large"],"small"),sex:_one(a.sex,["female","male","unknown"],"unknown"),
    sterilized:a.sterilized===true,vaccinated:a.vaccinated===true,
    photos:_int(a.photos,0,0,20),desc:_int(a.desc,0,0,500),health:a.health===true,
-   wait:_int(a.wait,0,0,999),status:_one(a.status,["shelter","foster","clinic","colony"],"shelter"),
+   wait:_int(a.wait,0,0,999),med:_one(a.med,["high","medium","low","none"],a.health?"medium":"none"),
+   fosterBy:a.fosterBy==null?null:_int(a.fosterBy,14,0,90),status:_one(a.status,["shelter","foster","clinic","colony"],"shelter"),
    region:_str(a.region,"Kuala Lumpur",60),need:_str(a.need,"Foster kit + first vet check",120),
    target,raised:_int(a.raised,0,0,target),
    img:typeof a.img==="string"&&/^img\/[\w.-]+$/.test(a.img)?a.img.replace(/\.svg$/,".jpg"):IMG(species==="cat"?"miso":"barkley"),
@@ -200,11 +201,13 @@ function renderNav(){
 function strip(){
  const q=queue(),urgent=q.filter(a=>priority(a)>=70).length;
  const awaiting=S.ledger.filter(l=>l.status==="awaiting").length;
- $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestone${awaiting===1?"":"s"} awaiting receipt${awaiting===1?"":"s"}</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
+ const medHigh=q.filter(a=>medicalSignal(a).level==="high").length;
+ const dueSoon=q.filter(a=>{const f=fosterSignal(a);return f.days!=null&&f.days<=3}).length;
+ $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestone${awaiting===1?"":"s"} awaiting receipt${awaiting===1?"":"s"} · ${medHigh} medical high · ${dueSoon} foster due in 3 days</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
 }
 function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${Math.min(i,8)*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p} of 100, ${t}">
  <span class="qnum">${i+1}</span><img src="${esc(a.img.replace("img/","img/thumb/"))}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" width="62" height="62" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
- <span class="qmeta"><strong>${esc(a.name)} · ${esc(a.species)}, ${ageLabel(a)}</strong><small>${esc(reasons(a))}</small><small>${esc(a.need)}</small></span>
+ <span class="qmeta"><strong>${esc(a.name)} · ${esc(a.species)}, ${ageLabel(a)}</strong><small>${esc(reasons(a))}</small><small>${esc(a.need)}</small>${signalTags(a)}</span>
  <span><span class="score flap">${p}</span><br><span class="tag ${c}">${t}</span></span></button>`}
 function queueCol(title,list){const rows=list||queue();return `<section class="col-queue"><p class="label">${title||"Dispatch queue — Long-Wait Risk priority"}</p><div class="queue">${rows.length?rows.map(qrow).join(""):'<p class="muted">No animals in this list right now.</p>'}</div>
  <p class="small muted">Risk raises promotion priority — vulnerable animals are pushed up, never hidden. Model ${MODEL.model_version} (synthetic data, labelled).</p></section>`}
@@ -220,6 +223,13 @@ function subject(a){const p=priority(a),[t,c]=label(p);
  <div class="kv"><span>Profile</span><strong>${esc(a.sex)} · ${a.sterilized?"sterilised":"not sterilised"} · ${a.vaccinated?"vaccinated":"not vaccinated"} · ${a.photos} photo${a.photos===1?"":"s"}</strong></div>
  <p>${esc(a.story)}</p>
  <div class="kv"><span>Long-Wait Risk</span><strong class="mono">${Math.round(risk(a)*100)}% — ${esc(reasons(a))}</strong></div>
+ <div class="triage-signals" aria-label="Triage signals for ${esc(a.name)}">
+  ${(()=>{const sc=allocScore(a);const meter=(label,val,note,cls)=>`<div class="signal-meter"><span>${label}<br><small>${note}</small></span><span class="signal-bar"><i class="${cls}" style="width:${val}%"></i></span><strong>${val}</strong></div>`;
+  return meter("Long-wait priority",sc.priority,"synthetic ML + wait + gap","mix-p")
+   +meter("Medical urgency",sc.med.score,esc(sc.med.level+" — "+sc.med.src),"mix-m")
+   +meter("Foster deadline",sc.fos.score,esc(sc.fos.label),"mix-f")
+   +`<div class="kv"><span>Allocator score (${esc(ALLOC_STRATEGIES[allocStrategy].label)})</span><strong>${sc.total} = ${sc.parts[0]} + ${sc.parts[1]} + ${sc.parts[2]}</strong></div>`})()}
+ </div>
  <div class="kv"><span>Concrete need</span><strong>${esc(a.need)}</strong></div>
  <div class="kv"><span>Pledged so far (demo, receipts confirm in ledger)</span><strong class="mono">${rm(a.raised)} / ${rm(a.target)}</strong></div>
  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${rm(a.raised)} of ${rm(a.target)} pledged (demo), ${pct}%" aria-label="Campaign progress"><i style="width:${pct}%"></i></div>
@@ -254,37 +264,97 @@ function donorMatches(){return S.animals.map(a=>{let s=priority(a);const why=[];
   else if(nt)why.push("different need type than "+donor.type);
   if(leftOf(a)<=0){s-=60;why.push("already fully funded (demo)")}
   else if(ask(a)<=donor.budget){s+=14;why.push("ask fits "+rm(donor.budget)+" budget (demo)")}
+  const _med=medicalSignal(a),_fos=fosterSignal(a);
+  if(_med.level==="high"){s+=12;why.push("medical urgency high")}
+  else if(_med.level==="medium"){s+=6;why.push("medical urgency medium")}
+  if(_fos.days!=null&&_fos.days<=3){s+=10;why.push(_fos.label)}
+  else if(_fos.days!=null&&_fos.days<=7){s+=5;why.push(_fos.label)}
   if(a.wait>=60)why.push(a.wait+" days waiting"); if(!why.length)why.push("highest dispatch priority");
   return {a,score:s,why:why.join(" · ")}}).sort((x,y)=>y.score-x.score)}
 
-/* ---- Dispatch Allocator (round 10): greedy priority budget split ---- */
-let allocBudget=300;
-function allocPlan(budget){let left=budget;const rows=[];
- for(const a of queue()){const gap=leftOf(a);if(gap<=0||left<=0)continue;
-  const give=Math.min(gap,left);rows.push({a,give,full:give>=gap});left-=give}
+/* ---- Dispatch Allocator v2 (round 11): multi-factor, transparent ----
+   Long-Wait priority (ML, synthetic) + medical urgency (care cases / intake
+   flag) + foster deadline countdown. Medical/foster are operational rule
+   signals, NOT model outputs — labelled as such everywhere they appear. */
+const MED_SCORE={high:100,medium:62,low:30,none:0};
+function medicalSignal(a){
+ let level=a.med||(a.health?"medium":"none"),src=level==="none"?"no medical flag":"intake flag";
+ for(const k of S.care)if(k.animal===a.id&&MED_SCORE[k.urgency]>=MED_SCORE[level]){
+  level=k.urgency;src="CareSplit case: "+k.condition}
+ return {level,score:MED_SCORE[level],src}}
+function fosterSignal(a){
+ if(a.fosterBy==null)return {days:null,score:0,label:"no foster deadline set"};
+ const d=Math.max(0,a.fosterBy);
+ const score=Math.round(100*Math.exp(-d/9));
+ return {days:d,score,label:d===0?"foster placement due today":d===1?"foster placement due tomorrow":"foster placement in "+d+" days"}}
+const ALLOC_STRATEGIES={
+ balanced:{label:"Balanced",w:[.52,.28,.20],note:"Long-wait leads, medical and deadline can overtake."},
+ medical:{label:"Medical first",w:[.34,.48,.18],note:"Vet urgency leads — treating cases jump the queue."},
+ foster:{label:"Foster deadline",w:[.34,.18,.48],note:"Placement countdown leads — expiring foster slots first."},
+ longwait:{label:"Long-wait",w:[.78,.12,.10],note:"Closest to the old priority-only split."}};
+let allocBudget=300, allocStrategy="balanced";
+function allocScore(a,strategy){
+ const w=(ALLOC_STRATEGIES[strategy||allocStrategy]||ALLOC_STRATEGIES.balanced).w;
+ const pr=priority(a),med=medicalSignal(a),fos=fosterSignal(a);
+ const parts=[w[0]*pr,w[1]*med.score,w[2]*fos.score];
+ return {total:Math.round(parts[0]+parts[1]+parts[2]),priority:pr,med,fos,
+  parts:parts.map(v=>Math.round(v))}}
+const allocQueue=strategy=>[...S.animals]
+ .map(a=>({a,s:allocScore(a,strategy)}))
+ .sort((x,y)=>y.s.total-x.s.total||y.s.priority-x.s.priority);
+function allocPlan(budget,strategy){let left=budget;const rows=[];
+ const baseRank={};queue().forEach((a,i)=>baseRank[a.id]=i+1);
+ allocQueue(strategy).forEach((r,i)=>{const gap=leftOf(r.a);if(gap<=0||left<=0)return;
+  const give=Math.min(gap,left);
+  rows.push({a:r.a,give,full:give>=gap,s:r.s,rank:i+1,baseRank:baseRank[r.a.id],
+   moved:baseRank[r.a.id]-(i+1)});left-=give});
  return {rows,spent:budget-left,leftover:left,
   fully:rows.filter(r=>r.full).length,
-  waitCovered:rows.reduce((s,r)=>s+Math.round(r.a.wait*r.give/Math.max(r.a.target,1)),0)}}
-function impactRibbon(){const q=queue(),gap=q.reduce((s,a)=>s+leftOf(a),0),
+  medicalCovered:rows.filter(r=>r.s.med.level==="high"||r.s.med.level==="medium").length,
+  deadlineCovered:rows.filter(r=>r.s.fos.days!=null&&r.s.fos.days<=7).length,
+  waitCovered:rows.reduce((t,r)=>t+Math.round(r.a.wait*r.give/Math.max(r.a.target,1)),0)}}
+function signalTags(a){
+ const med=medicalSignal(a),fos=fosterSignal(a),tags=[];
+ if(med.level==="high")tags.push('<span class="tag urgent">Medical: high</span>');
+ else if(med.level==="medium")tags.push('<span class="tag push">Medical: medium</span>');
+ if(fos.days!=null&&fos.days<=7)
+  tags.push(`<span class="tag ${fos.days<=3?"urgent deadline-pulse":"push"}">Foster in ${fos.days}d</span>`);
+ return tags.length?`<span class="signal-tags">${tags.join(" ")}</span>`:""}
+function impactRibbon(){const q=queue(),gap=q.reduce((t,a)=>t+leftOf(a),0),
   funded=q.filter(a=>leftOf(a)<=0).length,urgent=q.filter(a=>priority(a)>=70).length;
+ const due=q.filter(a=>{const f=fosterSignal(a);return f.days!=null&&f.days<=7})
+  .sort((x,y)=>fosterSignal(x).days-fosterSignal(y).days);
+ const medHigh=q.filter(a=>medicalSignal(a).level==="high").length;
  return `<div class="impact-ribbon" aria-label="Shelter impact summary">
   <div class="kpi"><span>Animals in queue</span><b>${q.length}</b><small>${urgent} urgent push</small></div>
   <div class="kpi"><span>Open need (demo)</span><b>${rm(gap)}</b><small>across all campaigns</small></div>
-  <div class="kpi"><span>Fully funded (demo)</span><b>${funded}/${q.length}</b><small>receipts confirm in ledger</small></div>
-  <div class="kpi"><span>Sponsor pool (demo)</span><b>${rm(S.pool)}</b><small>quests open more</small></div></div>`}
+  <div class="kpi"><span>Medical high</span><b>${medHigh}</b><small>vet urgency, rule signal</small></div>
+  <div class="kpi"><span>Foster due in 7 days</span><b>${due.length}</b><small>${due.length?esc(due[0].name)+" first — "+fosterSignal(due[0]).label:"no deadline pressure"}</small></div>
+  <div class="kpi"><span>Sponsor pool (demo)</span><b>${rm(S.pool)}</b><small>${funded}/${q.length} fully funded · quests open more</small></div></div>`}
 function allocator(){const p=allocPlan(allocBudget);
- return `<section class="panel alloc"><div class="alloc-head"><div>
-  <p class="label">Dispatch Allocator</p><h2>Split a budget by priority</h2>
-  <p class="small muted">Greedy split down the Long-Wait Risk queue. Preview only until you commit — demo money, labelled.</p></div>
-  <div><label for="allocRange">Budget <strong class="mono">${rm(allocBudget)} (demo)</strong></label><br>
+ const strat=ALLOC_STRATEGIES[allocStrategy];
+ const segCols=["#E4572E","#f2a03d","#7c5cc4","#2e7d6b","#b7791f","#6d5a8a","#c7431f","#8d7aa8"];
+ return `<section class="panel alloc warroom"><div class="alloc-head"><div>
+  <p class="label">Dispatch Allocator v2 — war room</p><h2>Split a budget by urgency, not just waiting</h2>
+  <p class="small">Score = long-wait priority + medical urgency + foster deadline.
+  Medical and deadline are transparent rule signals; only long-wait is the
+  synthetic ML model. Preview only until you commit — demo money, labelled.</p>
+  <div class="chips" role="group" aria-label="Allocator strategy">
+  ${Object.entries(ALLOC_STRATEGIES).map(([id,st])=>`<button class="chip ${allocStrategy===id?"on":""}" data-alloc-strategy="${id}" aria-pressed="${allocStrategy===id}">${st.label}</button>`).join("")}</div>
+  <p class="small alloc-note">${esc(strat.note)} Weights: priority ${Math.round(strat.w[0]*100)}% · medical ${Math.round(strat.w[1]*100)}% · foster deadline ${Math.round(strat.w[2]*100)}%.</p></div>
+  <div class="alloc-budget"><label for="allocRange">Budget <strong class="mono">${rm(allocBudget)} (demo)</strong></label><br>
   <input type="range" id="allocRange" min="50" max="1000" step="10" value="${allocBudget}" aria-label="Allocator budget in ringgit demo"></div></div>
-  <div class="alloc-bar" role="progressbar" aria-valuenow="${allocBudget?Math.round(p.spent/allocBudget*100):0}" aria-valuemin="0" aria-valuemax="100" aria-label="Budget allocated"><i style="width:${allocBudget?p.spent/allocBudget*100:0}%"></i></div>
-  <p class="small"><strong>${rm(p.spent)} (demo)</strong> to ${p.rows.length} animal${p.rows.length===1?"":"s"} · ${p.fully} fully funded · covers ~${p.waitCovered} wait-days of need${p.leftover?` · ${rm(p.leftover)} left over (queue fully covered)`:""}</p>
+  <div class="alloc-stack" role="img" aria-label="Budget split: ${p.rows.map(r=>esc(r.a.name)+" "+rm(r.give)).join(", ")||"nothing allocated"}">
+  ${p.rows.map((r,i)=>`<i style="width:${allocBudget?r.give/allocBudget*100:0}%;background:${segCols[i%segCols.length]}" title="${esc(r.a.name)} ${rm(r.give)} (demo)"></i>`).join("")}</div>
+  <p class="small"><strong>${rm(p.spent)} (demo)</strong> to ${p.rows.length} animal${p.rows.length===1?"":"s"} · ${p.fully} fully funded · ${p.medicalCovered} medical case${p.medicalCovered===1?"":"s"} covered · ${p.deadlineCovered} foster deadline${p.deadlineCovered===1?"":"s"} within 7 days covered · ~${p.waitCovered} wait-days${p.leftover?` · ${rm(p.leftover)} left over (queue fully covered)`:""}</p>
   <div class="alloc-rows">${p.rows.length?p.rows.map((r,i)=>`<div class="alloc-row" style="animation-delay:${i*60}ms">
    <img src="${esc(r.a.img.replace("img/","img/thumb/"))}" alt="${esc(r.a.name)}" loading="lazy" onerror="this.onerror=null;this.src='img/${r.a.species==="cat"?"miso":"barkley"}.jpg'">
-   <span><strong>${i+1}. ${esc(r.a.name)}</strong> — ${esc(r.a.need)}<br><small class="muted">priority ${priority(r.a)} · ${r.full?"fully funded by this plan":"partial — "+rm(leftOf(r.a)-r.give)+" still open (demo)"}</small></span>
-   <span class="amt">${rm(r.give)}</span></div>`).join(""):'<p class="muted">Queue fully funded — nothing to allocate.</p>'}</div>
-  <p style="margin-top:14px"><button class="btn primary" id="allocCommit" ${p.rows.length?"":"disabled"}>Commit plan — ${rm(p.spent)} (demo)</button></p></section>`}
+   <span><strong>${i+1}. ${esc(r.a.name)}</strong> — ${esc(r.a.need)} ${signalTags(r.a)}<br>
+   <small>alloc score <strong>${r.s.total}</strong> = priority ${r.s.parts[0]} + medical ${r.s.parts[1]} (${r.s.med.level}) + foster ${r.s.parts[2]} (${r.s.fos.days==null?"no deadline":r.s.fos.days+"d"})${r.moved>0?` · <strong class="moved-up">up ${r.moved} place${r.moved===1?"":"s"} vs priority-only</strong>`:r.moved<0?` · down ${-r.moved} vs priority-only`:" · same as priority-only"} · ${r.full?"fully funded by this plan":"partial — "+rm(leftOf(r.a)-r.give)+" still open (demo)"}</small>
+   <span class="score-mix" aria-hidden="true"><i class="mix-p" style="width:${r.s.total?r.s.parts[0]/r.s.total*100:0}%"></i><i class="mix-m" style="width:${r.s.total?r.s.parts[1]/r.s.total*100:0}%"></i><i class="mix-f" style="width:${r.s.total?r.s.parts[2]/r.s.total*100:0}%"></i></span></span>
+   <span class="amt">${rm(r.give)}</span></div>`).join(""):'<p>Queue fully funded — nothing to allocate.</p>'}</div>
+  <p class="small alloc-legend"><span class="dot-mix mix-p"></span> priority <span class="dot-mix mix-m"></span> medical <span class="dot-mix mix-f"></span> foster deadline</p>
+  <p style="margin-top:14px"><button class="btn primary" id="allocCommit" ${p.rows.length?"":"disabled"}>Commit ${esc(strat.label)} plan — ${rm(p.spent)} (demo)</button></p></section>`}
 /* ---- screens ---- */
 const sel=()=>S.animals.find(a=>a.id===selected)||queue()[0];
 const SCREENS={
@@ -319,7 +389,8 @@ const SCREENS={
      ${a.photos<3?"Recommendation: add clear face + home photos first.":"Recommendation: keep check-in photos fresh."}</p>`}
   <p><button class="btn" data-checkin="${a.id}" style="width:100%">Add check-in + showcase photos (demo)</button></p></section></div>
   ${actionCol(a)}</div>`},
- foster(){const needy=queue().filter(x=>x.status==="shelter"||x.status==="colony");
+ foster(){const needy=queue().filter(x=>x.status==="shelter"||x.status==="colony")
+   .sort((x,y)=>fosterSignal(y).score-fosterSignal(x).score||priority(y)-priority(x));
   const a=needy.find(x=>x.id===selected)
    ||S.animals.find(x=>x.id===selected&&Object.entries(S.fosterDecisions).some(([k,v])=>k.startsWith(x.id+":")&&v==="accepted"))
    ||needy[0]||sel();
@@ -345,6 +416,7 @@ const SCREENS={
     :`<button class="btn small primary" data-foster-accept="${a.id}:${m.f.id}">Accept match</button>
       <button class="btn small" data-foster-decline="${a.id}:${m.f.id}">Decline</button>`}</div>`}).join("")
    :'<p class="muted">No species-matching foster home yet — recruit one before promising a placement.</p>'}
+  <div class="kv"><span>Placement deadline</span><strong>${esc(fosterSignal(a).label)} ${signalTags(a)}</strong></div>
   <div class="kv"><span>Forecast stay</span><strong>${fosterWeeks(a)} weeks</strong></div>
   <div class="kv"><span>Kit cost (demo)</span><strong class="mono">${rm(kitCost(a))}</strong></div>
   <p>${leftOf(a)>0?`<button class="btn primary" data-fund="${a.id}" data-amt="${capped(a,kitCost(a))}" data-what="foster kit (${fosterWeeks(a)} weeks)">Sponsor the foster kit — ${rm(capped(a,kitCost(a)))} (demo)</button>`
@@ -373,7 +445,7 @@ const SCREENS={
   <h3>Sponsor pool (demo)</h3><div class="big mono">${rm(S.pool)}</div><p class="muted">Demo pool open for vouchers and kits. Each voucher sterilises one recorded female: unsterilised count drops and surge rescores.</p></aside></div>`},
  care(){return `<div class="cols2"><section class="panel"><h2>CareSplit — split the vet bill</h2>
   <p class="notice"><strong>Not a diagnosis.</strong> A vet decides treatment. Cost ranges are synthetic-method estimates, shown as ranges, never certainty.</p>
-  ${S.care.map(k=>{const a=S.animals.find(x=>x.id===k.animal);const left=leftOf(a);
+  ${[...S.care].sort((x,y)=>MED_SCORE[y.urgency]-MED_SCORE[x.urgency]).map(k=>{const a=S.animals.find(x=>x.id===k.animal);const left=leftOf(a);
    const micro=capped(a,30),matchAmt=Math.min(30,left,S.pool);
    const stageDone={intake:0,funding:1,treating:2,recovery:3,home:4,followup:5}[k.stage]||0;
    const rangeNote=a.target<k.low?"campaign target "+rm(a.target)+" (demo) is below this estimate — the rest needs another milestone"
@@ -505,6 +577,13 @@ const SCREENS={
     .map(([f,t],i)=>`<div class="kv"><span>${f}<br><small class="muted">${t}</small></span>
      <strong class="mono">w ${MODEL.weights[i]>=0?"+":""}${MODEL.weights[i].toFixed(2)}</strong></div>`).join("")}
   <p class="small muted">Risk raises promotion priority only — vulnerable animals are pushed up, never hidden or deprioritised for funding.</p>
+  <h3>Allocator v2 — how urgency enters the split</h3>
+  <p class="small">Alloc score blends three labelled signals. Only long-wait
+  priority comes from the synthetic ML model; medical urgency (CareSplit case
+  or intake flag) and foster deadline countdown are deterministic rules a
+  shelter can audit and override — they are never presented as model output.</p>
+  ${Object.values(ALLOC_STRATEGIES).map(st=>`<div class="kv"><span>${st.label}</span><strong>priority ${Math.round(st.w[0]*100)}% · medical ${Math.round(st.w[1]*100)}% · foster ${Math.round(st.w[2]*100)}%</strong></div>`).join("")}
+  <p class="small muted">Foster signal decays with days left (today ≈100, 7 days ≈46, 21 days ≈10), so a placement expiring this week can overtake a longer wait — and the plan shows exactly by how many places.</p>
   <p class="small muted">Pipeline: preprocessing fit on train fold only, stratified split, test touched once, seed fixed. Same coefficients run in this page (&lt;1 KB, browser inference, no paid API). Notebook will retrain on the official starter data once inventoried.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Demo database","RM0 (local)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
@@ -526,6 +605,8 @@ const SCREENS={
     <div class="field"><label for="fSex">Sex</label><select id="fSex"><option>female</option><option>male</option><option>unknown</option></select></div>
     <div class="field"><label for="fStatus">Status</label><select id="fStatus"><option>shelter</option><option>foster</option><option>clinic</option><option>colony</option></select></div>
     <div class="field"><label for="fRegion">Region</label><input id="fRegion" maxlength="60" value="Kuala Lumpur" required></div>
+    <div class="field"><label for="fMed">Medical urgency</label><select id="fMed"><option>none</option><option>low</option><option>medium</option><option>high</option></select></div>
+    <div class="field"><label for="fFosterBy">Foster placement due in (days)</label><input id="fFosterBy" type="number" min="0" max="90" value="14" required></div>
     <div class="field"><label for="fTarget">Campaign target (RM, demo)</label><input id="fTarget" type="number" min="10" max="5000" step="5" value="150" required></div></div>
    <div class="field"><label for="fNeed">Concrete need</label><input id="fNeed" maxlength="120" value="Foster kit + first vet check" required></div>
    <p class="small muted">Photo: fictional demo profiles use representative Pexels photographs (see img/CREDITS.md), clearly labelled in the profile; production must use shelter-supplied photos of the actual animal.</p>
@@ -558,11 +639,15 @@ function bind(){
  document.querySelectorAll("[data-fund]").forEach(b=>b.onclick=()=>fund(b.dataset.fund,+b.dataset.amt,b.dataset.what));
  const ar=$("#allocRange");if(ar)ar.oninput=()=>{allocBudget=+ar.value;render();
   const r2=$("#allocRange");if(r2){r2.focus()}};
+ document.querySelectorAll("[data-alloc-strategy]").forEach(b=>b.onclick=()=>{
+  allocStrategy=b.dataset.allocStrategy;render();
+  toast("Allocator strategy: "+ALLOC_STRATEGIES[allocStrategy].label+" — plan rescored (demo).")});
  const ac=$("#allocCommit");if(ac)ac.onclick=()=>{const p=allocPlan(allocBudget);if(!p.rows.length)return;
-  if(!guardOnce("alloc:"+allocBudget+":"+p.rows.map(r=>r.a.id+r.give).join(","))){toast("That plan was just committed — not counted twice.");return}
+  if(!guardOnce("alloc:"+allocStrategy+":"+allocBudget+":"+p.rows.map(r=>r.a.id+r.give).join(","))){toast("That plan was just committed — not counted twice.");return}
   for(const r of p.rows){r.a.raised+=r.give;
    S.ledger.unshift({id:"l"+Date.now()+Math.random().toString(36).slice(2,6),type:"donation_demo",
-    label:r.a.name+" — allocator plan: "+r.a.need,amount:r.give,evidence:"Awaiting receipt",status:"awaiting"})}
+    label:r.a.name+" — allocator ("+ALLOC_STRATEGIES[allocStrategy].label+"): "+r.a.need,amount:r.give,
+    evidence:"Alloc score "+r.s.total+" = priority "+r.s.parts[0]+" + medical "+r.s.parts[1]+" ("+r.s.med.level+") + foster "+r.s.parts[2]+" ("+(r.s.fos.days==null?"no deadline":r.s.fos.days+"d")+") · awaiting receipt",status:"awaiting"})}
   lastStamp=p.rows[0].a.id;save();render();
   toast("Allocator plan committed (demo): "+rm(p.spent)+" across "+p.rows.length+" animals — ledger awaiting receipts.")};
  document.querySelectorAll("[data-foster-accept],[data-foster-decline]").forEach(b=>b.onclick=()=>{
@@ -711,11 +796,13 @@ function bind(){
    $("#addPreview").innerHTML=`<div class="kv"><span>Long-Wait Risk</span><strong class="mono">${Math.round(risk(safe)*100)}%</strong></div>
    <div class="kv"><span>Priority</span><strong>${priority({...safe,raised:0})}/100</strong></div>
    <div class="kv"><span>Reasons</span><strong>${esc(reasons(safe))}</strong></div>
-   <div class="kv"><span>Foster forecast</span><strong>${fosterWeeks(safe)} weeks · kit ${rm(kitCost(safe))} (demo)</strong></div>`};
+   <div class="kv"><span>Foster forecast</span><strong>${fosterWeeks(safe)} weeks · kit ${rm(kitCost(safe))} (demo)</strong></div>
+   <div class="kv"><span>Allocator score (Balanced)</span><strong>${allocScore({...safe,raised:0},"balanced").total} — medical ${esc(safe.med||"none")}, ${esc(fosterSignal(safe).label)}</strong></div>`};
   const readForm=()=>({id:"a"+Date.now(),name:$("#fName").value.trim(),species:$("#fSpecies").value,
    age:+$("#fAge").value,size:$("#fSize").value,sex:$("#fSex").value,sterilized:$("#fSter").checked,
    vaccinated:$("#fVacc").checked,photos:+$("#fPhotos").value,desc:+$("#fDesc").value,
    health:$("#fHealth").checked,wait:+$("#fWait").value,status:$("#fStatus").value,
+   med:$("#fMed").value,fosterBy:+$("#fFosterBy").value,
    region:$("#fRegion").value.trim(),need:$("#fNeed").value.trim(),target:+$("#fTarget").value,raised:0,
    img:IMG($("#fSpecies").value==="cat"?"miso":"barkley"),placeholder:true,
    story:"Fresh intake — representative demo photo, shelter photo pending."});
@@ -729,6 +816,7 @@ function bind(){
    if(!Number.isFinite(a.desc)||a.desc<0||a.desc>500)return "Profile words must be 0–500.";
    if(!a.region)return "Region is required.";
    if(!a.need)return "Concrete need is required.";
+   if(!Number.isFinite(a.fosterBy)||a.fosterBy<0||a.fosterBy>90)return "Foster deadline must be 0–90 days.";
    if(!Number.isFinite(a.target)||a.target<10||a.target>5000)return "Campaign target must be RM10–RM5,000 (demo).";
    return ""};
   form.addEventListener("input",preview);preview();
@@ -736,9 +824,9 @@ function bind(){
    const err=formError(a);
    if(err){$("#addErr").textContent=err;return}
    $("#addErr").textContent="";
-   a.photos=Math.round(a.photos);a.desc=Math.round(a.desc);a.wait=Math.round(a.wait);a.target=Math.round(a.target);
+   a.photos=Math.round(a.photos);a.desc=Math.round(a.desc);a.wait=Math.round(a.wait);a.target=Math.round(a.target);a.fosterBy=Math.round(a.fosterBy);
    S.animals.push(a);selected=a.id;save();screen="today";render();
-   toast(a.name+" added — queue, ask and donor match rescored.")};}
+   toast(a.name+" added — queue, allocator, ask and donor match rescored.")};}
  on("#csvBtn",()=>{
   const parseRow=ln=>{const out=[];let cur="",quoted=false;
    for(let i=0;i<ln.length;i++){const ch=ln[i];

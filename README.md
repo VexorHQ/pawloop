@@ -89,3 +89,15 @@ photographs from Pexels (1200×900 crops, local files, offline-cached).
 Profiles remain fictional and are labelled “Representative demo photo” in the
 app; source IDs and licence provenance are in `img/CREDITS.md`. Production
 must replace them with shelter-supplied photos of each actual animal.
+
+## Round 11
+- Dispatch Allocator v2: budget split now weighs medical urgency (CareSplit
+  case or intake flag) and foster placement deadline alongside Long-Wait
+  priority, with four strategies (Balanced / Medical first / Foster deadline /
+  Long-wait), a stacked budget bar, per-animal score breakdown, and movement
+  vs the old priority-only order. Medical/deadline are transparent rule
+  signals, labelled as such — only long-wait is the synthetic ML model.
+- Triage signal meters, queue signal tags, deadline pulse, medical/deadline
+  KPIs, foster queue sorted by deadline, care sorted by urgency, donor match
+  explanations, Add form captures medical urgency + foster deadline, ledger
+  evidence records the allocator score breakdown. SW `pawloop-v11`.

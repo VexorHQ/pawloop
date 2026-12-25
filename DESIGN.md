@@ -57,3 +57,17 @@ never copied raw. Identity: **Shelter Dispatch** — a living dispatch board.
 - Impact ribbon KPI glass + Dispatch Allocator: budget slider, greedy
   priority split preview, wait-days covered, commit writes ledger entries.
 - Focus-visible ring, print stylesheet. SW pawloop-v10.
+
+## Round 11 (26 Dec 2026)
+- Allocator v2 war room: dark plum panel (boldness in one place), strategy
+  segmented control (Balanced / Medical first / Foster deadline / Long-wait),
+  stacked budget bar, per-row score-mix bar (priority coral / medical amber /
+  foster violet) and "up N places vs priority-only" proof.
+- Alloc score = long-wait priority (synthetic ML) + medical urgency
+  (CareSplit/intake rule) + foster deadline countdown (exp decay, today=100).
+  Rule signals labelled everywhere, never sold as model output.
+- Triage signal meters on subject, signal tags in queue, deadline pulse
+  ≤3 days, impact ribbon gains Medical high + Foster due KPI, strip counts
+  medical/deadline, foster queue sorted by deadline, care sorted by urgency,
+  donor match explains medical/deadline, Add form captures both signals,
+  ledger evidence carries the score breakdown. SW pawloop-v11.
