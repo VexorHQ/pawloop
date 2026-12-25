@@ -2131,3 +2131,23 @@ html[data-theme=dark] #screen[data-screen=add] .chip:has(input[type=checkbox]:ch
  .kv>strong{max-width:72%}
 }
 .qnum{background-image:none}
+
+/* r65: kotak Foster placement due date page Add di HP Junes masih gede
+   sendiri (06:30) walau di Chromium terukur sama 173x45px. Akar: Safari
+   iOS memberi input[type=date] appearance + tinggi intrinsik sendiri dan
+   padding vertikal 10px ikut menggembungkan kotaknya, beda dari field
+   teks/select. Kunci SEMUA field Add ke kotak yang sama persis: tinggi
+   45px (min=max), padding vertikal 0, dan date tanpa appearance bawaan
+   supaya iOS tidak bisa menggembungkannya lagi. Tidak ada text dihapus. */
+#screen[data-screen=add] .field input:not([type=checkbox]),
+#screen[data-screen=add] .field select{
+ height:45px;min-height:45px;max-height:45px;padding:0 12px;
+ line-height:43px;box-sizing:border-box;vertical-align:top}
+#screen[data-screen=add] #fFosterDue{
+ -webkit-appearance:none;appearance:none;display:block;width:100%;
+ max-width:none;text-align:left;font:inherit;padding:0 12px;
+ height:45px;min-height:45px;max-height:45px;line-height:43px}
+#screen[data-screen=add] #fFosterDue::-webkit-date-and-time-value{
+ text-align:left;margin:0;line-height:43px;height:43px}
+#screen[data-screen=add] #fFosterDue::-webkit-calendar-picker-indicator{
+ margin:0;padding:0}
