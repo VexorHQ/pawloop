@@ -14,7 +14,7 @@ function indicator(nav){
   let ind=$(".nav-indicator",nav);
   if(!ind){ind=document.createElement("span");ind.className="nav-indicator";ind.setAttribute("aria-hidden","true");nav.prepend(ind);}
   const btn=$(".nav-btn.active",nav);
-  if(!btn){ind.classList.remove("on");return;}
+  if(!btn||btn.classList.contains("nav-center")){ind.classList.remove("on");return;}
   const nr=nav.getBoundingClientRect(), br=btn.getBoundingClientRect();
   const x=br.left-nr.left+nav.scrollLeft, y=br.top-nr.top+nav.scrollTop;
   ind.style.width=br.width+"px"; ind.style.height=br.height+"px";
@@ -285,7 +285,7 @@ window.__pawInspire={enhance};
    }
  });
  /* mobile swipe between tabs */
- const TABS=["today","triage","donor","ledger","more"];
+ const TABS=["today","triage","add","donor","more"];
  let sx=0,sy=0;
  addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  addEventListener("touchend",e=>{

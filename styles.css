@@ -57,23 +57,50 @@ button{font:inherit;cursor:pointer;color:inherit}
 
 /* ---------- app shell ---------- */
 #app{display:flex;gap:18px;max-width:1560px;margin:0 auto;padding:18px}
-#rail{width:92px;flex:0 0 92px;position:sticky;top:18px;height:calc(100vh - 36px);overflow:auto;
- scrollbar-width:none;display:flex;flex-direction:column;gap:2px;padding:14px 10px;
- background:var(--plum);color:var(--lilac);border-radius:28px;box-shadow:var(--shadow-lg)}
+/* Navbar model baru: sidebar lebar berlabel (desktop), dock bawah (mobile).
+   Di dalam aliran layout (sticky), tidak pernah menutupi konten. */
+#rail{width:240px;flex:0 0 240px;position:sticky;top:18px;height:calc(100vh - 36px);height:calc(100dvh - 36px);overflow:auto;
+ scrollbar-width:none;display:flex;flex-direction:column;gap:2px;padding:16px 14px;
+ background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);border-radius:26px;box-shadow:var(--shadow);
+ backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
 #rail::-webkit-scrollbar{display:none}
-#rail .grp{border-top:1px solid rgba(239,233,247,.14);margin:10px 4px 0;padding-top:10px}
-#rail .grp:first-child{border:0;margin-top:0;padding-top:0}
-.nav-btn{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;
- width:100%;padding:10px 2px;border:0;border-radius:16px;background:transparent;color:inherit;
- font-size:11px;font-weight:600;min-height:56px;transition:transform .25s var(--spring),color .2s}
-.nav-btn:hover{transform:translateY(-1px)}
-.nav-btn:active{transform:scale(.95)}
-.nav-btn svg{width:22px;height:22px}
-.nav-btn svg path,.nav-btn svg circle,.nav-btn svg rect{stroke-dasharray:64;stroke-dashoffset:0}
+.rail-brand{display:flex;align-items:center;gap:10px;padding:2px 4px 14px;border-bottom:1px solid var(--line)}
+.rail-brand strong{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px;letter-spacing:-.02em;line-height:1.1}
+.rail-brand small{display:block;color:var(--muted);font-size:11.5px}
+.rail-brand .stamp-demo{margin-left:auto;font-size:10px;padding:1px 6px}
+#rail .grp{margin-top:14px}
+.grp-label{margin:0 6px 6px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.nav-btn{position:relative;z-index:1;display:flex;align-items:center;gap:11px;
+ width:100%;padding:7px 10px;border:0;border-radius:15px;background:transparent;color:inherit;
+ font-size:14px;font-weight:600;min-height:48px;text-align:left;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;
+ transition:transform .25s var(--spring),color .2s}
+@media(hover:hover) and (pointer:fine){.nav-btn:hover{transform:translateX(2px)}}
+.nav-btn:active{transform:scale(.97)}
+.nav-ic{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;
+ background:var(--card-2);transition:background .2s,transform .3s var(--spring)}
+.nav-btn.active .nav-ic{background:rgba(255,255,255,.24)}
+.nav-btn kbd{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);
+ border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--card)}
+.nav-btn.active kbd{color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.16)}
+.nav-add{margin-top:auto;display:flex;align-items:center;gap:11px;width:100%;min-height:54px;
+ padding:9px 12px;border:0;border-radius:16px;color:#fff;font-weight:700;font-size:14.5px;
+ background:linear-gradient(150deg,var(--coral-hi),var(--coral));
+ box-shadow:0 14px 26px -12px rgba(217,72,31,.75),inset 0 1px 0 rgba(255,255,255,.35);
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;
+ transition:transform .25s var(--spring),box-shadow .25s}
+.nav-add .nav-ic{background:rgba(255,255,255,.22)}
+@media(hover:hover) and (pointer:fine){.nav-add:hover{transform:translateY(-2px)}}
+.nav-add:active{transform:scale(.97)}
+.nav-add.active{outline:2px solid var(--ink);outline-offset:2px}
+.nav-btn svg,.nav-add svg{width:20px;height:20px}
+.nav-btn svg path,.nav-btn svg circle,.nav-btn svg rect,
+.nav-add svg path,.nav-add svg circle{stroke-dasharray:64;stroke-dashoffset:0}
 .nav-btn.active{color:#fff}
-.nav-btn.active svg path,.nav-btn.active svg circle,.nav-btn.active svg rect{animation:draw .5s var(--ease) both}
+.nav-btn.active svg path,.nav-btn.active svg circle,.nav-btn.active svg rect,
+.nav-add.active svg path,.nav-add.active svg circle{animation:draw .55s var(--ease) both}
 @keyframes draw{from{stroke-dashoffset:64}to{stroke-dashoffset:0}}
-.nav-indicator{position:absolute;left:0;top:0;z-index:0;border-radius:16px;opacity:0;pointer-events:none;
+.nav-indicator{position:absolute;left:0;top:0;z-index:0;border-radius:15px;opacity:0;pointer-events:none;
  background:linear-gradient(155deg,var(--coral-hi),var(--coral));
  box-shadow:0 12px 24px -10px rgba(217,72,31,.7),inset 0 1px 0 rgba(255,255,255,.35);
  transition:transform .45s var(--spring),width .45s var(--spring),height .45s var(--spring),opacity .25s}
@@ -572,14 +599,29 @@ html[data-theme=dark] .sprint-owner{color:var(--ink)!important}
  .parcel3d-scene{display:none}
  .sprint-deck-head{flex-direction:column;align-items:flex-start}
  .sprint-teaser{flex-direction:column;align-items:flex-start}
- #tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:50;gap:2px;
-  padding:8px;border-radius:26px;background:var(--glass);border:1px solid var(--glass-line);
-  box-shadow:var(--shadow-lg);backdrop-filter:blur(16px) saturate(1.5);
+ /* Dock bawah penuh menempel tepi + safe-area; konten diberi ruang
+    di bawah (#foot) supaya tidak tertutup dock. */
+ #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:2px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  border-radius:24px 24px 0 0;background:var(--glass);border-top:1px solid var(--glass-line);
+  box-shadow:0 -14px 34px -18px rgba(43,27,64,.4);backdrop-filter:blur(16px) saturate(1.5);
   -webkit-backdrop-filter:blur(16px) saturate(1.5)}
- #tabbar .nav-btn{flex:1;color:var(--ink);min-height:54px;font-size:11px}
+ #tabbar .nav-btn{flex:1;flex-direction:column;justify-content:center;gap:3px;color:var(--ink);
+  min-height:58px;font-size:11px;padding:6px 2px;border-radius:16px}
+ #tabbar .nav-ic{width:30px;height:30px;flex-basis:30px;border-radius:10px;background:transparent}
  #tabbar .nav-btn.active{color:#fff}
- #foot{padding-bottom:120px}
- #tourOverlay{right:12px;left:12px;bottom:96px;width:auto}
+ #tabbar .nav-btn.active .nav-ic{background:rgba(255,255,255,.24)}
+ #tabbar .nav-center{overflow:visible}
+ #tabbar .nav-center .nav-ic{width:48px;height:48px;flex-basis:48px;border-radius:50%;color:#fff;
+  background:linear-gradient(150deg,var(--coral-hi),var(--coral));
+  box-shadow:0 12px 24px -10px rgba(217,72,31,.8),inset 0 1px 0 rgba(255,255,255,.4);
+  transform:translateY(-16px);margin-bottom:-14px;border:3px solid var(--paper)}
+ #tabbar .nav-center svg{width:24px;height:24px}
+ #tabbar .nav-center.active{color:var(--coral)}
+ #tabbar .nav-center.active .nav-ic{background:linear-gradient(150deg,var(--coral-hi),var(--coral))}
+ #foot{padding-bottom:132px}
+ #toast{bottom:118px}
+ #tourOverlay{right:12px;left:12px;bottom:104px;width:auto}
 }
 @media(max-width:420px){
  .brand strong{display:none}
@@ -597,7 +639,7 @@ html[data-theme=dark] .sprint-owner{color:var(--ink)!important}
  .cal-chart .curve,.fc-scen{stroke-dashoffset:0}
 }
 @media(prefers-reduced-transparency:reduce){
- #headbar,#tabbar,.search-box{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+ #headbar,#tabbar,#rail,.search-box{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 @media print{
  #rail,#tabbar,#headbar,#strip,#foot,.btn,.parcel3d-scene,#pawMotes{display:none!important}
@@ -623,7 +665,8 @@ html[data-theme=dark] .sprint-owner{color:var(--ink)!important}
  .kv>strong{text-align:left;max-width:100%}
 }
 
-html[data-theme=dark] #rail{background:linear-gradient(180deg,#2E1D4D,#1E1233);color:#EFE9F7}
+@media(min-width:861px){#headbar .brand{display:none}}
+html[data-theme=dark] #rail{background:var(--glass);color:var(--ink)}
 .orbit-core{top:auto;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:baseline;
  background:rgba(24,14,38,.55);padding:6px 14px;border-radius:999px;backdrop-filter:blur(6px)}
 .orbit-core strong{font-size:20px}

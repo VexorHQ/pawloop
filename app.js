@@ -226,15 +226,20 @@ const ICONS={
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 const NAV=[["today","Today"],["triage","Triage"],["foster","Foster"],["colony","Colony"],["care","Care"],["donor","Donor"],["quest","Quest"],["passport","Passport"],["ledger","Ledger"],["evidence","Evidence"],["lab","Lab"],["sprint","Sprint"]];
 function renderNav(){
- const groups=[[0,2],[2,5],[5,8],[8,12]];
+ /* Navbar model baru (26 Des 2026): desktop sidebar lebar berlabel
+    berkelompok, mobile dock bawah penuh + Add terangkat di tengah. */
+ const groups=[["Dispatch",0,2],["Care",2,5],["Fund",5,8],["Proof",8,12]];
  const cur=id=>screen===id?' aria-current="page"':"";
- $("#rail").innerHTML=groups.map(([a,b])=>`<div class="grp">${NAV.slice(a,b).map(([id,t])=>
-  `<button class="nav-btn ${screen===id?"active":""}" data-go="${id}"${cur(id)}>${icon(id)}<span>${t}</span></button>`).join("")}</div>`).join("")
-  +`<div class="grp"><button class="nav-btn ${screen==="add"?"active":""}" data-go="add"${cur("add")}>${icon("add")}<span>Add</span></button></div>`;
- const tabs=[["today","Today"],["triage","Triage"],["donor","Donor"],["ledger","Ledger"],["more","More"]];
+ const key=i=>i<9?String(i+1):i===9?"0":"";
+ $("#rail").innerHTML=
+  `<div class="rail-brand"><span class="brand-mark" aria-hidden="true"></span><span><strong>PawLoop OS</strong><small>Shelter Dispatch</small></span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span></div>`
+  +groups.map(([label,a,b])=>`<div class="grp"><p class="grp-label">${label}</p>${NAV.slice(a,b).map(([id,t],j)=>{
+   const i=a+j;return `<button class="nav-btn ${screen===id?"active":""}" data-go="${id}"${cur(id)}><span class="nav-ic">${icon(id)}</span><span class="nav-tx">${t}</span>${key(i)?`<kbd aria-hidden="true">${key(i)}</kbd>`:""}</button>`}).join("")}</div>`).join("")
+  +`<button class="nav-add ${screen==="add"?"active":""}" data-go="add"${cur("add")}><span class="nav-ic">${icon("add")}</span><span>Add animal</span></button>`;
+ const tabs=[["today","Today"],["triage","Triage"],["add","Add"],["donor","Donor"],["more","More"]];
  const tabIds=tabs.map(t=>t[0]);
  $("#tabbar").innerHTML=tabs.map(([id,t])=>{const on=screen===id||(id==="more"&&!tabIds.includes(screen));
-  return `<button class="nav-btn ${on?"active":""}" data-go="${id}"${on?' aria-current="page"':""}>${icon(id)}<span>${t}</span></button>`}).join("");
+  return `<button class="nav-btn ${id==="add"?"nav-center":""} ${on?"active":""}" data-go="${id}"${on?' aria-current="page"':""}><span class="nav-ic">${icon(id)}</span><span class="nav-tx">${t}</span></button>`}).join("");
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{screen=b.dataset.go;render();$("#screen").focus()});
 }
 function strip(){
