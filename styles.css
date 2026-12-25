@@ -1958,3 +1958,17 @@ thead th:first-child{border-radius:20px 0 0 6px} thead th:last-child{border-radi
 html[data-theme=dark] .tag.push,html[data-theme=dark] .tag.wait{color:#FFD27A}
 .notice strong{color:#5C3802}
 html[data-theme=dark] .notice strong{color:#FFD27A}
+
+/* ---------- r55 bingkai secukupnya (26 Dec 2026) ----------
+   Junes: tambahkan beberapa bingkai di beberapa bagian tidak terlalu
+   buruk. Bingkai tipis hanya di pengelompokan utama: panel, baris
+   antrean, kartu Donor/Sprint, tile More, kriteria Evidence, notice,
+   tabel, sel kalender/wilayah. Panel antrean tetap terbuka, kotak
+   bersarang kecil tidak dibingkai lagi. Tidak ada text dihapus. */
+#screen .panel{border:1px solid var(--line);box-shadow:0 10px 28px rgba(11,26,16,.07)}
+#screen .panel:has(>.queue>.qrow[data-go]){border:0;box-shadow:none;background:transparent}
+.qrow{border:1px solid var(--line)}
+.qrow.on{border-color:var(--coral)}
+.donor-card,.sprint-card,.colony-card,.criteria-row,.notice,.region-cell,.cal-cell{border:1px solid var(--line)}
+.table-wrap,.ledger-wrap{border:1px solid var(--line)}
+html[data-theme=dark] #screen .panel{box-shadow:0 10px 28px rgba(0,0,0,.35)}
