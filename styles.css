@@ -2075,3 +2075,21 @@ html[data-theme=dark] #screen[data-screen=add] .chip input[type=checkbox]{accent
 #screen[data-screen=add] #addForm .grid2>.field:last-child{grid-column:1/-1}
 #tabbar .nav-center .nav-ic{margin-bottom:-6px}
 #tabbar .nav-center .nav-tx{position:relative;z-index:2}
+
+/* r60 audit visual ulang mendalam (Junes 06:01 WIB: yakin sudah audit semua
+   bug visual?) 15 page x 6 viewport/tema terukur + screenshot semua page.
+   Bug nyata: checkout Donor menimpa footer 74px di mobile/tablet — akar
+   top:104px sticky tertinggal saat panel jadi position:relative (spesifisitas
+   #screen .panel menang atas override static). Juga placeholder search
+   terpotong, label Amount nempel angka, teks sidebar 10,5px, label kalender
+   Foster 10,8px. Tidak ada text dihapus. */
+@media(max-width:1020px){.donor-checkout{top:auto}}
+@media(max-width:860px){#screen .col-queue{top:auto}}
+.donor-card{content-visibility:visible}
+.sprint-card{contain-intrinsic-size:auto 340px}
+.search-box input{font-size:14px}
+.donor-checkout .label{display:block;margin-bottom:2px}
+.donor-checkout .big{display:block;line-height:1.05}
+.grp-label{font-size:11.5px}
+#rail kbd{font-size:11.5px}
+.cal-summary small{font-size:12px}
