@@ -1029,3 +1029,37 @@ th{color:var(--ink)}
 html[data-theme=dark] .sprint-controls .chip.on{background:var(--coral-hi);color:#0B1A10}
 .sprint-deck{background:radial-gradient(55% 110% at 92% -10%,rgba(240,100,58,.20),transparent 60%),radial-gradient(40% 90% at -5% 110%,rgba(31,122,99,.22),transparent 60%),linear-gradient(155deg,var(--plum-2),var(--plum))}
 .orbit-panel{background:radial-gradient(60% 120% at 50% -20%,rgba(240,100,58,.18),transparent 60%),linear-gradient(165deg,var(--plum-2),var(--plum))}
+
+/* ---------- r35 modul More tanpa bingkai panjang (26 Dec 2026) ----------
+   Koreksi Junes: modul di halaman More banyak bingkai panjang — satu panel
+   raksasa berisi 15 baris memanjang penuh lebar. Panel luar dibuang, modul
+   jadi tile pendek berkelompok grid; bingkai tile tipis dipertahankan demi
+   keterbacaan + target sentuh (tidak dihilangkan semua). */
+.panel:has(>.queue>.qrow[data-go]){background:transparent;border:0;box-shadow:none;padding:0}
+.panel:has(>.queue>.qrow[data-go]):hover{transform:none;box-shadow:none}
+.panel:has(>.queue>.qrow[data-go])>h2{margin:0 0 14px}
+.panel:has(>.queue>.qrow[data-go])>.queue{display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.panel:has(>.queue>.qrow[data-go]) .qrow{flex-direction:column;align-items:flex-start;
+ justify-content:flex-start;gap:10px;width:auto;min-height:104px;padding:16px;
+ background:var(--card);border:1px solid var(--line);border-radius:20px}
+.panel:has(>.queue>.qrow[data-go]) .qrow:hover{background:var(--card);
+ border-color:var(--coral);transform:translateY(-2px)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:focus-visible{outline:3px solid var(--coral);
+ outline-offset:2px}
+.panel:has(>.queue>.qrow[data-go]) .qrow[aria-current="page"]{
+ background:var(--coral-soft);border-color:var(--coral)}
+.panel:has(>.queue>.qrow[data-go]) .qnum{display:grid;place-items:center;
+ width:44px;height:44px;min-width:44px;border-radius:14px;
+ background:var(--coral-soft);color:var(--coral)}
+.panel:has(>.queue>.qrow[data-go]) .qnum svg{width:24px;height:24px}
+.panel:has(>.queue>.qrow[data-go]) .qmeta strong{font-size:15px;line-height:1.3;
+ color:var(--ink);overflow-wrap:anywhere}
+@media(max-width:860px){
+ .panel:has(>.queue>.qrow[data-go])>.queue{grid-template-columns:1fr 1fr;gap:10px}
+ .panel:has(>.queue>.qrow[data-go]) .qrow{min-height:96px;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .panel:has(>.queue>.qrow[data-go]) .qrow{transition:none}
+ .panel:has(>.queue>.qrow[data-go]) .qrow:hover{transform:none}
+}
