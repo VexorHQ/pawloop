@@ -1737,3 +1737,7 @@ html[data-theme=dark] #screen aside.panel:not(.donor-checkout){
  linear-gradient(150deg,var(--plum-2),var(--plum))}
 #screen[data-screen=more] .qrow:nth-child(13){
  background:linear-gradient(140deg,var(--coral-hi),#8FD14F)}
+/* r46b: tile penanda More solid moss/lime, mengalahkan gradien r45c */
+#screen[data-screen=more] .qrow:nth-child(1){background:#0E1D13}
+#screen[data-screen=more] .qrow:nth-child(6){background:var(--mint-soft)}
+#screen[data-screen=more] .qrow:nth-child(13){background:#B9E86B}
