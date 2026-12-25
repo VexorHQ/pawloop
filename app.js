@@ -167,6 +167,18 @@ function reasons(a){const r=[];
  return r.slice(0,3).join(", ")}
 function priority(a){const base=Math.round(100*(0.62*risk(a)+0.23*Math.min(a.wait,120)/120+0.15*(1-a.raised/Math.max(a.target,1))));
  return S.overrides[a.id]!=null?S.overrides[a.id]:base}
+/* Uncertainty band from calibration-bin support: thin bins = wider band.
+   Honest synthetic-data interval, never a field-accuracy promise. */
+function riskBand(a){const r=risk(a);const bin=MODEL.calibration?MODEL.calibration.reduce((best,b)=>Math.abs(b.pred-r)<Math.abs(best.pred-r)?b:best,MODEL.calibration[0]):{n:100};
+ const half=Math.min(.22,Math.max(.04,1.4/Math.sqrt(Math.max(bin.n,1))+.03));
+ return {lo:Math.max(0,r-half),hi:Math.min(1,r+half),n:bin.n}}
+/* Adoption readiness: transparent checklist score, rules not ML. */
+function readiness(a){const items=[
+ ["6+ good photos",a.photos>=6,20],["Full story (80+ words)",a.desc>=80,15],
+ ["Sterilised",!!a.sterilized,15],["Vaccinated",!!a.vaccinated,15],
+ ["Health plan clear",!a.health,15],["Need fully funded (demo)",leftOf(a)<=0,20]];
+ return {score:items.reduce((t,i)=>t+(i[1]?i[2]:0),0),items,
+  next:(items.find(i=>!i[1])||["Ready to promote — share the campaign"])[0]}}
 const queue=()=>[...S.animals].sort((x,y)=>priority(y)-priority(x));
 if(!selected&&queue()[0])selected=queue()[0].id;
 const label=p=>p>=70?["Urgent push","urgent"]:p>=50?["Push today","push"]:["Watch","watch"];
@@ -253,7 +265,11 @@ function subject(a){const p=priority(a),[t,c]=label(p);
  </div>
  <div class="kv"><span>Profile</span><strong>${esc(a.sex)} · ${a.sterilized?"sterilised":"not sterilised"} · ${a.vaccinated?"vaccinated":"not vaccinated"} · ${a.photos} photo${a.photos===1?"":"s"}</strong></div>
  <p>${esc(a.story)}</p>
- <div class="kv"><span>Long-Wait Risk</span><strong class="mono">${Math.round(risk(a)*100)}% — ${esc(reasons(a))}</strong></div>
+ <div class="kv"><span>Long-Wait Risk (synthetic model)</span><strong class="mono">${Math.round(risk(a)*100)}% <small class="muted">band ${Math.round(riskBand(a).lo*100)}–${Math.round(riskBand(a).hi*100)}% · bin n=${riskBand(a).n}</small> — ${esc(reasons(a))}</strong></div>
+ <div class="readiness glass-card"><div class="kv"><span>Adoption readiness</span><strong>${readiness(a).score}/100</strong></div>
+ <div class="bar readiness-bar" role="progressbar" aria-valuenow="${readiness(a).score}" aria-valuemin="0" aria-valuemax="100" aria-label="Adoption readiness"><i style="width:${readiness(a).score}%"></i></div>
+ <p class="small" style="margin:6px 0 0">Next best action: <strong>${esc(readiness(a).next)}</strong></p>
+ <div class="ready-chips">${readiness(a).items.map(i=>`<span class="tag ${i[1]?"ok":"wait"}">${i[1]?"✓":"○"} ${esc(i[0])}</span>`).join(" ")}</div></div>
  <div class="triage-signals" aria-label="Triage signals for ${esc(a.name)}">
   ${(()=>{const sc=allocScore(a);const meter=(label,val,note,cls)=>`<div class="signal-meter"><span>${label}<br><small>${note}</small></span><span class="signal-bar"><i class="${cls}" style="width:${val}%"></i></span><strong>${val}</strong></div>`;
   return meter("Long-wait priority",sc.priority,"synthetic ML + wait + gap","mix-p")
@@ -279,6 +295,7 @@ function actionCol(a){const matches=donorMatches().slice(0,2);const left=leftOf(
   :`<button class="btn primary" disabled>Fully funded (demo)</button>`}</p>
  <p><button class="btn" data-go2="campaign" style="width:100%">Open campaign + Story Studio</button></p>
  <p><button class="btn lab-cta" data-go2="lab" style="width:100%">Scenario Lab — what moves the needle?</button></p>
+ <p><button class="btn share-btn" data-share="${a.id}" style="width:100%">Copy share link — ${esc(a.name)} dispatch</button></p>
  <h3>Donor Match</h3>${matches.map(m=>{const give=capped(m.a,Math.min(donor.budget,ask(m.a)));
   return `<div class="kv"><span>${esc(m.a.name)} — ${esc(m.a.need)}</span><strong>${m.score}</strong></div>
   <p class="small muted" style="margin:2px 0 4px">${esc(m.why)}</p>
@@ -847,6 +864,10 @@ function bind(){
    save();render();
    toast("Scenario applied to "+a.name+" and recorded in the ledger — queue, allocator and donor match rescored.")};}
  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{selected=b.dataset.sel;render()});
+ document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
+  const url=location.origin+location.pathname+"#/today/"+b.dataset.share;
+  try{await navigator.clipboard.writeText(url);toast("Share link copied: "+url)}
+  catch(e){toast("Share link: "+url)}});
  document.querySelectorAll("[data-deadline-go]").forEach(b=>b.onclick=()=>{
   selected=b.dataset.deadlineGo;screen="foster";render();$("#screen").focus()});
  document.querySelectorAll("[data-due-set]").forEach(b=>b.onclick=()=>{
@@ -1161,7 +1182,9 @@ async function downloadPoster(a){
  img.onload=()=>finish(img);img.onerror=()=>finish(null);img.src=a.img;
 }
 let _lastScreen=null;
-function render(){const draw=()=>{renderNav();strip();
+function syncHash(){const h="#/"+screen+(selected?"/"+selected:"");
+ if(location.hash!==h)history.replaceState(null,"",h)}
+function render(){const draw=()=>{renderNav();strip();syncHash();
  const fn=SCREENS[screen]||SCREENS.today;
  $("#screen").innerHTML=fn();bind();
 };
@@ -1268,4 +1291,13 @@ $("#tourOverlay").addEventListener("keydown",e=>{
  if(e.key==="ArrowRight")$("#tourNext").click();
  if(e.key==="ArrowLeft")$("#tourBack").click()});
 
+/* Deep link: #/screen/animal-id opens that exact dispatch view. */
+(function(){const m=location.hash.match(/^#\/([a-z]+)(?:\/([a-z0-9_-]+))?$/i);
+ if(m){if(SCREENS[m[1]])screen=m[1];
+  if(m[2]&&S.animals.some(a=>a.id===m[2]))selected=m[2]}})();
+addEventListener("hashchange",()=>{const m=location.hash.match(/^#\/([a-z]+)(?:\/([a-z0-9_-]+))?$/i);
+ if(!m)return;let changed=false;
+ if(SCREENS[m[1]]&&screen!==m[1]){screen=m[1];changed=true}
+ if(m[2]&&S.animals.some(a=>a.id===m[2])&&selected!==m[2]){selected=m[2];changed=true}
+ if(changed)render()});
 render();
