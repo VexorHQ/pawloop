@@ -326,7 +326,7 @@ function donorMatches(){return S.animals.map(a=>{let s=priority(a);const why=[];
   if(_fos.days!=null&&_fos.days<=3){s+=10;why.push(_fos.label)}
   else if(_fos.days!=null&&_fos.days<=7){s+=5;why.push(_fos.label)}
   if(a.wait>=60)why.push(a.wait+" days waiting"); if(!why.length)why.push("highest dispatch priority");
-  return {a,score:s,why:why.join(" · ")}}).sort((x,y)=>y.score-x.score)}
+  return {a,score:Math.max(0,Math.min(100,Math.round(s))),why:why.join(" · ")}}).sort((x,y)=>y.score-x.score)}
 
 /* ---- Dispatch Allocator v2 (round 11): multi-factor, transparent ----
    Long-Wait priority (ML, synthetic) + medical urgency (care cases / intake
@@ -1323,8 +1323,15 @@ function render(){const draw=()=>{renderNav();strip();syncHash();
  $("#screen").innerHTML=fn();bind();
 };
  const changed=_lastScreen!==null&&_lastScreen!==screen;_lastScreen=screen;
- if(changed&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
-  document.startViewTransition(draw);else draw()}
+ if(changed&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  /* Rapid nav can skip a transition BEFORE its update callback runs,
+     leaving the previous screen on display while `screen` already moved.
+     Guarantee the draw: if the callback never ran, run it on skip. */
+  let drawn=false;const drawOnce=()=>{if(!drawn){drawn=true;draw()}};
+  const vt=document.startViewTransition(drawOnce);
+  if(vt){vt.ready.catch(()=>{});vt.finished.catch(()=>{});
+   vt.updateCallbackDone.catch(()=>drawOnce());}
+ }else draw()}
 /* theme + role + search */
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("pawloop-theme",t);
  $("#themeBtn").innerHTML=icon(t==="dark"?"sun":"moon");

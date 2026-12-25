@@ -11,15 +11,19 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 /* ---- sliding nav indicator ---- */
 function indicator(nav){
   if(!nav) return;
-  let ind=$(".nav-indicator",nav);
-  if(!ind){ind=document.createElement("span");ind.className="nav-indicator";ind.setAttribute("aria-hidden","true");nav.prepend(ind);}
+  let ind=$(".nav-indicator",nav),fresh=false;
+  if(!ind){ind=document.createElement("span");ind.className="nav-indicator";ind.setAttribute("aria-hidden","true");
+    /* renderNav recreates the nav each render: a fresh indicator must
+       appear at the active button, not slide in from the top-left corner */
+    ind.style.transition="none";nav.prepend(ind);fresh=true;}
   const btn=$(".nav-btn.active",nav);
   if(!btn||btn.classList.contains("nav-center")){ind.classList.remove("on");return;}
   const nr=nav.getBoundingClientRect(), br=btn.getBoundingClientRect();
-  const x=br.left-nr.left+nav.scrollLeft, y=br.top-nr.top+nav.scrollTop;
+  const x=br.left-nr.left-nav.clientLeft+nav.scrollLeft, y=br.top-nr.top-nav.clientTop+nav.scrollTop;
   ind.style.width=br.width+"px"; ind.style.height=br.height+"px";
   ind.style.transform=`translate(${x}px,${y}px)`;
   ind.classList.add("on");
+  if(fresh)requestAnimationFrame(()=>requestAnimationFrame(()=>{ind.style.transition="";}));
 }
 function indicators(){indicator($("#rail"));indicator($("#tabbar"));}
 
@@ -45,19 +49,33 @@ function countUp(el){
 /* ---- stagger + reveal + count-up per render ---- */
 const io=("IntersectionObserver" in window&&!reduce.matches)?new IntersectionObserver(es=>{
   es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("revealed");io.unobserve(e.target);}});
-},{threshold:.08,rootMargin:"0px 0px -4% 0px"}):null;
+},{threshold:0,rootMargin:"0px 0px 12% 0px"}):null;
 
+const offIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>{
+  es.forEach(e=>e.target.classList.toggle("offscreen",!e.isIntersecting));
+},{rootMargin:"80px"}):null;
 function enhance(root){
   if(!root) return;
-  const groups=[".panel",".qrow",".kv",".chip","tbody tr",".grid2>*",".grid3>*",".notice",".poster",".field",".cal-cell",".dl-row"];
+  const groups=[".panel",".qrow",".grid2>*",".grid3>*",".notice",".poster",".cal-cell",".dl-row"];
   let i=0;
   $$(groups.join(","),root).forEach(el=>{
     if(el.dataset.motion) return; el.dataset.motion="1";
-    el.style.setProperty("--i",Math.min(i++,10));
+    el.style.setProperty("--i",Math.min(i++,6));
     const r=el.getBoundingClientRect();
-    if(io&&r.top>innerHeight*.92){el.classList.add("reveal");io.observe(el);}
+    if(io&&r.top>innerHeight*1.02){el.classList.add("reveal");io.observe(el);}
     else if(!reduce.matches) el.classList.add("motion-in");
   });
+  /* bars: inline width% (layout) -> scaleX (composite-only) */
+  $$(".bar i,.signal-bar i,.dist-bar i,.alloc-bar i",root).forEach(el=>{
+    if(el.dataset.sx) return; el.dataset.sx="1";
+    const p=parseFloat(el.style.width); if(!isFinite(p)) return;
+    el.style.width="100%";
+    if(reduce.matches){el.style.transform=`scaleX(${p/100})`;return;}
+    el.style.transform="scaleX(0)";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`scaleX(${p/100})`;}));
+  });
+  /* pause infinite loops (orbit/parcel/kenburns) while offscreen */
+  if(offIO)$$(".orbit-panel,.hero-wrap,.parcel3d-scene",root).forEach(el=>offIO.observe(el));
   $$(".big,.score",root).forEach(countUp);
   bindPointer(root);
 }
@@ -66,12 +84,16 @@ function enhance(root){
 function bindPointer(root){
   $$(".panel,.poster",root).forEach(el=>{
     if(el.dataset.tilt) return; el.dataset.tilt="1";
+    let tiltRaf=0,lastEv=null;
     el.addEventListener("pointermove",e=>{
       if(!fine.matches||reduce.matches) return;
+      lastEv=e; if(tiltRaf) return;
+      tiltRaf=requestAnimationFrame(()=>{tiltRaf=0;const e=lastEv;if(!e)return;
       const r=el.getBoundingClientRect();
       const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
       el.classList.add("tilting"); el.classList.remove("tilt-reset");
       el.style.transform=`perspective(900px) rotateX(${(-y*2.4).toFixed(2)}deg) rotateY(${(x*2.4).toFixed(2)}deg) translateY(-2px)`;
+      });
     });
     el.addEventListener("pointerleave",()=>{
       el.classList.remove("tilting"); el.classList.add("tilt-reset"); el.style.transform="";
@@ -106,13 +128,10 @@ document.addEventListener("pointerover",e=>{
   const style=document.createElement("style");
   style.textContent=
     "#headbar{transition:transform .32s cubic-bezier(.23,1,.32,1),opacity .22s ease-out,"+
-    "padding .35s var(--ease-out,cubic-bezier(.23,1,.32,1)),border-radius .35s var(--ease-out,cubic-bezier(.23,1,.32,1)),"+
-    "box-shadow .35s ease,visibility 0s linear 0s;will-change:transform}"+
+    "visibility 0s linear 0s;will-change:transform}"+
     "#headbar.head-hidden{transform:translateY(calc(-100% - 28px));opacity:0;"+
     "pointer-events:none;visibility:hidden;transition:transform .32s cubic-bezier(.23,1,.32,1),"+
-    "opacity .22s ease-out,padding .35s var(--ease-out,cubic-bezier(.23,1,.32,1)),"+
-    "border-radius .35s var(--ease-out,cubic-bezier(.23,1,.32,1)),box-shadow .35s ease,"+
-    "visibility 0s linear .32s}"+
+    "opacity .22s ease-out,visibility 0s linear .32s}"+
     "@media (prefers-reduced-motion: reduce){#headbar,#headbar.head-hidden{"+
     "transition:opacity .15s ease-out,visibility 0s linear 0s}"+
     "#headbar.head-hidden{transform:none;transition:opacity .15s ease-out,visibility 0s linear .15s}}";
@@ -126,7 +145,6 @@ document.addEventListener("pointerover",e=>{
   function update(){
     ticking=false;
     const y=Math.max(0,scrollY), dy=y-lastY; lastY=y;
-    h.classList.toggle("shrunk",y>48);
     if(y<80||pinned()){acc=0;show();return;}
     if((dy>0&&acc<0)||(dy<0&&acc>0)) acc=0; /* direction change resets */
     acc+=dy;
@@ -144,15 +162,16 @@ document.addEventListener("pointerover",e=>{
 /* ---- observe renders ---- */
 function onRender(){
   const scr=$("#screen");
-  if(scr&&!reduce.matches){scr.classList.remove("screen-enter");void scr.offsetWidth;scr.classList.add("screen-enter");}
   enhance(scr); enhance($("#strip"));
   requestAnimationFrame(indicators);
+  setTimeout(indicators,550);
 }
 const mo=new MutationObserver(ms=>{
   if(ms.some(m=>["screen","rail","tabbar","strip"].includes(m.target.id))) onRender();
 });
 ["screen","rail","tabbar","strip"].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{childList:true});});
 addEventListener("resize",()=>requestAnimationFrame(indicators));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>indicators());
 document.addEventListener("DOMContentLoaded",onRender);
 onRender();
 /* expose for audit */
@@ -208,7 +227,7 @@ addEventListener("pointermove",()=>{
    aria-label keeps the full text for screen readers. */
 function kinetic(root){
   if(reduce.matches) return;
-  $$("h1,h2",root).forEach(h=>{
+  $$("h1",root).forEach(h=>{
     if(h.dataset.kin||h.children.length) return;
     const text=h.textContent.trim();
     if(!text||text.split(/\s+/).length>9) return;
@@ -300,13 +319,17 @@ window.__pawInspire={enhance};
  },{passive:true});
  /* magnetic primary buttons (fine pointer) */
  if(fine.matches&&!reduce.matches){
+   let magBtn=null,magRaf=0,magEv=null;
    document.addEventListener("pointermove",e=>{
-     const b=e.target.closest&&e.target.closest(".btn.primary");
-     document.querySelectorAll(".btn.primary").forEach(x=>{if(x!==b)x.style.transform=""});
-     if(!b)return;
-     const r=b.getBoundingClientRect();
-     const dx=(e.clientX-r.left-r.width/2)*0.08,dy=(e.clientY-r.top-r.height/2)*0.18;
-     b.style.transform=`translate(${dx}px,${dy}px)`;
+     magEv=e; if(magRaf) return;
+     magRaf=requestAnimationFrame(()=>{magRaf=0;const e=magEv;if(!e)return;
+       const b=e.target.closest&&e.target.closest(".btn.primary");
+       if(magBtn&&magBtn!==b)magBtn.style.transform="";
+       magBtn=b; if(!b)return;
+       const r=b.getBoundingClientRect();
+       const dx=(e.clientX-r.left-r.width/2)*0.08,dy=(e.clientY-r.top-r.height/2)*0.18;
+       b.style.transform=`translate(${dx}px,${dy}px)`;
+     });
    },{passive:true});
  }
 })();
