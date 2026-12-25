@@ -2028,3 +2028,28 @@ tbody tr:nth-child(even){background-image:var(--weave)}
 /* r56b spesifisitas: anyaman antrean + titik paw panggung gelap termasuk dark */
 #screen .qrow{background-image:var(--weave)}
 html[data-theme=dark] #screen .alloc.warroom,html[data-theme=dark] .sprint-deck,html[data-theme=dark] .orbit-panel{background-image:var(--pawdots),var(--weave-dark);background-size:30px 30px,auto}
+/* ---------- r54 audit mendalam: bug breakpoint + target sentuh (26 Dec 2026) ----------
+   Audit r52 sapu lebar 320-1440: Today keluar layar 880-1000px dan
+   Sprint 320/880-920/1120-1280px karena item grid min-width:auto —
+   konten kartu (tombol/teks panjang) memaksa kolom lebih lebar dari
+   viewport. Checkbox Add 13px terlalu kecil, tile orbit samping
+   terproyeksi 12-15px, ikon search mobile kekecilan.
+   Tidak ada text dihapus. */
+.cols>*,.cols2>*,.sprint-grid>*,.queue>*,.grid2>*,.grid3>*,
+.donor-grid>*,.region-grid>*,.sprint-kpis>*,.lab-kpis>*{min-width:0}
+.sprint-card{min-width:0}
+.sprint-card-body .btn{white-space:normal;text-align:center}
+.qrow{min-width:0}
+.qmeta{min-width:0}
+input[type=checkbox]{width:22px;height:22px;min-width:22px;accent-color:var(--coral);vertical-align:-5px}
+.orbit-tile:after{content:"";position:absolute;inset:0 -20px}
+@media(max-width:860px){
+ .search-btn:before{font-size:27px;font-weight:700}
+}
+/* tablet 861-1099: aturan r38 364+340px menimpa layout tablet,
+   subjek 0px dan antrean 740px keluar layar — kembalikan 2 kolom */
+@media(min-width:861px) and (max-width:1099px){
+ #screen .cols{grid-template-columns:minmax(0,1fr) 320px}
+ #screen .cols>.col-queue{grid-column:1/-1;position:static}
+ #screen .queue{display:grid;grid-template-columns:minmax(0,1fr)}
+}

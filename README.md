@@ -58,7 +58,7 @@ quests are two-step (start → confirm, self-reported labelled) and the bot
 burst can be simulated once; a TNR voucher now sterilises one recorded colony
 female (unsterilised count drops, surge rescores, surge floored at 0) and the
 field task board has claim/done; Pet Passport premium is once per month with
-the RM12 split visible (RM4 shelter pool + RM8 platform, both ledgered) and a
+the RM13 split visible (RM4 shelter pool + RM9 platform, both ledgered) and a
 poster-animal picker; clearing an override is ledgered like setting one;
 Foster queue lists only shelter/colony animals and matching is species-filtered
 with honest size/other-pets scoring; CareSplit milestones derive from each

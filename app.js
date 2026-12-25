@@ -847,12 +847,12 @@ const SCREENS={
   return `<div class="cols2"><section class="panel"><h2>Premium Pet Passport</h2>
   <div class="kv"><span>Pet</span><strong>${esc(S.passport.pet)} (${esc(S.passport.species)})</strong></div>
   <div class="kv"><span>Next reminder</span><strong>${esc(S.passport.next)}</strong></div>
-  <div class="kv"><span>Premium</span><strong class="mono">${rm(12)}/month</strong></div>
+  <div class="kv"><span>Premium</span><strong class="mono">${rm(13)}/month</strong></div>
   <div class="kv"><span>→ Shelter pool share</span><strong class="mono">${rm(4)}</strong></div>
-  <div class="kv"><span>→ Platform / operations share</span><strong class="mono">${rm(8)}</strong></div>
+  <div class="kv"><span>→ Platform / operations share</span><strong class="mono">${rm(9)}</strong></div>
   <div class="kv"><span>Allocated to shelter pool so far</span><strong class="mono">${rm(S.passport.allocation)}</strong></div>
   <p>${paidThisMonth?`<button class="btn primary" disabled>Premium already paid this month — next due next month</button>`
-   :`<button class="btn primary" id="passportBtn">Pay premium ${rm(12)}/month — ${rm(4)} shelter pool + ${rm(8)} platform</button>`}</p>
+   :`<button class="btn primary" id="passportBtn">Pay premium ${rm(13)}/month — ${rm(4)} shelter pool + ${rm(9)} platform</button>`}</p>
   <p class="small muted">Reminders are schedule rules, not medical advice or diagnosis. Story Studio posters live on Campaign.</p></section></div>`},
  ledger(){return `<section class="panel"><h2>Trust Ledger — every ringgit, accounted</h2>
   <p>  <span class="muted">All entries are simulated and can never be shown as real money. Amounts are signed: + into a campaign or pool, − out of the sponsor pool.</span></p>
@@ -865,7 +865,7 @@ const SCREENS={
   <p class="small muted">Pledged amounts count toward campaign progress immediately and stay “awaiting receipt” here until a receipt is confirmed. Production: licensed provider → verified shelter/clinic per milestone.</p></section>`},
  evidence(){const m=MODEL.metrics_test;return `<div class="cols2"><section class="panel"><h2>Evidence — Long-Wait Risk</h2>
   <div class="criteria-board" aria-label="Judging criteria and where the proof lives">
-  ${[["Data Science & Modeling","30%","Official HGB OOF AUC 0.6790, GroupKFold by rescuer, baseline + slices below"],["Impact & Viability","30%","One animal, one profile, one ledger; seven modules share the same registry"],["Functionality & UX","20%","Add a fresh animal and the queue, ask, match and ledger rescore live"],["Operating Cost & Margin","10%","Browser inference, static hosting, calculator in the cost panel"],["Writeup & Demo Video","10%","90-second judge tour plus the submission writeup in the repository"]].map(r=>`<div class="criteria-row"><strong>${r[1]}</strong><span><b>${r[0]}</b><small>${r[2]}</small></span></div>`).join("")}
+  ${[["Data Science & Modeling","30%","Official HGB OOF AUC 0.6790, GroupKFold by rescuer, baseline + slices below"],["Impact & Viability","30%","One animal, one profile, one ledger; seven modules share the same registry"],["Functionality & UX","20%","Add a fresh animal and the queue, ask, match and ledger rescore live"],["Operating Cost & Margin","10%","Browser inference, static hosting, calculator in the cost panel"],["Writeup & Video","10%","90-second judge tour plus the submission writeup in the repository"]].map(r=>`<div class="criteria-row"><strong>${r[1]}</strong><span><b>${r[0]}</b><small>${r[2]}</small></span></div>`).join("")}
   </div>
   <p class="notice official-badge"><strong>Official starter model live.</strong> HistGradientBoosting + sentiment + photo metadata, GroupKFold by RescuerID on 14,993 labelled profiles. Browser inference ${OFFICIAL_MODEL?"runs the exact exported 109 HGB trees with the notebook Platt calibration; profile fields PawLoop does not collect (breed, colour, state, sentiment, photo metadata) use the exported training median/mode, as the notebook pipeline imputes missing values":"falls back to the distilled surrogate because official-model.js did not load"} — metrics below are the official notebook OOF, not a field-accuracy promise.</p>
   <div class="grid3" style="margin-top:14px">
@@ -1353,9 +1353,9 @@ function bind(){
    if(S.passport.lastPaid===monthKey){toast("Premium already paid this month — once a month only.");return}
    S.passport.lastPaid=monthKey;S.passport.allocation+=4;S.pool+=4;
    addLedger("premium_allocation","Pet Passport premium → shelter pool",4,"Passport #104");
-   addLedger("premium_platform","Pet Passport premium → platform / operations",8,"Passport #104");
+   addLedger("premium_platform","Pet Passport premium → platform / operations",9,"Passport #104");
    save();render();
-   toast("Premium paid: RM4 to shelter pool, RM8 platform share — both in the ledger.")});
+   toast("Premium paid: RM4 to shelter pool, RM9 platform share — both in the ledger.")});
  on("#ledgerCsvBtn",()=>{
    const cell=v=>'"'+String(v).replace(/"/g,'""')+'"';
    const rows=[["type","label","amount_rm","evidence","status"],
