@@ -2242,3 +2242,105 @@ html[data-theme=dark] :focus-visible{outline-color:var(--coral-hi)}
 #screen .tag{font-weight:700;padding:5px 11px}
 .alloc,.sprint-deck,.orbit-panel{box-shadow:var(--r66-shadow-lift)}
 @media(min-width:861px){.qrow{padding:16px 18px}}
+
+/* r68 evaluasi r67 + peningkatan design signifikan (Junes 06:34-06:38:
+   jangan berhenti, selesai langsung evaluasi dan lanjut tingkatkan,
+   setiap peningkatan signifikan, gunakan seluruh skill).
+   Evaluasi screenshot r67: arsir diagonal/weave di strip, antrean,
+   panel readiness, kartu Donor terlihat kotor dan kuno; antrean desktop
+   meta sempit karena skor+tag makan kolom kanan (nama pecah 2 baris);
+   kv profil nilai ragged kanan; tile More pucat washed-out; blur kaca
+   chrome mahal di HP. R68: permukaan solid bersih tanpa arsir,
+   antrean grid skor di bawah meta, kv rata kiri berhairline, tile More
+   tegas, chrome solid tanpa backdrop-blur (smooth), satu aksen lime.
+   Tidak ada text dihapus, tanpa gradien warna baru. */
+:root{--weave:linear-gradient(transparent,transparent);
+ --weave-dark:linear-gradient(transparent,transparent)}
+body:before{background:var(--paper)}
+body:after{opacity:.18}
+#strip{background:var(--coral-hi);color:#122016;clip-path:none;
+ border-radius:14px;box-shadow:none;font-weight:700}
+html[data-theme=dark] #strip{background:var(--coral-hi);color:#122016}
+.stamp-demo{background:#122016;color:var(--coral-hi);clip-path:none;
+ border-radius:8px;font-weight:800;letter-spacing:.08em}
+#headbar,#rail{background:var(--card);backdrop-filter:none;
+ -webkit-backdrop-filter:none;border:1px solid var(--line)}
+html[data-theme=dark] #headbar,html[data-theme=dark] #rail{background:var(--card)}
+#tabbar{background:var(--plum);backdrop-filter:none;-webkit-backdrop-filter:none}
+#screen .panel{background:var(--card);border:1px solid var(--line);
+ border-radius:22px;background-image:none}
+#screen .panel.alloc,#screen .panel.sprint-deck,#screen .panel.orbit-panel{
+ background:var(--plum);color:#EDF5E6;border-color:transparent}
+.alloc,.sprint-deck,.orbit-panel{background-image:none}
+.qrow{display:grid;grid-template-columns:30px 66px minmax(0,1fr);
+ grid-template-areas:"num img meta" "num img score";
+ column-gap:14px;row-gap:8px;align-items:center;background:var(--card);
+ background-image:none;border:1px solid var(--line);border-radius:20px;
+ padding:16px;clip-path:none}
+.qrow .qnum{grid-area:num;align-self:center}
+.qrow img{grid-area:img;width:66px;height:66px;flex:none;border-radius:18px}
+.qrow .qmeta{grid-area:meta;gap:3px}
+.qrow .qmeta strong{font-size:16px;line-height:1.25;letter-spacing:-.015em}
+.qrow .qmeta small{font-size:13px;line-height:1.5}
+.qrow>span:last-child{grid-area:score;display:flex;align-items:center;
+ gap:10px;flex-wrap:wrap}
+.qrow>span:last-child br{display:none}
+.qscore{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;
+ letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.qrow.sel{background:var(--coral-soft);border-color:var(--coral)}
+html[data-theme=dark] .qrow.sel{background:var(--coral-soft)}
+.kv{display:grid;grid-template-columns:minmax(130px,.8fr) 1.6fr;gap:0 20px}
+.kv>span{padding:11px 0;border-bottom:1px solid var(--line);
+ font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+ color:var(--muted);align-self:start}
+.kv>strong{padding:11px 0;border-bottom:1px solid var(--line);
+ text-align:left;line-height:1.55;font-weight:600}
+@media(max-width:860px){.kv{grid-template-columns:1fr}
+ .kv>span{padding:12px 0 2px;border-bottom:0}
+ .kv>strong{padding:0 0 12px}}
+#screen[data-screen=more] .tile,#screen[data-screen=more] button.qrow{
+ background:var(--card);background-image:none;border:1px solid var(--line);
+ border-radius:20px}
+#screen[data-screen=more] .qmeta strong{font-size:17px}
+.hero-wrap{border-radius:24px}
+.hero-name{font-size:clamp(40px,6vw,64px);letter-spacing:-.04em;line-height:.95}
+.donor-hero-card,.donor-card,.sprint-card,.colony-card{background-image:none}
+#screen .donor-hero-card{background:var(--plum);color:#EDF5E6}
+#screen .btn.primary{background:var(--coral-hi);color:#122016;border-color:transparent}
+#screen .btn{background-image:none;border-radius:16px}
+#screen .chip{background-image:none;border-radius:999px}
+#screen input:not([type=checkbox]),#screen select,#screen textarea{
+ background-image:none;border-radius:14px}
+.bar,.donor-bar,.care-bar{background:var(--card-2);background-image:none;
+ border-radius:999px}
+.bar>*,.donor-bar>*,.care-bar>*{background:var(--coral);background-image:none;
+ border-radius:999px}
+#screen table{background-image:none}
+#screen th{background:var(--card-2);background-image:none}
+.notice{background-image:none;border-radius:16px}
+.tag{background-image:none;border-radius:999px}
+@media(max-width:860px){
+ .qrow{grid-template-columns:26px 58px minmax(0,1fr);padding:14px}
+ .qrow img{width:58px;height:58px}
+ .hero-name{font-size:42px}
+}
+@media(prefers-reduced-motion:reduce){
+ .qrow,.hero-img{animation:none;transition:none}
+}
+
+/* r68b evaluasi screenshot r68: rail desktop teks pucat di atas kartu
+   terang, tile More pecah oleh grid antrean, kv nilai masih ragged. */
+#rail{color:var(--ink)}
+#rail .rail-brand strong,#rail .nav-btn,#rail .grp-label{color:var(--ink)}
+#rail .rail-brand small{color:var(--muted)}
+#rail .nav-btn.active{color:#122016}
+#screen .kv>strong{text-align:left;justify-self:start}
+#screen[data-screen=more] .qrow{display:flex;flex-direction:column;
+ align-items:flex-start;justify-content:space-between;gap:14px;
+ min-height:118px;padding:18px}
+#screen[data-screen=more] .qrow .qmeta{width:100%}
+#screen[data-screen=more] .qrow .qmeta strong{white-space:normal;
+ overflow-wrap:normal;word-break:normal}
+#screen .kv>strong{margin:0;width:100%}
+#rail .nav-btn kbd{color:var(--muted);border-color:var(--line);background:var(--card-2)}
+#rail .nav-btn.active kbd{color:#122016;border-color:rgba(18,32,22,.35);background:rgba(255,255,255,.35)}
