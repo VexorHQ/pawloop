@@ -1526,3 +1526,214 @@ html[data-theme=dark] #screen[data-screen=today] .qnum{color:var(--coral-hi)}
  #screen td .tag{white-space:nowrap}
  #screen td .btn.small{white-space:nowrap;padding:7px 10px;font-size:12.5px}
 }
+
+/* ---------- r43 animasi smooth (26 Dec 2026) ----------
+   Koreksi Junes 05:05 WIB: animasi masih tidak smooth.
+   Terukur headless sebelum: idle/scroll ~60 FPS, tapi NAVIGASI
+   desktop 17,1 FPS p95 233ms, mobile 43,2 FPS p95 50ms.
+   Penyebab: (1) ViewTransition snapshot halaman penuh + glass blur
+   di HP (di-gate di app.js, entrance transform tetap jalan);
+   (2) backdrop-filter blur 14-16px di chrome + kartu Donor yang
+   mengaburkan ulang konten bergerak tiap frame scroll;
+   (3) transisi box-shadow = repaint tiap frame hover;
+   (4) loop tak-hingga tetap jalan saat tab tersembunyi.
+   Animasi dan 3D TIDAK dihapus: orbit, parcel, kenburns, stagger,
+   stroke-draw, pulse semua tetap bergerak. */
+/* glass tetap, blur diturunkan ke 8px + permukaan lebih pekat */
+#rail,#headbar{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#tabbar{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.donor-hero-card,.donor-checkout{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+ background:rgba(10,24,14,.72)}
+.donor-filters{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#searchOverlay{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+:root{--glass:rgba(251,252,247,.9)}
+html[data-theme=dark]{--glass:rgba(16,28,19,.9)}
+/* selama scroll: chrome tanpa backdrop pass, kembali sesudah berhenti */
+html.is-scrolling #headbar,html.is-scrolling #tabbar,html.is-scrolling #rail{
+ backdrop-filter:none;-webkit-backdrop-filter:none}
+html.is-scrolling .donor-checkout{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* transisi hanya transform/opacity/warna — box-shadow tidak dianimasikan */
+.btn,.panel,.qrow,.nav-add,.search-btn,.donor-card,.sprint-card,.chip,.icon-btn{
+ transition-property:transform,opacity,border-color,background-color,color}
+.panel{transition-duration:.3s}
+/* backdrop kertas/grain: layer sendiri, tidak repaint saat scroll */
+body:before,body:after{transform:translateZ(0)}
+/* 3D: promosi layer kecil yang memang berputar terus */
+.orbit-ring,.parcel3d,.parcel3d-float{will-change:transform}
+/* kartu di bawah lipatan: lewati render sampai dekat viewport */
+.sprint-card,.donor-card{content-visibility:auto;contain-intrinsic-size:auto 300px}
+/* tab tersembunyi: semua loop pause, lanjut saat kembali */
+html.tab-hidden *,html.tab-hidden *:before,html.tab-hidden *:after{
+ animation-play-state:paused!important}
+/* entrance: hanya baris/kartu pertama yang beranimasi masuk, sisanya
+   tampil langsung — puluhan transform+shadow bersamaan = jank nav */
+#screen .sprint-grid .sprint-card:nth-child(n+7),
+#screen .queue .qrow:nth-child(n+9),
+#screen .plan-list li:nth-child(n+9),
+#screen .alloc-list .alloc-row:nth-child(n+7){animation:none}
+@media(max-width:860px){
+ /* bayangan panel lebih ringan di HP: paint scroll lebih murah */
+ .panel{box-shadow:0 1px 2px rgba(14,29,19,.05),0 6px 18px -10px rgba(14,29,19,.16)}
+ html[data-theme=dark] .panel{box-shadow:0 1px 2px rgba(0,0,0,.35),0 6px 18px -10px rgba(0,0,0,.5)}
+}
+@media(prefers-reduced-motion:reduce){
+ .orbit-ring,.parcel3d,.parcel3d-float{will-change:auto}
+}
+
+/* r44 dispatch queue: skor persis, baris tidak bergeser saat dipilih */
+.qscore{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.col-queue .qrow,.col-queue .qrow.motion-in{animation:none}
+.col-subject{scroll-margin-top:96px}
+
+/* ---------- r45 bingkai dikurangi (26 Dec 2026) ----------
+   Koreksi Junes 05:11 WIB: masih terlalu banyak bingkai.
+   Yang dibuka: panel raksasa tiap page + kartu bersarang di dalamnya.
+   Yang dipertahankan (jangan hilangkan semua): kontrol (tombol/chip/
+   input/select), foto, dan panggung fokal (allocator war-room, sprint
+   deck, checkout Donor, orbit 3D, poster). Tidak ada text dihapus —
+   hierarki sekarang dari judul, ruang, dan tint lembut, bukan kotak. */
+#screen .panel:not(.alloc):not(.donor-checkout){
+ background:transparent;border:0;box-shadow:none;border-radius:0;
+ padding:10px 6px}
+#screen aside.panel:not(.donor-checkout){
+ background:color-mix(in srgb,var(--page-soft) 34%,transparent);
+ border-radius:24px;padding:20px}
+html[data-theme=dark] #screen aside.panel:not(.donor-checkout){
+ background:color-mix(in srgb,var(--page-soft) 55%,transparent)}
+#screen .panel:not(.alloc):hover{transform:none;box-shadow:none}
+#screen[data-screen=ledger] .panel{border:0}
+#screen[data-screen=passport] .panel{background:transparent;padding-left:6px}
+#screen[data-screen=triage] .panel{background:transparent}
+/* label pill -> teks aksen saja, tanpa kapsul */
+#screen .label{background:transparent;padding:0;border-radius:0;
+ letter-spacing:.04em}
+/* baris data: tanpa garis bawah tiap baris */
+#screen .kv{border-bottom:0;border-radius:12px;padding:9px 10px}
+#screen .notice{background:transparent;border-radius:0;
+ border-left:4px solid var(--amber);padding-left:14px}
+/* kartu dalam panel: baris terbuka, bukan kotak di dalam kotak */
+#screen .criteria-row,#screen .region-cell,#screen .colony-card,
+#screen .cal-cell,#screen .dl-row,#screen .kpi,
+#screen .cal-chart,#screen .forecast-chart{
+ background:transparent;border:0;box-shadow:none;border-radius:0}
+#screen .criteria-row{padding:12px 4px}
+#screen .region-cell{padding:14px 6px}
+#screen .region-cell.hot{background:color-mix(in srgb,var(--page-soft) 55%,transparent);
+ border-radius:18px}
+#screen .colony-card{padding:14px 4px;margin-bottom:4px}
+#screen .cal-cell{padding:10px 6px}
+#screen .cal-cell.today{background:color-mix(in srgb,var(--page-soft) 70%,transparent);
+ box-shadow:none;border-radius:16px}
+#screen .dl-row{padding:12px 4px}
+#screen[data-screen=evidence] .kpi{padding:14px 4px}
+#screen .cal-chart,#screen .forecast-chart{padding:6px 0}
+/* tabel: tanpa bingkai luar, header tint tetap */
+#screen .table-wrap{border:0;border-radius:0;background:transparent}
+/* antrean + modul More: tint saja, tanpa border/shadow */
+#screen .qrow{border:0;box-shadow:none}
+#screen[data-screen=today] .qrow.sel{
+ background:color-mix(in srgb,var(--page-soft) 72%,transparent);
+ box-shadow:none}
+#screen[data-screen=today] .col-queue{background:transparent;padding:10px 2px}
+#screen[data-screen=more] .qrow{
+ background:color-mix(in srgb,var(--page-soft) 42%,transparent);
+ border:0;box-shadow:none}
+/* kartu foto: foto tetap subjek, bingkai kartu dilepas */
+#screen .donor-card{border:0;box-shadow:none;background:transparent}
+#screen .sprint-card{border:0;box-shadow:none;
+ background:color-mix(in srgb,var(--page-soft) 36%,transparent)}
+#screen .sprint-card.unfunded{border:0}
+/* KPI di sprint deck gelap tetap berbingkai (panggung fokal) */
+#screen .sprint-deck .sprint-kpi{border:1px solid rgba(255,255,255,.16)}
+@media(max-width:860px){
+ #screen .panel:not(.alloc):not(.donor-checkout){padding:8px 2px}
+ #screen aside.panel:not(.donor-checkout){padding:16px}
+ #screen[data-screen=passport] .panel{padding-left:2px}
+}
+/* r45b: aturan per-page lama lebih spesifik — kalahkan di sini */
+html[data-theme=dark] #screen .panel:not(.alloc):not(.donor-checkout){
+ box-shadow:none;border:0}
+#screen[data-screen] .region-cell,#screen[data-screen] .colony-card,
+#screen[data-screen] .cal-cell,#screen[data-screen] .dl-row,
+#screen[data-screen] .criteria-row,#screen[data-screen] .kpi,
+#screen[data-screen] .cal-chart,#screen[data-screen] .forecast-chart,
+#screen[data-screen] .table-wrap{
+ background:transparent;border:0;box-shadow:none;border-radius:0}
+#screen[data-screen] .region-cell.hot,#screen[data-screen] .cal-cell.today{
+ background:color-mix(in srgb,var(--page-soft) 60%,transparent);
+ border-radius:18px}
+#screen[data-screen] .donor-card,#screen[data-screen] .sprint-card{
+ border:0;box-shadow:none}
+#screen[data-screen] .sprint-card{
+ background:color-mix(in srgb,var(--page-soft) 36%,transparent)}
+
+/* ---------- r46 gradien dikurangi, palet solid moss/lime (26 Dec 2026) ----------
+   Koreksi Junes 05:14 WIB: hapus beberapa warna gradien, ganti palet
+   lain yang masih nyambung warna utama web moss/lime.
+   Gradien dekoratif diganti warna SOLID dari keluarga yang sama:
+   moss #0E1D13 / #122619, lime #B9E86B, hijau daun #5B8C3E,
+   mint lembut, tint page-soft per page. Tidak ada text dihapus.
+   Yang dipertahankan hanya gradien fungsional: shade foto hero
+   (keterbacaan teks di atas foto) dan conic score ring (data). */
+/* backdrop: kertas polos + grain saja, tanpa wash gradien */
+body:before{background:var(--paper)}
+#screen:before{background:transparent}
+#headbar{background:var(--paper)}
+html[data-theme=dark] #headbar{background:var(--paper)}
+/* shell + chrome solid moss */
+#rail{background:#0E1D13}
+html[data-theme=dark] #rail{background:#060D08}
+#tabbar{background:#0E1D13}
+html[data-theme=dark] #tabbar{background:#060D08}
+.brand-mark{background:#B9E86B}
+/* aksi + indikator solid lime, teks moss */
+#screen .btn.primary,.btn.primary,.nav-add,.nav-indicator,
+#tabbar .nav-indicator,#tabbar .nav-center .nav-ic,
+#tabbar .nav-center.active .nav-ic{background:#B9E86B;color:#122016}
+#rail .nav-btn.active,#tabbar .nav-btn.active{color:#122016}
+.btn.primary:after{background:transparent}
+/* bar data solid hijau daun / mint */
+#scrollProgress,.bar i,.bar.coral i,.alloc-bar i,.dist-bar i,
+#screen .panel h2:after,.panel:has(>.queue>.qrow[data-go])>h2:after{background:#5B8C3E}
+.readiness-bar i{background:var(--mint)}
+.mc-bar span{background:#5B8C3E}
+/* panggung gelap solid moss, tanpa glow radial */
+#screen .panel.alloc.warroom,.alloc.warroom,.sprint-deck,.orbit-panel,
+.sprint-teaser{background:#0E1D13}
+html[data-theme=dark] #screen .panel.alloc.warroom,
+html[data-theme=dark] .sprint-deck,html[data-theme=dark] .orbit-panel{background:#060D08}
+/* panel + kartu solid tint page, tanpa gradien permukaan */
+#screen .panel:not(.alloc){background:transparent}
+#screen aside.panel:not(.donor-checkout){
+ background:color-mix(in srgb,var(--page-soft) 34%,transparent)}
+html[data-theme=dark] #screen aside.panel:not(.donor-checkout){
+ background:color-mix(in srgb,var(--page-soft) 55%,transparent)}
+#screen[data-screen=passport] .panel{background:transparent}
+#screen .notice{background:transparent}
+.official-badge{background:var(--coral-soft)}
+.mc{background:var(--card)}
+#screen[data-screen=today] .col-queue{background:transparent}
+#screen[data-screen=today] .qrow.sel{
+ background:color-mix(in srgb,var(--page-soft) 72%,transparent)}
+#screen[data-screen=colony] .region-cell.hot{
+ background:color-mix(in srgb,var(--page-soft) 60%,transparent)}
+#screen[data-screen=evidence] .kpi,#screen[data-screen=sprint] .sprint-kpi{
+ background:transparent}
+#screen[data-screen=evidence] .cal-chart,
+#screen[data-screen=lab] .forecast-chart{background:var(--card)}
+#screen[data-screen=triage] .panel{background:transparent}
+/* tile More solid: Today moss, Donor mint lembut, Add lime, lain kartu */
+.panel:has(>.queue>.qrow[data-go]) .qrow{background:var(--card)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(1){background:#0E1D13}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(6){background:var(--mint-soft)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(13){background:#B9E86B}
+/* parcel 3D: tutup lime solid, alas moss solid, pita tetap */
+.parcel-top{background:#B9E86B}
+.parcel-bottom{background:#0E1D13}
+.parcel-shadow{background:rgba(14,29,19,.35)}
+/* r45c: tile penanda More tetap slab/lime (teksnya terang/gelap khusus) */
+#screen[data-screen=more] .qrow:nth-child(1){
+ background:radial-gradient(90% 160% at 100% 0%,rgba(185,232,107,.38),transparent 55%),
+ linear-gradient(150deg,var(--plum-2),var(--plum))}
+#screen[data-screen=more] .qrow:nth-child(13){
+ background:linear-gradient(140deg,var(--coral-hi),#8FD14F)}
