@@ -26,10 +26,10 @@ try:
       demo:[...document.querySelectorAll('body *')].filter(e=>e.children.length===0&&/\\bdemo\\b/i.test(e.textContent)&&!e.closest('.stamp-demo')).length})""")
     if r["ov"]>0 or r["txt"]<200 or r["bad"]: bad.append((name,s,r))
     if s in ("today","donor","care","more","add","evidence"):
-        pg.screenshot(path=f"{ROOT}/audit/r66-{name}-{s}.png")
+        pg.screenshot(path=f"{ROOT}/audit/r67-{name}-{s}.png")
    if errs: bad.append((name,"console",errs[:3]))
    ctx.close()
   b.close()
 finally: srv.terminate()
 print("BAD:",bad)
-print("R66 PASS" if not bad else "R66 FAIL")
+print("R67 PASS" if not bad else "R67 FAIL")

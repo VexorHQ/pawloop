@@ -2220,3 +2220,25 @@ html[data-theme=dark] :focus-visible{outline-color:var(--coral-hi)}
  #screen .panel,#screen .btn,#screen .chip,.qrow,#tabbar button{transition:none}
  #screen .donor-card:hover,#screen .sprint-card:hover,.qrow:hover{transform:none}
 }
+
+/* r67 evaluasi r66 + peningkatan signifikan berikutnya (Junes 06:34:
+   jangan berhenti, selesai langsung evaluasi dan lanjut tingkatkan).
+   Evaluasi screenshot r66: antrean desktop sesak (nama pecah 2 baris,
+   tag bertumpuk), kv profil nilai kanan ragged, panel bawah datar.
+   Perbaikan struktur: antrean bernapas, kv dua kolom rapi, kartu foto
+   subjek lebih besar, tile More berdepth, form label tegas.
+   Tidak ada text dihapus, tanpa gradien baru. */
+.qrow{line-height:1.45}
+.qrow .qmeta,.qmeta{line-height:1.5}
+.kv{display:grid;grid-template-columns:minmax(120px,.9fr) 1.4fr;gap:6px 18px;align-items:start}
+.kv>strong{text-align:left;max-width:none;line-height:1.5}
+@media(max-width:860px){.kv{grid-template-columns:1fr;gap:2px}.kv>strong{text-align:left}}
+#screen .donor-card,#screen .sprint-card,#screen .colony-card{box-shadow:var(--r66-shadow);overflow:hidden}
+#screen .donor-card-photo img,#screen .sprint-card img{aspect-ratio:4/3;object-fit:cover;width:100%}
+#screen[data-screen=more] .tile,#screen[data-screen=more] button{box-shadow:var(--r66-shadow)}
+#screen .field label{font-weight:700;letter-spacing:-.01em;margin-bottom:7px;display:block}
+#screen .criteria-row{padding:16px 0}
+#screen .notice{box-shadow:var(--r66-shadow);line-height:1.6}
+#screen .tag{font-weight:700;padding:5px 11px}
+.alloc,.sprint-deck,.orbit-panel{box-shadow:var(--r66-shadow-lift)}
+@media(min-width:861px){.qrow{padding:16px 18px}}
