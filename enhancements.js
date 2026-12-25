@@ -274,12 +274,13 @@ window.__pawInspire={enhance};
  }
 })();
 
-/* ===== scene3d (round 14): living 3D loop + depth glare =====
-   Canvas 2D with real 3D projection (rotate X/Y/Z + perspective):
-   a rotating torus "loop" of shelter-signal dots behind the app,
-   mouse parallax, scroll spin, depth-sized points, FPS guard.
-   No library, no WebGL context cost, pauses when tab hidden.
-   prefers-reduced-motion: one static frame, no loop. */
+/* ===== shaped 3D (Junes 26 Dec): textured object, not dots =====
+   The old torus point-cloud canvas ("bintik-bintik yang disusun") is
+   removed. The shaped, textured care-parcel cube lives in
+   shaped3d.css/js and animates with CSS transform only (compositor),
+   like the light award-site objects Junes pointed at — no canvas,
+   no rAF loop, no per-frame main-thread work. Panel depth glare and
+   hero layering below are kept. */
 (function(){
 "use strict";
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
@@ -287,8 +288,6 @@ const fine=matchMedia("(hover:hover) and (pointer:fine)");
 
 const style=document.createElement("style");
 style.textContent=`
-#paw3d{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
-[data-theme="dark"] #paw3d{opacity:.75}
 .panel{transform-style:preserve-3d}
 .glare3d{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.20),transparent 55%);
@@ -300,116 +299,6 @@ style.textContent=`
 .hero-tag{transform:translateZ(46px)}
 @media(prefers-reduced-motion:reduce){.glare3d{display:none}.hero-overlay,.hero-tag{transform:none}}`;
 document.head.appendChild(style);
-
-const cv=document.createElement("canvas");
-cv.id="paw3d"; cv.setAttribute("aria-hidden","true");
-document.body.prepend(cv);
-const ctx=cv.getContext("2d");
-let W=0,H=0,DPR=1,dprCap=innerWidth<720?1.25:1.5;
-function resize(){
-  DPR=Math.min(devicePixelRatio||1,dprCap);
-  W=innerWidth; H=innerHeight;
-  cv.width=W*DPR; cv.height=H*DPR;
-  cv.style.width=W+"px"; cv.style.height=H+"px";
-}
-resize(); addEventListener("resize",resize,{passive:true});
-
-/* torus point cloud: the PawLoop loop in 3D */
-const mobile=innerWidth<720;
-let NU=mobile?64:96, NV=mobile?14:20;
-let pts=[];
-function build(){
-  pts=[];
-  const R=1,r=.36;
-  for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){
-    const u=i/NU*Math.PI*2, v=j/NV*Math.PI*2;
-    pts.push({x:(R+r*Math.cos(v))*Math.cos(u),y:(R+r*Math.cos(v))*Math.sin(u),z:r*Math.sin(v),u});
-  }
-}
-build();
-
-let mx=0,my=0,tx=0,ty=0,scrollSpin=0,lastScroll=scrollY;
-if(fine.matches)addEventListener("pointermove",e=>{
-  tx=(e.clientX/innerWidth-.5)*.9; ty=(e.clientY/innerHeight-.5)*.7;
-},{passive:true});
-addEventListener("scroll",()=>{
-  scrollSpin+=(scrollY-lastScroll)*.00045; lastScroll=scrollY;
-},{passive:true});
-
-const COLS=["228,87,46","36,22,49","46,160,113","228,87,46"];
-function frame(t){
-  ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.clearRect(0,0,W,H);
-  mx+=(tx-mx)*.045; my+=(ty-my)*.045;
-  const ay=t*.00016+mx+scrollSpin, ax=.62+my+Math.sin(t*.00011)*.14, az=.18;
-  const cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax),cz=Math.cos(az),sz=Math.sin(az);
-  const cxp=W*(mobile?.5:.72), cyp=H*(mobile?.30:.42);
-  const scale=Math.min(W,H)*(mobile?.34:.40);
-  const dark=document.documentElement.dataset.theme==="dark";
-  const proj=new Array(pts.length);
-  for(let k=0;k<pts.length;k++){
-    const p=pts[k];
-    let x=p.x*cy+p.z*sy, z=-p.x*sy+p.z*cy, y=p.y;
-    let y2=y*cx-z*sx, z2=y*sx+z*cx;
-    let x2=x*cz-y2*sz, y3=x*sz+y2*cz;
-    const persp=2.6/(2.6+z2);
-    proj[k]={sx:cxp+x2*scale*persp,sy:cyp+y3*scale*persp,z:z2,persp,u:p.u};
-  }
-  /* ring wires along u */
-  ctx.lineWidth=1;
-  for(let j=0;j<NV;j+=4){
-    ctx.beginPath();
-    for(let i=0;i<=NU;i++){
-      const q=proj[(i%NU)*NV+j];
-      i?ctx.lineTo(q.sx,q.sy):ctx.moveTo(q.sx,q.sy);
-    }
-    ctx.strokeStyle=dark?"rgba(239,234,246,.10)":"rgba(36,22,49,.10)";
-    ctx.stroke();
-  }
-  /* perf: no per-frame sort, no per-point path — batch arcs into
-     4 colours x 4 depth-alpha buckets = 16 fills per frame total.
-     Depth still reads via size+alpha; draw order among soft dots
-     is invisible. */
-  const buckets=new Map();
-  for(const q of proj){
-    const depth=(1.4-q.z)/2.8;               /* 0 far .. 1 near */
-    const seg=Math.floor(q.u/(Math.PI*2)*COLS.length)%COLS.length;
-    const col=dark&&seg===1?"196,181,232":COLS[seg];
-    const aBand=Math.min(3,Math.floor(depth*4));
-    const key=col+"|"+aBand;
-    let b=buckets.get(key);
-    if(!b){b={col,alpha:.18+aBand*.17,pts:[]};buckets.set(key,b);}
-    b.pts.push(q.sx,q.sy,.7+depth*2.5);
-  }
-  for(const b of buckets.values()){
-    ctx.beginPath();
-    for(let i=0;i<b.pts.length;i+=3){
-      const x=b.pts[i],y=b.pts[i+1],r=b.pts[i+2];
-      ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.2832);
-    }
-    ctx.fillStyle=`rgba(${b.col},${b.alpha.toFixed(2)})`;
-    ctx.fill();
-  }
-}
-
-let raf=0,last=0,frameMs=33; /* ambient torus: 30fps cap, still fluid */
-function loop(t){
-  raf=requestAnimationFrame(loop);
-  if(document.hidden)return;
-  if(t-last<frameMs)return;
-  last=t;
-  frame(t);
-}
-function setQuality(tier){
-  if(tier==="lite"){NU=mobile?40:56;NV=10;dprCap=1;frameMs=42;}
-  else if(tier==="balanced"){NU=mobile?56:80;NV=mobile?12:16;dprCap=1.25;frameMs=33;}
-  else{NU=mobile?64:96;NV=mobile?14:20;dprCap=mobile?1.25:1.5;frameMs=33;}
-  build();resize();
-  if(reduce.matches)frame(1200);
-}
-if(reduce.matches){ frame(1200); }
-else raf=requestAnimationFrame(loop);
-document.addEventListener("visibilitychange",()=>{last=0;});
 
 /* depth glare following the pointer on panels (fine pointer only) */
 if(fine.matches&&!reduce.matches){
@@ -423,5 +312,5 @@ if(fine.matches&&!reduce.matches){
     g.style.setProperty("--gy",((e.clientY-r.top)/r.height*100)+"%");
   },{passive:true});
 }
-window.__paw3d={points:()=>pts.length,canvas:()=>!!document.getElementById("paw3d"),setQuality};
+window.__paw3d={points:()=>0,canvas:()=>false,setQuality:()=>{}}; /* dot canvas removed; shaped object in shaped3d.js */
 })();
