@@ -51,6 +51,7 @@ const io=("IntersectionObserver" in window&&!reduce.matches)?new IntersectionObs
   es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("revealed");io.unobserve(e.target);}});
 },{threshold:0,rootMargin:"0px 0px 12% 0px"}):null;
 
+setInterval(()=>{document.querySelectorAll(".reveal:not(.revealed)").forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight*1.3)el.classList.add("revealed");});},900);
 const offIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>{
   es.forEach(e=>e.target.classList.toggle("offscreen",!e.isIntersecting));
 },{rootMargin:"80px"}):null;

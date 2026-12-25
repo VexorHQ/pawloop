@@ -23,6 +23,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+  const shell = /\.(html|css|js)$/.test(url.pathname) || url.pathname.endsWith("/");
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => {
       const net = fetch(e.request).then(res => {
@@ -32,7 +33,7 @@ self.addEventListener("fetch", e => {
         }
         return res;
       }).catch(() => hit || caches.match("index.html"));
-      return hit || net;
+      return shell ? net : (hit || net);
     })
   );
 });

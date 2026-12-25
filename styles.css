@@ -8,7 +8,7 @@
 @font-face{font-family:"IBM Plex Mono";src:url("fonts/ibmplexmono-400.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url("fonts/ibmplexmono-600.woff2") format("woff2");font-weight:600;font-display:swap}
 :root{
- --paper:#EEF1E8;--card:#FBFCF7;--card-2:#E1E8D3;--ink:#122016;--muted:#526355;
+ --paper:#EEF1E8;--card:#FBFCF7;--card-2:#E1E8D3;--ink:#122016;--muted:#37493D;
  --line:#D6DECB;--coral:#3E6B0C;--coral-hi:#B9E86B;--coral-soft:#E6F3CE;
  --mint:#14634F;--mint-soft:#D8EFE4;--amber:#8A5A08;--amber-soft:#F5E7C3;
  --plum:#0E1D13;--plum-2:#1C3524;--lilac:#E8F0DC;
@@ -19,7 +19,7 @@
  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.35,.4,1);--fs:15px;
 }
 html[data-theme=dark]{
- --paper:#0A110C;--card:#142017;--card-2:#1D2E21;--ink:#EDF5E6;--muted:#A9BCA4;
+ --paper:#0A110C;--card:#142017;--card-2:#1D2E21;--ink:#EDF5E6;--muted:#C2D4BB;
  --line:#2A3D2E;--coral:#B9E86B;--coral-hi:#D6FF9B;--coral-soft:#24351B;
  --mint:#5BD0AC;--mint-soft:#14342A;--amber:#E8BC5E;--amber-soft:#382C12;
  --plum:#060D08;--plum-2:#14271A;--lilac:#223626;
@@ -544,7 +544,7 @@ html[data-theme=dark] .sprint-owner{color:var(--ink)!important}
  opacity:.5;transform:translate(-50%,-50%) scale(.2);animation:ripple .55s var(--ease) forwards}
 @keyframes ripple{to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
 .motion-in{animation:rowIn .38s var(--ease) both;animation-delay:calc(var(--i,0)*35ms)}
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.reveal{opacity:1;transform:translateY(10px);transition:transform .45s var(--ease)}
 .reveal.revealed{opacity:1;transform:none}
 .tilting{transition:none}.tilt-reset{transition:transform .45s var(--spring)}
 .deadline-pulse{animation:deadPulse 1.8s var(--ease) infinite}
@@ -873,7 +873,8 @@ html[data-theme=dark] .panel{box-shadow:0 1px 2px rgba(0,0,0,.3)}
 .sprint-deck .sprint-kpi{color:#fff}
 .sprint-deck .sprint-kpi span{color:#B9CBA9}
 /* contoh Junes: Today by role tanpa bingkai */
-.role-panel{background:transparent;border:0;box-shadow:none;border-radius:0;padding:10px 4px}
+.role-panel{background:transparent;border:0;box-shadow:none;border-radius:0;padding:10px 4px;color:var(--ink)}
+.role-panel p,.role-panel .small{color:var(--ink)}
 @media(hover:hover) and (pointer:fine){.role-panel:hover{transform:none;box-shadow:none}}
 .role-panel .grid3{gap:22px}
 html[data-theme=dark] .role-panel{box-shadow:none}
