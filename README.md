@@ -45,3 +45,40 @@ the role toast states honestly that role is a view label only in this demo;
 keyboard focus moves to the new screen on navigation (double nav binding
 removed). Also: pool/trust clamped on load, `aria-pressed` on donor chips,
 larger-text and theme toggles.
+
+## Round 4
+Audit P2/P3 fixes (text edits; visual verification still owed by parent):
+deep localStorage validation with per-field clamps (animals, ledger, quests,
+fosters, colonies, care, passport, overrides, check-ins, tasks) and a visible
+toast when saving fails; DEMO labels at every money point that lacked one;
+ledger shows human type names, signed amounts (+ in / − out of pool), a
+confirm-receipt action for awaiting entries, and `scope="col"` headers;
+quests are two-step (start → confirm, self-reported labelled) and the bot
+burst can be simulated once; a TNR voucher now sterilises one recorded colony
+female (unsterilised count drops, surge rescores, surge floored at 0) and the
+field task board has claim/done; Pet Passport premium is once per month with
+the RM12 split visible (RM4 shelter pool + RM8 platform, both ledgered) and a
+poster-animal picker; clearing an override is ledgered like setting one;
+Foster queue lists only shelter/colony animals and matching is species-filtered
+with honest size/other-pets scoring; CareSplit milestones derive from each
+case's stage and the estimate range is explained against the campaign target;
+donor matches outside the species preference are penalised and explained, need
+type chips work, monthly is labelled as one recorded gift; Add form gains
+sex/status/region/need/target fields with real validation (age checked before
+clamping) and duplicate-name rejection; CSV import handles quoted fields,
+header rows, case-insensitive species/size, a 100-row cap, duplicate and
+wait-range checks; search works on mobile with a close button, focus return,
+focus trap, arrow keys and colony/foster/care/passport/evidence hits; nav
+`aria-current="page"` only on the active item and More lights up on
+sub-pages; strip plurals fixed and no longer a live region; toast timer is
+cleared between messages; coral darkened to #C7431F and amber to #96650F
+(≈4.9:1 / 5.0:1 on white; dark-mode coral lightened with plum text);
+reduced-motion now disables animation entirely; progress bars are clamped
+with `aria-valuetext`; ages under a year show in months and
+sex/sterilised/vaccinated show on the profile; `<noscript>` message; poster
+name shrinks to fit, fonts are awaited, image is cover-cropped, filename is
+slugified, story truncation gets an ellipsis; campaign needs have fund
+buttons capped at the remaining target; Today donor matches and alternative
+amounts are fundable; Evidence flags unstable calibration bins and lists the
+model features with weights; reset needs a second confirming click; funding
+is double-click guarded. Money stays RM and labelled DEMO throughout.

@@ -35,7 +35,7 @@ const SEED=()=>({
   {id:"l2",type:"sponsor_pool",label:"Community quest pool → TNR vouchers",amount:120,evidence:"Quest audit passed",status:"confirmed"},
   {id:"l3",type:"milestone_release_demo",label:"Rocky dental part 1",amount:140,evidence:"Awaiting receipt",status:"awaiting"},
   {id:"l4",type:"premium_allocation",label:"Pet Passport allocation → shelter pool",amount:18,evidence:"Passport #demo-104",status:"confirmed"},
-  {id:"l5",type:"matching",label:"Matching pool — CareSplit Rocky",amount:60,evidence:"Awaiting receipt",status:"awaiting"}
+  {id:"l5",type:"matching",label:"Matching pool — CareSplit Rocky",amount:-60,evidence:"Awaiting receipt",status:"awaiting"}
  ],
  quests:[
   {id:"q1",action:"Share an adoption profile",reward:5,done:false},
@@ -43,20 +43,90 @@ const SEED=()=>({
   {id:"q3",action:"Pass the pet-care quiz",reward:4,done:false},
   {id:"q4",action:"Invite a donor who gives",reward:10,done:false}
  ],
- pool:420, trust:82, overrides:{}, checkins:{a3:"Eating well, litter trained.",a8:"Slept through the night."},
- passport:{pet:"Comel",species:"cat",next:"Vaccine booster in 21 days",allocation:18}
+ pool:420, trust:82, overrides:{}, checkins:{a3:"Eating well, litter trained.",a8:"Slept through the night."}, botTested:false,
+ tasks:[{id:"t1",label:"Trap + transport — riverside blocks",status:"open"},{id:"t2",label:"Recovery boarding — 3 cats",status:"open"},{id:"t3",label:"Release + feeding rota",status:"open"},{id:"t4",label:"Vet partner confirms voucher",status:"open"}],
+ passport:{pet:"Comel",species:"cat",next:"Vaccine booster in 21 days",allocation:18,lastPaid:""}
 });
-let S; try{S=JSON.parse(localStorage.getItem("pawloop"))}catch(e){S=null}
-if(!S||!Array.isArray(S.animals)||!S.animals.length||!Array.isArray(S.ledger)||!Array.isArray(S.quests)){S=SEED()}
-S.fosters=S.fosters||SEED().fosters;S.colonies=S.colonies||SEED().colonies;S.care=S.care||SEED().care;
-S.overrides=S.overrides||{};S.checkins=S.checkins||{};
-S.pool=Math.max(0,+S.pool||0);
-S.trust=Math.min(100,Math.max(0,Number.isFinite(+S.trust)?+S.trust:50));
-S.passport=S.passport||SEED().passport;
+/* ---- localStorage: validasi dalam + clamp. Data rusak tidak boleh membuat
+   NaN, crash .map, atau label "undefined" — entri invalid dibuang/diperbaiki. ---- */
+const _num=(v,def,min,max)=>{const n=+v;return Number.isFinite(n)?Math.min(max,Math.max(min,n)):def};
+const _int=(v,def,min,max)=>Math.round(_num(v,def,min,max));
+const _str=(v,def,max)=>typeof v==="string"&&v.trim()?v.slice(0,max||120):def;
+const _one=(v,list,def)=>list.includes(v)?v:def;
+const _obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+function sanitize(raw){
+ const seed=SEED(); if(!raw||typeof raw!=="object")return seed;
+ const seen=new Set();
+ let animals=(Array.isArray(raw.animals)?raw.animals:[]).filter(a=>a&&typeof a==="object").map((a,i)=>{
+  let id=_str(a.id,"a"+(i+1),40); if(seen.has(id))id=id+"-"+i; seen.add(id);
+  const species=_one(a.species,["cat","dog"],"cat");
+  const target=_int(a.target,150,1,100000);
+  return {id,name:_str(a.name,"Unnamed",30),species,age:_num(a.age,3,0,25),
+   size:_one(a.size,["small","medium","large"],"small"),sex:_one(a.sex,["female","male","unknown"],"unknown"),
+   sterilized:a.sterilized===true,vaccinated:a.vaccinated===true,
+   photos:_int(a.photos,0,0,20),desc:_int(a.desc,0,0,500),health:a.health===true,
+   wait:_int(a.wait,0,0,999),status:_one(a.status,["shelter","foster","clinic","colony"],"shelter"),
+   region:_str(a.region,"Kuala Lumpur",60),need:_str(a.need,"Foster kit + first vet check",120),
+   target,raised:_int(a.raised,0,0,target),
+   img:typeof a.img==="string"&&/^img\/[\w.-]+$/.test(a.img)?a.img:IMG(species==="cat"?"miso":"barkley"),
+   placeholder:a.placeholder===true,
+   story:_str(a.story,"Fresh intake — profile built from shelter input.",300)}});
+ if(!animals.length)animals=seed.animals;
+ const ids=new Set(animals.map(a=>a.id));
+ const ledger=(Array.isArray(raw.ledger)?raw.ledger:[]).filter(l=>l&&typeof l==="object").map((l,i)=>({
+  id:_str(l.id,"l"+i,60),type:_str(l.type,"donation_demo",40),label:_str(l.label,"Demo entry",160),
+  amount:_int(l.amount,0,-100000,100000),evidence:_str(l.evidence,"Awaiting receipt",160),
+  status:_one(l.status,["confirmed","awaiting"],"awaiting")}));
+ const quests=(Array.isArray(raw.quests)?raw.quests:seed.quests).filter(q=>q&&typeof q==="object").map((q,i)=>({
+  id:_str(q.id,"q"+(i+1),40),action:_str(q.action,"Quest",120),reward:_int(q.reward,0,0,1000),
+  done:q.done===true,started:q.started===true}));
+ const fosters=(Array.isArray(raw.fosters)?raw.fosters:seed.fosters).filter(f=>f&&typeof f==="object").map((f,i)=>({
+  id:_str(f.id,"f"+(i+1),40),label:_str(f.label,"Foster home",120),species:_one(f.species,["cat","dog"],"cat"),
+  size:_one(f.size,["small","medium","large"],"small"),exp:_one(f.exp,["experienced","new"],"new"),
+  weeks:_int(f.weeks,4,0,52),other:f.other===true}));
+ const colonies=(Array.isArray(raw.colonies)?raw.colonies:seed.colonies).filter(c=>c&&typeof c==="object").map((c,i)=>({
+  id:_str(c.id,"c"+(i+1),40),region:_str(c.region,"Colony area (blurred)",120),
+  cats:_int(c.cats,0,0,10000),dogs:_int(c.dogs,0,0,10000),unster:_int(c.unster,0,0,10000),
+  kittens:_int(c.kittens,0,0,10000),tnr:_int(c.tnr,0,0,10000)}));
+ const care=(Array.isArray(raw.care)?raw.care:seed.care).filter(k=>k&&typeof k==="object"&&ids.has(k.animal)).map((k,i)=>{
+  const low=_int(k.low,0,0,100000);
+  return {id:_str(k.id,"k"+(i+1),40),animal:k.animal,condition:_str(k.condition,"Vet care",120),
+   procedure:_str(k.procedure,"Treatment",120),low,high:Math.max(low,_int(k.high,low,0,100000)),
+   urgency:_one(k.urgency,["high","medium","low"],"medium"),
+   stage:_one(k.stage,["intake","funding","treating","recovery","home","followup"],"intake")}});
+ const overrides={}; for(const [k,v] of Object.entries(_obj(raw.overrides)))
+  if(ids.has(k)&&Number.isFinite(+v))overrides[k]=_int(v,0,0,100);
+ const checkins={}; for(const [k,v] of Object.entries(_obj(raw.checkins)))
+  if(ids.has(k)&&typeof v==="string")checkins[k]=v.slice(0,300);
+ const tasks=(Array.isArray(raw.tasks)&&raw.tasks.length?raw.tasks:seed.tasks)
+  .filter(t=>t&&typeof t==="object").map((t,i)=>({id:_str(t.id,"t"+(i+1),40),
+   label:_str(t.label,"Field task",120),status:_one(t.status,["open","claimed","done"],"open")}));
+ const pp=_obj(raw.passport);
+ return {animals,ledger,quests,fosters,colonies,care,overrides,checkins,tasks,
+  pool:_int(raw.pool,0,0,1000000),trust:_int(raw.trust,50,0,100),botTested:raw.botTested===true,
+  passport:{pet:_str(pp.pet,seed.passport.pet,40),species:_one(pp.species,["cat","dog"],"cat"),
+   next:_str(pp.next,seed.passport.next,120),allocation:_int(pp.allocation,0,0,100000),
+   lastPaid:typeof pp.lastPaid==="string"&&/^\d{4}-\d{2}$/.test(pp.lastPaid)?pp.lastPaid:""}}}
+let S; try{S=sanitize(JSON.parse(localStorage.getItem("pawloop")))}catch(e){S=SEED()}
 let screen="today", selected="a1", role="Shelter", donor={species:"any",budget:50,freq:"once",type:"any"}, lastStamp="";
-const save=()=>{try{localStorage.setItem("pawloop",JSON.stringify(S))}catch(e){}};
-const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let saveWarned=false;
+const save=()=>{try{localStorage.setItem("pawloop",JSON.stringify(S));saveWarned=false;return true}
+ catch(e){if(!saveWarned){saveWarned=true;
+  toast("Could not save demo data in this browser (storage full or blocked) — changes may be lost on reload.")}
+  return false}};
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rm=v=>`RM${Math.round(v)}`;
+const rmSigned=v=>v>0?"+"+rm(v):v<0?"−"+rm(-v):rm(0);
+const ageLabel=a=>a.age<1?Math.max(1,Math.round(a.age*12))+" months"
+ :a.age<2?a.age+" years":(Number.isInteger(a.age)?a.age:a.age.toFixed(1))+" years";
+const LEDGER_TYPES={donation_demo:"Donation (demo)",sponsor_pool:"Sponsor pool (demo)",
+ milestone_release_demo:"Milestone release (demo)",premium_allocation:"Premium allocation (demo)",
+ premium_platform:"Premium — platform share (demo)",matching:"Matching pool out (demo)",
+ voucher:"TNR voucher out (demo)",override:"Override record"};
+const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/," (demo)").replace(/_/g," ");
+const _recent={};
+const guardOnce=key=>{const now=Date.now();
+ if(_recent[key]&&now-_recent[key]<800)return false;_recent[key]=now;return true};
 /* ---- Long-Wait Risk model (same coefficients as notebook/train script) ---- */
 function features(a){return [Math.min(a.age,12)/3,a.size==="large"?1:0,a.sterilized?1:0,a.vaccinated?1:0,a.photos/4,a.desc/100,a.health?1:0,a.species==="cat"?1:0]}
 function risk(a){const x=features(a);let z=MODEL.intercept;
@@ -78,15 +148,20 @@ const leftOf=a=>Math.max(a.target-a.raised,0);
 const capped=(a,amt)=>Math.min(amt,leftOf(a));
 const ask=a=>{const left=leftOf(a);if(left<=0)return 0;
  return Math.min(left,Math.max(10,Math.round(left/3/5)*5||10))};
-function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
+let toastTimer=null;
+function toast(m){const t=$("#toast");clearTimeout(toastTimer);t.textContent="";
+ requestAnimationFrame(()=>{t.textContent=m;t.classList.add("show");
+  toastTimer=setTimeout(()=>t.classList.remove("show"),3400)})}
 function addLedger(type,labelText,amount,evidence,status){S.ledger.unshift({id:"l"+Date.now()+Math.random().toString(36).slice(2,6),type,label:labelText,amount,evidence:evidence||"Awaiting receipt",status:status||(evidence?"confirmed":"awaiting")});save()}
-function fund(id,amount,what){const a=S.animals.find(x=>x.id===id);if(!a)return;
+function fund(id,amount,what){const a=S.animals.find(x=>x.id===id);if(!a)return false;
  const left=Math.max(a.target-a.raised,0);
- if(left<=0){toast(a.name+"'s campaign is already fully funded (demo).");return}
+ if(left<=0){toast(a.name+"'s campaign is already fully funded (demo).");return false}
+ if(!guardOnce("fund:"+id+":"+amount+":"+what)){toast("That gift was just recorded — not counted twice.");return false}
  const give=Math.min(amount,left);
  a.raised+=give;addLedger("donation_demo",`${a.name} — ${what}`,give);
  lastStamp=a.id;save();render();
- toast(`${rm(give)} demo funded for ${a.name} — ${what}. Ledger updated.`)}
+ toast(`${rm(give)} demo pledged for ${a.name} — ${what}. Ledger: awaiting receipt.`);
+ return true}
 /* ---- icons (stroke SVG, draw on active) ---- */
 const ICONS={
  today:'<path d="M4 12a8 8 0 0 1 16 0"/><path d="M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="12" r="1.6"/>',
@@ -108,52 +183,73 @@ const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const NAV=[["today","Today"],["triage","Triage"],["foster","Foster"],["colony","Colony"],["care","Care"],["donor","Donor"],["quest","Quest"],["passport","Passport"],["ledger","Ledger"],["evidence","Evidence"]];
 function renderNav(){
  const groups=[[0,2],[2,5],[5,8],[8,10]];
+ const cur=id=>screen===id?' aria-current="page"':"";
  $("#rail").innerHTML=groups.map(([a,b])=>`<div class="grp">${NAV.slice(a,b).map(([id,t])=>
-  `<button class="nav-btn ${screen===id?"active":""}" data-go="${id}" aria-current="${screen===id}">${icon(id)}<span>${t}</span></button>`).join("")}</div>`).join("")
-  +`<div class="grp"><button class="nav-btn ${screen==="add"?"active":""}" data-go="add">${icon("add")}<span>Add</span></button></div>`;
+  `<button class="nav-btn ${screen===id?"active":""}" data-go="${id}"${cur(id)}>${icon(id)}<span>${t}</span></button>`).join("")}</div>`).join("")
+  +`<div class="grp"><button class="nav-btn ${screen==="add"?"active":""}" data-go="add"${cur("add")}>${icon("add")}<span>Add</span></button></div>`;
  const tabs=[["today","Today"],["triage","Triage"],["donor","Donor"],["ledger","Ledger"],["more","More"]];
- $("#tabbar").innerHTML=tabs.map(([id,t])=>`<button class="nav-btn ${screen===id?"active":""}" data-go="${id}">${icon(id)}<span>${t}</span></button>`).join("");
+ const tabIds=tabs.map(t=>t[0]);
+ $("#tabbar").innerHTML=tabs.map(([id,t])=>{const on=screen===id||(id==="more"&&!tabIds.includes(screen));
+  return `<button class="nav-btn ${on?"active":""}" data-go="${id}"${on?' aria-current="page"':""}>${icon(id)}<span>${t}</span></button>`}).join("");
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{screen=b.dataset.go;render();$("#screen").focus()});
 }
 function strip(){
  const q=queue(),urgent=q.filter(a=>priority(a)>=70).length;
  const awaiting=S.ledger.filter(l=>l.status==="awaiting").length;
- $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestones awaiting receipts</span><span class="stamp-demo">DEMO</span>`;
+ $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestone${awaiting===1?"":"s"} awaiting receipt${awaiting===1?"":"s"}</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
 }
-function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${i*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p}, ${t}">
- <span class="qnum">${i+1}</span><img src="${a.img}" alt="${esc(a.name)}, ${a.status}" loading="lazy">
- <span class="qmeta"><strong>${esc(a.name)} · ${a.species}, ${a.age}y</strong><small>${esc(reasons(a))}</small><small>${esc(a.need)}</small></span>
+function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${Math.min(i,8)*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p} of 100, ${t}">
+ <span class="qnum">${i+1}</span><img src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.svg'">
+ <span class="qmeta"><strong>${esc(a.name)} · ${esc(a.species)}, ${ageLabel(a)}</strong><small>${esc(reasons(a))}</small><small>${esc(a.need)}</small></span>
  <span><span class="score flap">${p}</span><br><span class="tag ${c}">${t}</span></span></button>`}
-function queueCol(title){return `<section class="col-queue"><p class="label">${title||"Dispatch queue — Long-Wait Risk priority"}</p><div class="queue">${queue().map(qrow).join("")}</div>
+function queueCol(title,list){const rows=list||queue();return `<section class="col-queue"><p class="label">${title||"Dispatch queue — Long-Wait Risk priority"}</p><div class="queue">${rows.length?rows.map(qrow).join(""):'<p class="muted">No animals in this list right now.</p>'}</div>
  <p class="small muted">Risk raises promotion priority — vulnerable animals are pushed up, never hidden. Model ${MODEL.model_version} (synthetic data, labelled).</p></section>`}
-function subject(a){const p=priority(a),[t,c]=label(p);return `<section class="panel">
- <img class="hero-img" src="${a.img}" alt="${esc(a.name)}, ${a.status} in ${esc(a.region)}">
+function subject(a){const p=priority(a),[t,c]=label(p);
+ const pct=Math.min(100,Math.max(0,Math.round(a.raised/Math.max(a.target,1)*100)));
+ return `<section class="panel col-subject">
+ <img class="hero-img" src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)} in ${esc(a.region)}" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.svg'">
+ ${a.placeholder||a.photos===0?'<p style="margin:8px 0 0"><span class="tag watch">Placeholder illustration — no real photo yet</span></p>':""}
  <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;margin-top:12px">
   <div><h2 class="disp" style="font-size:28px;margin:0">${esc(a.name)}</h2>
-  <div class="muted">${a.species} · ${a.age} years · ${a.size} · ${a.status} · ${esc(a.region)} · waiting ${a.wait} days</div></div>
-  <div style="text-align:right"><div class="score flap" style="font-size:30px">${p}</div><span class="tag ${c}">${t}</span></div></div>
+  <div class="muted">${esc(a.species)} · ${ageLabel(a)} · ${esc(a.size)} · ${esc(a.status)} · ${esc(a.region)} · waiting ${a.wait} days</div></div>
+  <div style="text-align:right"><div class="score flap" style="font-size:30px">${p}<small class="muted" style="font-size:14px">/100</small></div><span class="tag ${c}">${t}</span></div></div>
+ <div class="kv"><span>Profile</span><strong>${esc(a.sex)} · ${a.sterilized?"sterilised":"not sterilised"} · ${a.vaccinated?"vaccinated":"not vaccinated"} · ${a.photos} photo${a.photos===1?"":"s"}</strong></div>
  <p>${esc(a.story)}</p>
  <div class="kv"><span>Long-Wait Risk</span><strong class="mono">${Math.round(risk(a)*100)}% — ${esc(reasons(a))}</strong></div>
  <div class="kv"><span>Concrete need</span><strong>${esc(a.need)}</strong></div>
- <div class="kv"><span>Raised (demo)</span><strong class="mono">${rm(a.raised)} / ${rm(a.target)}</strong></div>
- <div class="bar" role="progressbar" aria-valuenow="${Math.round(a.raised/a.target*100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Campaign progress"><i style="width:${Math.min(100,a.raised/a.target*100)}%"></i></div>
- ${lastStamp===a.id?'<p><span class="stamp-demo stamp-fall">DEMO FUNDED</span></p>':""}
+ <div class="kv"><span>Pledged so far (demo, receipts confirm in ledger)</span><strong class="mono">${rm(a.raised)} / ${rm(a.target)}</strong></div>
+ <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${rm(a.raised)} of ${rm(a.target)} pledged (demo), ${pct}%" aria-label="Campaign progress"><i style="width:${pct}%"></i></div>
+ ${lastStamp===a.id?'<p><span class="stamp-demo stamp-fall" role="img" aria-label="Demo funded">DEMO FUNDED</span></p>':""}
 </section>`}
 function actionCol(a){const matches=donorMatches().slice(0,2);const left=leftOf(a),askAmt=ask(a);
+ const altLow=capped(a,Math.max(10,askAmt-15)),altHigh=capped(a,askAmt+25);
  return `<aside class="panel"><p class="label">Action — money to a concrete need</p>
  <h2>Fund ${esc(a.name)}'s next step</h2>
- <div class="kv"><span>Recommended ask</span><strong class="mono">${left>0?rm(askAmt):"—"}</strong></div>
- <div class="kv"><span>Foster forecast</span><strong>${fosterWeeks(a)} weeks · kit ${rm(kitCost(a))}</strong></div>
- <div class="kv"><span>Alternatives</span><strong class="mono">${left>0?rm(capped(a,Math.max(10,askAmt-15)))+" · "+rm(capped(a,askAmt+25)):"—"}</strong></div>
+ <div class="kv"><span>Recommended ask (demo)</span><strong class="mono">${left>0?rm(askAmt):"—"}</strong></div>
+ <div class="kv"><span>Foster forecast</span><strong>${fosterWeeks(a)} weeks · kit ${rm(kitCost(a))} (demo)</strong></div>
+ ${left>0?`<div class="kv"><span>Alternatives (demo)</span><span>
+  ${altLow!==askAmt?`<button class="btn small" data-fund="${a.id}" data-amt="${altLow}" data-what="${esc(a.need)}">Give ${rm(altLow)}</button>`:""}
+  ${altHigh!==askAmt?`<button class="btn small" data-fund="${a.id}" data-amt="${altHigh}" data-what="${esc(a.need)}">Give ${rm(altHigh)}</button>`:""}</span></div>`:""}
  <p>${left>0?`<button class="btn primary" data-fund="${a.id}" data-amt="${askAmt}" data-what="${esc(a.need)}">Fund the need — ${rm(askAmt)} (demo)</button>`
   :`<button class="btn primary" disabled>Fully funded (demo)</button>`}</p>
  <p><button class="btn" data-go2="campaign" style="width:100%">Open campaign + Story Studio</button></p>
- <h3>Donor Match</h3>${matches.map(m=>`<div class="kv"><span>${esc(m.a.name)} — ${esc(m.a.need)}</span><strong>${m.score}</strong></div><p class="small muted" style="margin:2px 0 8px">${esc(m.why)}</p>`).join("")}
- <h3>Latest ledger proof</h3>${S.ledger.slice(0,3).map(l=>`<div class="kv"><span>${esc(l.label)}</span><strong class="mono">${rm(l.amount)}</strong></div>`).join("")}
+ <h3>Donor Match</h3>${matches.map(m=>{const give=capped(m.a,Math.min(donor.budget,ask(m.a)));
+  return `<div class="kv"><span>${esc(m.a.name)} — ${esc(m.a.need)}</span><strong>${m.score}</strong></div>
+  <p class="small muted" style="margin:2px 0 4px">${esc(m.why)}</p>
+  <p style="margin:0 0 10px">${give>0?`<button class="btn small" data-fund="${m.a.id}" data-amt="${give}" data-what="${esc(m.a.need)}">Fund ${rm(give)} (demo)</button>`
+   :'<button class="btn small" disabled>Fully funded (demo)</button>'}</p>`}).join("")}
+ <h3>Latest ledger proof</h3>${S.ledger.slice(0,3).map(l=>`<div class="kv"><span>${esc(l.label)}<br><small class="muted">${esc(l.evidence)}</small></span>
+  <span style="text-align:right"><strong class="mono">${rmSigned(l.amount)}</strong><br><span class="tag ${l.status==="confirmed"?"ok":"wait"}">${l.status==="confirmed"?"Confirmed":"Awaiting receipt"}</span></span></div>`).join("")}
  <p class="small muted">Demo checkout only. Production: licensed provider pays the verified shelter directly per milestone.</p></aside>`}
+const NEED_TYPES={any:null,"foster kit":/foster kit|food|litter/i,vet:/vaccine|vet|dental|steril|neuter|tnr|treatment|check/i,showcase:/showcase|boost/i};
 function donorMatches(){return S.animals.map(a=>{let s=priority(a);const why=[];
   if(donor.species!=="any"&&a.species===donor.species){s+=18;why.push("matches species preference")}
-  if(ask(a)<=donor.budget){s+=14;why.push("ask fits "+rm(donor.budget)+" budget")}
+  else if(donor.species!=="any"){s-=25;why.push("outside your "+donor.species+" preference — shown only for dispatch priority")}
+  const nt=NEED_TYPES[donor.type];
+  if(nt&&nt.test(a.need)){s+=10;why.push("matches "+donor.type+" need type")}
+  else if(nt)why.push("different need type than "+donor.type);
+  if(leftOf(a)<=0){s-=60;why.push("already fully funded (demo)")}
+  else if(ask(a)<=donor.budget){s+=14;why.push("ask fits "+rm(donor.budget)+" budget (demo)")}
   if(a.wait>=60)why.push(a.wait+" days waiting"); if(!why.length)why.push("highest dispatch priority");
   return {a,score:s,why:why.join(" · ")}}).sort((x,y)=>y.score-x.score)}
 
@@ -166,7 +262,8 @@ const SCREENS={
   </div></section>`},
  triage(){const a=sel();return `<div class="cols">${queueCol("Registry — every animal, one profile")}${subject(a)}
   <aside class="panel"><h2>Shelter controls</h2>
-  <div class="kv"><span>Status</span><strong>${a.status}</strong></div>
+  <div class="field"><label for="statusSel">Status</label>
+  <select id="statusSel" data-status-for="${a.id}">${["shelter","foster","clinic","colony"].map(st=>`<option ${st===a.status?"selected":""}>${st}</option>`).join("")}</select></div>
   <div class="kv"><span>Override priority</span><strong>${S.overrides[a.id]!=null?S.overrides[a.id]:"none"}</strong></div>
   <p><button class="btn" id="ovUp" style="width:100%">Override: push to top (recorded)</button></p>
   <p><button class="btn" id="ovClear" style="width:100%">Clear override</button></p>
@@ -176,100 +273,147 @@ const SCREENS={
   const needs=[["Food + litter, 4 weeks",70],["Vaccine / vet check",45],["Transport to foster",25],["Showcase boost",20]];
   return `<div class="cols2"><div>${subject(a)}
   <section class="panel" style="margin-top:16px"><h2>Concrete needs</h2>
-  ${needs.map(([n,v])=>`<div class="kv"><span>${n}</span><strong class="mono">${rm(v)}</strong></div>`).join("")}
+  <p class="small muted">Example need split for this campaign (demo). Each amount is capped at the remaining target, so the label is what enters the ledger.</p>
+  ${needs.map(([n,v])=>{const give=capped(a,v);return `<div class="kv"><span>${n}</span>
+   <span>${give>0?`<button class="btn small" data-fund="${a.id}" data-amt="${give}" data-what="${esc(n)}">Fund ${rm(give)} (demo)</button>`
+    :'<button class="btn small" disabled>Fully funded (demo)</button>'}</span></div>`}).join("")}
   <h3>Story Studio scenario (model estimate, not a promise)</h3>
-  <p>With 5 good photos and a full profile, Long-Wait Risk moves
-  <strong class="mono">${Math.round(risk(a)*100)}% → ${Math.round(risk(better)*100)}%</strong>.
-  Completeness score: <strong>${Math.min(100,a.photos*12+Math.round(a.desc/2))}/100</strong>.
-  ${a.photos<3?"Recommendation: add clear face + home photos first.":"Recommendation: keep check-in photos fresh."}</p></section></div>
+  ${a.photos>=5&&a.desc>=90
+   ?`<p>Profile is already complete (${a.photos} photos, ${a.desc} words), so the scenario shows no further gain:
+     Long-Wait Risk stays <strong class="mono">${Math.round(risk(a)*100)}%</strong>. Keep check-in photos fresh instead.</p>`
+   :`<p>With 5 good photos and a full profile, Long-Wait Risk moves
+     <strong class="mono">${Math.round(risk(a)*100)}% → ${Math.round(risk(better)*100)}%</strong>.
+     Completeness score: <strong>${Math.min(100,a.photos*12+Math.round(a.desc/2))}/100</strong>.
+     ${a.photos<3?"Recommendation: add clear face + home photos first.":"Recommendation: keep check-in photos fresh."}</p>`}
+  <p><button class="btn" data-checkin="${a.id}" style="width:100%">Add check-in + showcase photos (demo)</button></p></section></div>
   ${actionCol(a)}</div>`},
- foster(){const a=sel();
-  const matches=S.fosters.map(f=>{let s=40;const why=[];
-   if(f.species===a.species){s+=30;why.push("species fit")} if(f.size===a.size||f.size==="large"){s+=15;why.push("size fit")}
+ foster(){const needy=queue().filter(x=>x.status==="shelter"||x.status==="colony");
+  const a=needy.find(x=>x.id===selected)||needy[0]||sel();
+  const sizeRank={small:1,medium:2,large:3};
+  const matches=S.fosters.filter(f=>f.species===a.species).map(f=>{let s=40;const why=["species fit"];s+=30;
+   if(f.size===a.size){s+=15;why.push("exact size fit")}
+   else if(sizeRank[f.size]>sizeRank[a.size]){s+=8;why.push("home can take a smaller animal")}
+   else{s-=20;why.push("home is smaller than this animal — poor size fit")}
+   if(f.other&&a.health){s-=10;why.push("other pets at home — slow intro needed (health needs)")}
+   else if(f.other){s+=5;why.push("pet-social home (other pets present)")}
+   else if(a.health){s+=8;why.push("quiet home, no other pets (health needs)")}
+   else why.push("no other pets at home");
    if(f.exp==="experienced"){s+=10;why.push("experienced")} if(f.weeks>=fosterWeeks(a)){s+=5;why.push("available "+f.weeks+" weeks")}
-   return {f,s,why:why.join(" · ")}}).sort((x,y)=>y.s-x.s);
-  return `<div class="cols">${queueCol("Animals needing foster")}${subject(a)}
+   else why.push("available "+f.weeks+" weeks, forecast is "+fosterWeeks(a));
+   return {f,s:Math.min(100,Math.max(0,s)),why:why.join(" · ")}}).sort((x,y)=>y.s-x.s);
+  return `<div class="cols">${queueCol("Animals needing foster (shelter + colony)",needy)}${subject(a)}
   <aside class="panel"><h2>FosterBridge match</h2>
-  <p class="small muted">Compatibility is rule-based (labelled); stay length comes from Long-Wait Risk.</p>
-  ${matches.map(m=>`<div class="kv"><span>${esc(m.f.label)}<br><small class="muted">${esc(m.why)}</small></span><strong>${m.s}</strong></div>`).join("")}
+  <p class="small muted">Compatibility is rule-based (labelled), score out of 100; only ${esc(a.species)}-matching foster homes are shown. Stay length comes from Long-Wait Risk.</p>
+  ${matches.length?matches.map(m=>`<div class="kv"><span>${esc(m.f.label)}<br><small class="muted">${esc(m.why)}</small></span><strong>${m.s}/100</strong></div>`).join("")
+   :'<p class="muted">No species-matching foster home yet — recruit one before promising a placement.</p>'}
   <div class="kv"><span>Forecast stay</span><strong>${fosterWeeks(a)} weeks</strong></div>
-  <div class="kv"><span>Kit cost</span><strong class="mono">${rm(kitCost(a))}</strong></div>
+  <div class="kv"><span>Kit cost (demo)</span><strong class="mono">${rm(kitCost(a))}</strong></div>
   <p>${leftOf(a)>0?`<button class="btn primary" data-fund="${a.id}" data-amt="${capped(a,kitCost(a))}" data-what="foster kit (${fosterWeeks(a)} weeks)">Sponsor the foster kit — ${rm(capped(a,kitCost(a)))} (demo)</button>`
    :`<button class="btn primary" disabled>Fully funded (demo)</button>`}</p>
   <h3>Check-in</h3><p>${esc(S.checkins[a.id]||"No check-in yet — first check-in creates the adoption showcase.")}</p>
-  <p><button class="btn" id="checkinBtn" style="width:100%">Add check-in: eating well, settling in</button></p></aside></div>`},
+  <div class="field"><label for="checkinText">Check-in note</label>
+  <input id="checkinText" maxlength="140" placeholder="Eating well, settling in…"></div>
+  <p><button class="btn" data-checkin="${a.id}" style="width:100%">Save check-in</button></p></aside></div>`},
  colony(){return `<div class="cols2"><section class="panel"><h2>ColonyCare Grid — prevention first</h2>
   <p class="notice"><strong>Privacy:</strong> colony locations are blurred to area level only. No exact coordinates, ever.</p>
-  ${S.colonies.map(c=>{const surge=Math.min(95,Math.round(18+c.unster*4+c.kittens*3-c.tnr));return `<div class="kv"><span><strong>${esc(c.region)}</strong><br><small class="muted">${c.cats} cats · ${c.dogs} dogs · ${c.unster} unsterilised females · ${c.kittens} kittens seen · TNR history ${c.tnr}</small></span>
+  ${S.colonies.map(c=>{const surge=Math.max(0,Math.min(95,Math.round(18+c.unster*4+c.kittens*3-c.tnr)));return `<div class="kv"><span><strong>${esc(c.region)}</strong><br><small class="muted">${c.cats} cats · ${c.dogs} dogs · ${c.unster} unsterilised females · ${c.kittens} kittens seen · TNR history ${c.tnr}</small></span>
    <span style="text-align:right"><span class="score">${surge}</span><br><span class="tag ${surge>=70?"urgent":surge>=50?"push":"watch"}">${surge>=70?"Urgent push":surge>=50?"Push today":"Watch"}</span></span></div>
-   <p><button class="btn small" data-voucher="${esc(c.region)}">Fund TNR voucher ${rm(85)} (demo)</button></p>`}).join("")}
+   <p>${c.unster>0?`<button class="btn small" data-voucher="${c.id}">Fund TNR voucher ${rm(85)} (demo) — sterilises 1 female</button>`
+    :'<button class="btn small" disabled>No unsterilised females recorded</button>'}</p>`}).join("")}
   <p class="small muted">Surge risk is a transparent mechanistic score (synthetic labels) — not a field accuracy claim. Prevention is cheaper than the next litter.</p></section>
   <aside class="panel"><h2>Field task board</h2>
-  ${["Trap + transport — riverside blocks","Recovery boarding — 3 cats","Release + feeding rota","Vet partner confirms voucher"].map(t=>`<div class="kv"><span>${t}</span><span class="tag watch">Volunteer</span></div>`).join("")}
-  <h3>Sponsor pool</h3><div class="big mono">${rm(S.pool)}</div><p class="muted">Demo pool open for vouchers and kits.</p></aside></div>`},
+  ${S.tasks.map(t=>`<div class="kv"><span>${esc(t.label)}</span><span>
+   ${t.status==="open"?`<button class="btn small" data-task-claim="${t.id}">Claim task</button>`
+    :t.status==="claimed"?`<span class="tag push">Claimed</span> <button class="btn small" data-task-done="${t.id}">Mark done</button>`
+    :'<span class="tag ok">Done</span>'}</span></div>`).join("")}
+  <h3>Sponsor pool (demo)</h3><div class="big mono">${rm(S.pool)}</div><p class="muted">Demo pool open for vouchers and kits. Each voucher sterilises one recorded female: unsterilised count drops and surge rescores.</p></aside></div>`},
  care(){return `<div class="cols2"><section class="panel"><h2>CareSplit — split the vet bill</h2>
   <p class="notice"><strong>Not a diagnosis.</strong> A vet decides treatment. Cost ranges are synthetic-method estimates, shown as ranges, never certainty.</p>
   ${S.care.map(k=>{const a=S.animals.find(x=>x.id===k.animal);const left=leftOf(a);
    const micro=capped(a,30),matchAmt=Math.min(30,left,S.pool);
-   return `<div class="kv"><span><strong>${esc(a.name)}</strong> — ${esc(k.condition)}<br><small class="muted">${esc(k.procedure)} · stage: ${k.stage}</small></span>
-   <span style="text-align:right"><strong class="mono">${rm(k.low)}–${rm(k.high)}</strong><br><span class="tag ${k.urgency==="high"?"urgent":"wait"}">${k.urgency} urgency</span></span></div>
+   const stageDone={intake:0,funding:1,treating:2,recovery:3,home:4,followup:5}[k.stage]||0;
+   const rangeNote=a.target<k.low?"campaign target "+rm(a.target)+" (demo) is below this estimate — the rest needs another milestone"
+    :a.target>k.high?"campaign target "+rm(a.target)+" (demo) sits above this estimate"
+    :"campaign target "+rm(a.target)+" (demo) sits inside this estimate range";
+   return `<div class="kv"><span><strong>${esc(a.name)}</strong> — ${esc(k.condition)}<br><small class="muted">${esc(k.procedure)} · stage: ${esc(k.stage)} · ${rangeNote}</small></span>
+   <span style="text-align:right"><strong class="mono">${rm(k.low)}–${rm(k.high)} (demo)</strong><br><span class="tag ${k.urgency==="high"?"urgent":"wait"}">${esc(k.urgency)} urgency</span></span></div>
+   <p class="small" style="margin:4px 0">${["Deposit","Treatment","Recovery boarding","Home","Follow-up check"].map((m,i)=>
+    `<span class="tag ${i<stageDone?"ok":"wait"}">${i+1}. ${m}: ${i<stageDone?"Confirmed":"Awaiting receipt"}</span>`).join(" ")}</p>
    <p>${left>0?`<button class="btn small" data-fund="${a.id}" data-amt="${micro}" data-what="CareSplit micro-share (${esc(k.procedure)})">Give a ${rm(micro)} micro-share (demo)</button>`
     :`<button class="btn small" disabled>Fully funded (demo)</button>`}
    ${left>0&&S.pool>0?`<button class="btn small" data-match="${a.id}">Matching pool doubles it — ${rm(matchAmt)} (demo)</button>`
     :`<button class="btn small" disabled>${left<=0?"Fully funded (demo)":"Matching pool empty (demo)"}</button>`}</p>`}).join("")}</section>
-  <aside class="panel"><h2>Milestones</h2>
-  ${["Deposit","Treatment","Recovery boarding","Home","Follow-up check"].map((m,i)=>`<div class="kv"><span>${i+1}. ${m}</span><span class="tag ${i<2?"ok":"wait"}">${i<2?"Confirmed":"Awaiting receipt"}</span></div>`).join("")}
-  <p class="small muted">Production funds go to the partner clinic per confirmed milestone — never held by PawLoop.</p></aside></div>`},
- donor(){const m=donorMatches();return `<div class="cols2"><section class="panel"><h2>Donor Match + Ask Optimizer</h2>
+  <aside class="panel"><h2>How milestones confirm</h2>
+  ${[["Intake","no milestone confirmed yet"],["Funding","deposit confirmed"],["Treating","deposit + treatment confirmed"],["Recovery","recovery boarding confirmed"],["Home","home confirmed"],["Follow-up","all five confirmed"]].map(([st,t])=>`<div class="kv"><span>${st}</span><strong>${t}</strong></div>`).join("")}
+  <p class="small muted">Each case above shows its own milestones from its stage — a funding-stage case never shows treatment as confirmed. Confirm receipts in the Ledger. Production funds go to the partner clinic per confirmed milestone — never held by PawLoop.</p></aside></div>`},
+ donor(){const m=donorMatches();const top=m.find(x=>leftOf(x.a)>0);
+  return `<div class="cols2"><section class="panel"><h2>Donor Match + Ask Optimizer</h2>
   <p class="label">Species</p><div class="chips">${["any","cat","dog"].map(s=>`<button class="chip ${donor.species===s?"on":""}" data-dspecies="${s}" aria-pressed="${donor.species===s}">${s}</button>`).join("")}</div>
-  <p class="label" style="margin-top:14px">Budget</p><div class="chips">${[25,50,100,200].map(v=>`<button class="chip ${donor.budget===v?"on":""}" data-dbudget="${v}" aria-pressed="${donor.budget===v}">${rm(v)}</button>`).join("")}</div>
+  <p class="label" style="margin-top:14px">Budget (demo)</p><div class="chips">${[25,50,100,200].map(v=>`<button class="chip ${donor.budget===v?"on":""}" data-dbudget="${v}" aria-pressed="${donor.budget===v}">${rm(v)} demo</button>`).join("")}</div>
+  <p class="label" style="margin-top:14px">Need type</p><div class="chips">${["any","foster kit","vet","showcase"].map(t=>`<button class="chip ${donor.type===t?"on":""}" data-dtype="${t}" aria-pressed="${donor.type===t}">${t}</button>`).join("")}</div>
   <p class="label" style="margin-top:14px">Frequency</p><div class="chips">${["once","monthly"].map(f=>`<button class="chip ${donor.freq===f?"on":""}" data-dfreq="${f}" aria-pressed="${donor.freq===f}">${f}</button>`).join("")}</div>
+  ${donor.freq==="monthly"?'<p class="small muted">Monthly is a label in this demo: one gift is recorded now, repeats are not simulated.</p>':""}
   <h3>Matches, explained</h3>
   ${m.slice(0,5).map((x,i)=>{const give=capped(x.a,Math.min(donor.budget,ask(x.a)));
-   return `<div class="kv"><span><strong>${i+1}. ${esc(x.a.name)}</strong> — ${esc(x.a.need)}<br><small class="muted">${esc(x.why)} · ${leftOf(x.a)>0?"ask "+rm(ask(x.a))+" "+donor.freq:"fully funded"}</small></span><strong>${x.score}</strong></div>
+   return `<div class="kv"><span><strong>${i+1}. ${esc(x.a.name)}</strong> — ${esc(x.a.need)}<br><small class="muted">${esc(x.why)} · ${leftOf(x.a)>0?"ask "+rm(ask(x.a))+" "+donor.freq+" (demo)":"fully funded (demo)"}</small></span><strong>${x.score}</strong></div>
    <p>${give>0?`<button class="btn small" data-fund="${x.a.id}" data-amt="${give}" data-what="${esc(x.a.need)}">Fund ${rm(give)} (demo)</button>`
     :`<button class="btn small" disabled>Fully funded (demo)</button>`}</p>`}).join("")}</section>
   <aside class="panel"><h2>Checkout (simulated)</h2>
+  ${top?`<div class="kv"><span>Top match now</span><strong>${esc(top.a.name)} — ${esc(top.a.need)}</strong></div>
+  <div class="kv"><span>Amount (demo)</span><strong class="mono">${rm(capped(top.a,Math.min(donor.budget,ask(top.a))))} ${donor.freq}</strong></div>`:""}
   <div class="kv"><span>Step 1</span><strong>Concrete need chosen</strong></div>
   <div class="kv"><span>Step 2</span><strong>Milestone + receipt label</strong></div>
   <div class="kv"><span>Step 3</span><strong>Ledger proof, labelled DEMO</strong></div>
-  <p><span class="stamp-demo">DEMO</span></p>
+  <p><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span></p>
   <p class="small muted">No card, no account, no real money in this demo. Ask amounts are transparent estimates, not promised outcomes.</p></aside></div>`},
  quest(){const done=S.quests.filter(q=>q.done).length;
   return `<div class="cols2"><section class="panel"><h2>Community Quest + Anti-Abuse</h2>
   <p>Verified engagement opens the sponsor pool — helping does not always mean paying.</p>
-  ${S.quests.map(q=>`<div class="kv"><span>${esc(q.action)}<br><small class="muted">Opens ${rm(q.reward)} of sponsor pool</small></span>
-   ${q.done?'<span class="tag ok">Passed</span>':`<button class="btn small" data-quest="${q.id}">Complete (demo)</button>`}</div>`).join("")}
-  <p><button class="btn" id="botBtn" style="width:100%">Simulate a bot burst (anti-abuse test)</button></p>
+  ${S.quests.map(q=>`<div class="kv"><span>${esc(q.action)}<br><small class="muted">Opens ${rm(q.reward)} of sponsor pool (demo)${q.started&&!q.done?" · Step 2: do the action, then confirm — self-reported in this demo, audited in production":""}</small></span>
+   ${q.done?'<span class="tag ok">Passed</span>'
+    :q.started?`<button class="btn small" data-quest-confirm="${q.id}">I did it — confirm (demo)</button>`
+    :`<button class="btn small" data-quest-start="${q.id}">Start quest</button>`}</div>`).join("")}
+  <p><button class="btn" id="botBtn" style="width:100%" ${S.botTested?"disabled":""}>${S.botTested?"Bot burst already simulated — held once, pool never opened":"Simulate a bot burst (anti-abuse test, once)"}</button></p>
   <p class="small muted">Trust scoring is rules/anomaly based, tested on synthetic attacks we generate — labelled, not real community data.</p></section>
-  <aside class="panel"><h2>Sponsor pool</h2><div class="big mono flap">${rm(S.pool)}</div>
+  <aside class="panel"><h2>Sponsor pool (demo)</h2><div class="big mono flap">${rm(S.pool)}</div>
   <div class="kv"><span>Your trust score</span><strong>${S.trust}/100</strong></div>
-  <div class="bar coral"><i style="width:${S.trust}%"></i></div>
+  <div class="bar coral" role="progressbar" aria-valuenow="${S.trust}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="Trust score ${S.trust} of 100" aria-label="Trust score"><i style="width:${S.trust}%"></i></div>
   <div class="kv"><span>Quests passed</span><strong>${done}/${S.quests.length}</strong></div>
   <h3>Pool allocation</h3>
-  ${[["Foster kits",45],["TNR vouchers",35],["CareSplit matching",20]].map(([n,v])=>`<div class="kv"><span>${n}</span><strong>${v}%</strong></div><div class="bar"><i style="width:${v}%"></i></div>`).join("")}
+  ${[["Foster kits",45],["TNR vouchers",35],["CareSplit matching",20]].map(([n,v])=>`<div class="kv"><span>${n}</span><strong>${v}% · ${rm(S.pool*v/100)} (demo)</strong></div>
+   <div class="bar" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${n}: ${v}% of the demo pool, ${rm(S.pool*v/100)}" aria-label="${n} allocation"><i style="width:${v}%"></i></div>`).join("")}
   </aside></div>`},
  passport(){const a=sel();const better={...a,photos:Math.max(a.photos,5),desc:Math.max(a.desc,90)};
+  const monthKey=new Date().toISOString().slice(0,7),paidThisMonth=S.passport.lastPaid===monthKey;
   return `<div class="cols2"><section class="panel"><h2>Premium Pet Passport</h2>
-  <div class="kv"><span>Pet</span><strong>${esc(S.passport.pet)} (${S.passport.species})</strong></div>
+  <div class="kv"><span>Pet</span><strong>${esc(S.passport.pet)} (${esc(S.passport.species)})</strong></div>
   <div class="kv"><span>Next reminder</span><strong>${esc(S.passport.next)}</strong></div>
-  <div class="kv"><span>Allocated to shelter pool</span><strong class="mono">${rm(S.passport.allocation)}</strong></div>
-  <p><button class="btn primary" id="passportBtn">Pay premium ${rm(12)}/month (demo) — ${rm(4)} to shelter pool</button></p>
+  <div class="kv"><span>Premium (demo)</span><strong class="mono">${rm(12)}/month</strong></div>
+  <div class="kv"><span>→ Shelter pool share (demo)</span><strong class="mono">${rm(4)}</strong></div>
+  <div class="kv"><span>→ Platform / operations share (demo)</span><strong class="mono">${rm(8)}</strong></div>
+  <div class="kv"><span>Allocated to shelter pool so far (demo)</span><strong class="mono">${rm(S.passport.allocation)}</strong></div>
+  <p>${paidThisMonth?`<button class="btn primary" disabled>Premium already paid this month (demo) — next due next month</button>`
+   :`<button class="btn primary" id="passportBtn">Pay premium ${rm(12)}/month (demo) — ${rm(4)} shelter pool + ${rm(8)} platform</button>`}</p>
   <p class="small muted">Reminders are schedule rules, not medical advice or diagnosis.</p>
   <h3>Story Studio — ${esc(a.name)}</h3>
-  <div class="poster"><img src="${a.img}" alt="${esc(a.name)} adoption poster">
+  <div class="field"><label for="posterAnimal">Poster animal</label>
+  <select id="posterAnimal">${S.animals.map(x=>`<option value="${x.id}" ${x.id===a.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+  <div class="poster"><img src="${esc(a.img)}" alt="${esc(a.name)} adoption poster" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.svg'">
    <div class="pbody"><div class="pname">${esc(a.name).toUpperCase()}</div>
-   <p>${a.wait} DAYS WAITING · ${esc(a.need)}</p>
+   <p>${a.wait} DAYS WAITING · ${ageLabel(a).toUpperCase()} · ${esc(a.need)}</p>
    <p class="muted">${esc(a.story)}</p>
    <span class="tag push">Long-Wait Risk ${Math.round(risk(a)*100)}% → ${Math.round(risk(better)*100)}% with full profile</span></div></div>
   <p><button class="btn" id="posterBtn" style="width:100%">Download poster PNG (1080×1350, demo)</button></p></section>
   ${actionCol(a)}</div>`},
  ledger(){return `<section class="panel"><h2>Trust Ledger — every demo ringgit, labelled</h2>
-  <p><span class="tag ok">Simulation filter always on</span> <span class="muted">Demo entries can never be shown as real money.</span></p>
-  <div class="table-wrap"><table><thead><tr><th>Type</th><th>Campaign / milestone</th><th>Amount</th><th>Evidence</th><th>Status</th></tr></thead>
-  <tbody>${S.ledger.map(l=>`<tr><td>${esc(l.type)}</td><td>${esc(l.label)}</td><td class="mono">${rm(l.amount)}</td>
-   <td>${esc(l.evidence)}</td><td><span class="tag ${l.status==="confirmed"?"ok":"wait"}">${l.status==="confirmed"?"Confirmed":"Awaiting receipt"}</span></td></tr>`).join("")}</tbody></table></div>
-  <p class="small muted">Confirmed milestones require a receipt label. Production: licensed provider → verified shelter/clinic per milestone.</p></section>`},
+  <p><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>
+  <span class="muted">All entries are simulated and can never be shown as real money. Amounts are signed: + into a campaign or pool, − out of the sponsor pool.</span></p>
+  <div class="table-wrap" tabindex="0" aria-label="Ledger table, scrollable"><table>
+  <thead><tr><th scope="col">Type</th><th scope="col">Campaign / milestone</th><th scope="col">Amount (demo)</th><th scope="col">Evidence</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+  <tbody>${S.ledger.map(l=>`<tr><td>${esc(typeLabel(l.type))}</td><td>${esc(l.label)}</td><td class="mono">${rmSigned(l.amount)}</td>
+   <td>${esc(l.evidence)}</td><td><span class="tag ${l.status==="confirmed"?"ok":"wait"}">${l.status==="confirmed"?"Confirmed":"Awaiting receipt"}</span></td>
+   <td>${l.status==="awaiting"?`<button class="btn small" data-confirm-receipt="${l.id}">Confirm receipt (demo)</button>`:'<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table></div>
+  <p class="small muted">Pledged amounts count toward campaign progress immediately and stay “awaiting receipt” here until a receipt is confirmed. Production: licensed provider → verified shelter/clinic per milestone.</p></section>`},
  evidence(){const m=MODEL.metrics_test;return `<div class="cols2"><section class="panel"><h2>Evidence — Long-Wait Risk</h2>
   <p class="notice"><strong>Synthetic data only.</strong> Starter dataset not yet inventoried. Competition joined 25 Dec 2026; final submission is gated on Persona identity verification. These numbers prove the method and pipeline — they are <strong>not</strong> field accuracy.</p>
   <div class="grid3" style="margin-top:14px">
@@ -277,17 +421,29 @@ const SCREENS={
    <div><p class="label">Avg precision</p><div class="big">${m.ap}</div></div>
    <div><p class="label">Brier vs baseline</p><div class="big">${m.brier}</div><p class="muted">baseline ${m.brier_baseline} · base rate ${m.base_rate} · n=${m.n_test}</p></div></div>
   <h3>Calibration (predicted vs observed)</h3>
-  <div class="table-wrap"><table><thead><tr><th>Bin</th><th>n</th><th>Predicted</th><th>Observed</th></tr></thead>
-  <tbody>${MODEL.calibration.map(c=>`<tr><td>${c.bin}</td><td>${c.n}</td><td>${c.pred}</td><td>${c.obs}</td></tr>`).join("")}</tbody></table></div>
+  <div class="table-wrap" tabindex="0" aria-label="Calibration table, scrollable"><table>
+  <thead><tr><th scope="col">Bin</th><th scope="col">n</th><th scope="col">Predicted</th><th scope="col">Observed</th><th scope="col">Flag</th></tr></thead>
+  <tbody>${MODEL.calibration.map(c=>{const unstable=c.n<30||Math.abs(c.pred-c.obs)>0.1;
+   return `<tr><td>${c.bin}</td><td>${c.n}</td><td>${c.pred}</td><td>${c.obs}</td>
+   <td>${unstable?'<span class="tag wait">Unstable — small n / large gap, do not over-read</span>':'<span class="muted">—</span>'}</td></tr>`}).join("")}</tbody></table></div>
   <h3>Slice error analysis</h3>
-  <div class="table-wrap"><table><thead><tr><th>Slice</th><th>n</th><th>AUC</th><th>Base rate</th></tr></thead>
-  <tbody>${Object.entries(MODEL.slices).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.auc}</td><td>${v.base_rate}</td></tr>`).join("")}</tbody></table></div>
+  <div class="table-wrap" tabindex="0" aria-label="Slice table, scrollable"><table>
+  <thead><tr><th scope="col">Slice</th><th scope="col">n</th><th scope="col">AUC</th><th scope="col">Base rate</th></tr></thead>
+  <tbody>${Object.entries(MODEL.slices).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.auc}</td><td>${v.base_rate}</td></tr>`).join("")}</tbody></table></div>
+  <h3>Features the model uses (${MODEL.model_version})</h3>
+  ${[["Age (capped 12y)","older → higher long-wait risk"],["Large size","large → higher risk"],
+     ["Sterilised","sterilised → lower risk"],["Vaccinated","vaccinated → lower risk"],
+     ["Profile photos","more photos → lower risk"],["Description length","fuller profile → lower risk"],
+     ["Health issue","health needs → higher risk"],["Cat (vs dog)","small positive weight"]]
+    .map(([f,t],i)=>`<div class="kv"><span>${f}<br><small class="muted">${t}</small></span>
+     <strong class="mono">w ${MODEL.weights[i]>=0?"+":""}${MODEL.weights[i].toFixed(2)}</strong></div>`).join("")}
+  <p class="small muted">Risk raises promotion priority only — vulnerable animals are pushed up, never hidden or deprioritised for funding.</p>
   <p class="small muted">Pipeline: preprocessing fit on train fold only, stratified split, test touched once, seed fixed. Same coefficients run in this page (&lt;1 KB, browser inference, no paid API). Notebook will retrain on the official starter data once inventoried.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Demo database","RM0 (local)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
   <h3>Conservative scenario (assumptions labelled)</h3>
-  <div class="kv"><span>1,000 users → 3% donors × RM40</span><strong class="mono">RM1,200</strong></div>
-  <div class="kv"><span>Premium 1% × RM12</span><strong class="mono">RM120</strong></div>
+  <div class="kv"><span>1,000 users → 3% donors × RM40 (demo)</span><strong class="mono">RM1,200</strong></div>
+  <div class="kv"><span>Premium 1% × RM12 (demo)</span><strong class="mono">RM120</strong></div>
   <div class="kv"><span>Hosting + inference</span><strong class="mono">RM0</strong></div>
   <p class="small muted">Assumptions, not traction. Margin stays positive because the model runs in the browser.</p></aside></div>`},
  add(){return `<div class="cols2"><section class="panel"><h2>Add an animal — fresh input, live score</h2>
@@ -299,7 +455,13 @@ const SCREENS={
     <div class="field"><label for="fSize">Size</label><select id="fSize"><option>small</option><option>medium</option><option>large</option></select></div>
     <div class="field"><label for="fWait">Days waiting</label><input id="fWait" type="number" min="0" max="999" value="30" required></div>
     <div class="field"><label for="fPhotos">Photos</label><input id="fPhotos" type="number" min="0" max="20" value="2" required></div>
-    <div class="field"><label for="fDesc">Profile words</label><input id="fDesc" type="number" min="0" max="500" value="40" required></div></div>
+    <div class="field"><label for="fDesc">Profile words</label><input id="fDesc" type="number" min="0" max="500" value="40" required></div>
+    <div class="field"><label for="fSex">Sex</label><select id="fSex"><option>female</option><option>male</option><option>unknown</option></select></div>
+    <div class="field"><label for="fStatus">Status</label><select id="fStatus"><option>shelter</option><option>foster</option><option>clinic</option><option>colony</option></select></div>
+    <div class="field"><label for="fRegion">Region</label><input id="fRegion" maxlength="60" value="Kuala Lumpur" required></div>
+    <div class="field"><label for="fTarget">Campaign target (RM, demo)</label><input id="fTarget" type="number" min="10" max="5000" step="5" value="150" required></div></div>
+   <div class="field"><label for="fNeed">Concrete need</label><input id="fNeed" maxlength="120" value="Foster kit + first vet check" required></div>
+   <p class="small muted">Photo: a labelled species placeholder illustration is shown until the shelter uploads a real photo — never another animal's photo presented as this one.</p>
    <div class="chips">
     <label class="chip"><input type="checkbox" id="fSter"> Sterilised</label>
     <label class="chip"><input type="checkbox" id="fVacc" checked> Vaccinated</label>
@@ -307,17 +469,17 @@ const SCREENS={
    <p class="err" id="addErr" role="alert"></p>
    <p><button class="btn primary" type="submit">Add to dispatch queue</button></p></form>
   <h3>Import CSV</h3>
-  <p class="small muted">Columns: name,species,age,size,wait,photos,desc — bad rows are reported, never crash the app.</p>
+  <p class="small muted">Columns: name,species,age,size,wait,photos,desc. A header row is detected and skipped, quoted fields ("Teh, the cat") are supported, species/size are case-insensitive, max 100 rows per import. Bad rows are reported, never crash the app. Imported animals are marked not sterilised / not vaccinated until the shelter confirms.</p>
   <div class="field"><label for="csvText">Paste CSV</label><textarea id="csvText" rows="4" placeholder="Teh,cat,6,small,80,1,15&#10;Bad,row,here"></textarea></div>
   <p><button class="btn" id="csvBtn" style="width:100%">Import rows</button></p><div id="csvOut" class="small"></div></section>
   <aside class="panel"><h2>Live preview</h2><div id="addPreview"></div>
   <h3>Settings / data</h3>
-  <p><button class="btn" id="largerBtn" style="width:100%" aria-pressed="${document.documentElement.classList.contains("larger")}">Toggle larger text</button></p>
+  <p><button class="btn" id="largerBtn" style="width:100%" aria-pressed="${document.documentElement.classList.contains("larger")}">Larger text: ${document.documentElement.classList.contains("larger")?"on":"off"} — tap to toggle</button></p>
   <p><button class="btn" id="exportBtn" style="width:100%">Export demo data (JSON)</button></p>
   <p><button class="btn" id="resetBtn" style="width:100%">Reset to fictional seed</button></p>
   <p class="small muted">Demo data is fictional and stored only in this browser. No personal data, no accounts.</p></aside></div>`},
  more(){return `<section class="panel"><h2>All modules</h2><div class="queue">
-  ${NAV.concat([["add","Add / Import + Settings"]]).map(([id,t])=>`<button class="qrow" data-go="${id}"><span class="qnum" style="font-size:22px">${icon(id)}</span><span class="qmeta"><strong>${t}</strong></span></button>`).join("")}
+  ${NAV.concat([["add","Add / Import + Settings"]]).map(([id,t])=>`<button class="qrow" data-go="${id}"${screen===id?' aria-current="page"':""}><span class="qnum" style="font-size:22px">${icon(id)}</span><span class="qmeta"><strong>${t}</strong></span></button>`).join("")}
   </div></section>`}
 };
 function bind(){
@@ -328,84 +490,215 @@ function bind(){
  document.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{screen=b.dataset.go2;render();$("#screen").focus()});
  document.querySelectorAll("[data-fund]").forEach(b=>b.onclick=()=>fund(b.dataset.fund,+b.dataset.amt,b.dataset.what));
  document.querySelectorAll("[data-voucher]").forEach(b=>b.onclick=()=>{
+   const c=S.colonies.find(x=>x.id===b.dataset.voucher);if(!c)return;
+   if(c.unster<=0){toast("No unsterilised females recorded in this colony.");return}
    if(S.pool<85){toast("Sponsor pool is below RM85 — finish a quest to open more (demo).");return}
-   S.pool-=85;
-   addLedger("voucher","TNR voucher — "+b.dataset.region,85,"Clinic confirmation pending","awaiting");save();render();
-   toast("TNR voucher funded (demo). Pool and ledger updated.")});
+   if(!guardOnce("voucher:"+c.id)){toast("That voucher was just recorded — not counted twice.");return}
+   S.pool-=85;c.unster-=1;c.tnr+=1;
+   addLedger("voucher","TNR voucher — "+c.region,-85,"Clinic confirmation pending","awaiting");save();render();
+   toast("TNR voucher funded (demo): 1 female sterilised, "+c.unster+" unsterilised left, surge rescored.")});
+ document.querySelectorAll("[data-task-claim]").forEach(b=>b.onclick=()=>{
+   const t=S.tasks.find(x=>x.id===b.dataset.taskClaim);if(!t||t.status!=="open")return;
+   t.status="claimed";save();render();toast("Task claimed: "+t.label)});
+ document.querySelectorAll("[data-task-done]").forEach(b=>b.onclick=()=>{
+   const t=S.tasks.find(x=>x.id===b.dataset.taskDone);if(!t||t.status!=="claimed")return;
+   t.status="done";save();render();toast("Task done: "+t.label)});
+ document.querySelectorAll("[data-confirm-receipt]").forEach(b=>b.onclick=()=>{
+   const l=S.ledger.find(x=>x.id===b.dataset.confirmReceipt);if(!l||l.status!=="awaiting")return;
+   l.status="confirmed";
+   l.evidence=/awaiting/i.test(l.evidence)?"Receipt confirmed (demo)":l.evidence+" · receipt confirmed (demo)";
+   save();render();toast("Receipt confirmed (demo): "+l.label)});
  document.querySelectorAll("[data-match]").forEach(b=>b.onclick=()=>{
    const a=S.animals.find(x=>x.id===b.dataset.match);if(!a)return;
    const give=Math.min(30,leftOf(a),S.pool);
    if(give<=0){toast(leftOf(a)<=0?a.name+"'s campaign is already fully funded (demo)."
      :"Matching pool is empty — finish a quest to open more (demo).");return}
-   S.pool-=give;save();
-   fund(a.id,give,"matching pool share")});
- document.querySelectorAll("[data-quest]").forEach(b=>b.onclick=()=>{const q=S.quests.find(x=>x.id===b.dataset.quest);
+   S.pool-=give;
+   if(!fund(a.id,give,"matching pool share")){S.pool+=give;save();render()}
+   else addLedger("matching","Matching pool share — "+a.name,-give,"Awaiting receipt","awaiting"),save(),render()});
+ document.querySelectorAll("[data-quest-start]").forEach(b=>b.onclick=()=>{
+   const q=S.quests.find(x=>x.id===b.dataset.questStart);if(!q||q.done)return;
+   q.started=true;save();render();
+   toast("Quest started: "+q.action+" — do it, then confirm.")});
+ document.querySelectorAll("[data-quest-confirm]").forEach(b=>b.onclick=()=>{
+   const q=S.quests.find(x=>x.id===b.dataset.questConfirm);if(!q||q.done||!q.started)return;
+   if(!guardOnce("quest:"+q.id))return;
    q.done=true;S.pool+=q.reward;S.trust=Math.min(100,S.trust+3);
-   addLedger("sponsor_pool","Quest passed: "+q.action,q.reward,"Trust audit passed");save();render();
+   addLedger("sponsor_pool","Quest passed: "+q.action,q.reward,
+    "Two-step quest confirmed (self-reported demo; audited in production)");save();render();
    toast("Quest passed — sponsor pool opened by "+rm(q.reward)+" (demo).")});
  document.querySelectorAll("[data-dspecies]").forEach(b=>b.onclick=()=>{donor.species=b.dataset.dspecies;render()});
  document.querySelectorAll("[data-dbudget]").forEach(b=>b.onclick=()=>{donor.budget=+b.dataset.dbudget;render()});
  document.querySelectorAll("[data-dfreq]").forEach(b=>b.onclick=()=>{donor.freq=b.dataset.dfreq;render()});
+ document.querySelectorAll("[data-dtype]").forEach(b=>b.onclick=()=>{donor.type=b.dataset.dtype;render()});
+ const statusSel=$("#statusSel");
+ if(statusSel)statusSel.onchange=()=>{const a=S.animals.find(x=>x.id===statusSel.dataset.statusFor);
+  if(!a)return;a.status=statusSel.value;save();render();
+  toast(a.name+" status set to "+a.status+" — queue and foster list rescored.")};
+ const posterAnimal=$("#posterAnimal");
+ if(posterAnimal)posterAnimal.onchange=()=>{selected=posterAnimal.value;render()};
  const on=(id,fn)=>{const e=$(id);if(e)e.onclick=fn};
- on("#ovUp",()=>{S.overrides[selected]=99;addLedger("override","Override recorded: "+sel().name+" pushed to top",0,"Shelter override");save();screen="triage";render();toast("Override recorded and visible in the ledger.")});
- on("#ovClear",()=>{delete S.overrides[selected];save();render()});
- on("#checkinBtn",()=>{const a=sel();const first=!S.checkins[selected];S.checkins[selected]="Eating well, settling in, new photos added.";if(first)a.photos=Math.min(8,a.photos+2);save();render();toast(first?"Check-in saved — showcase photos improved, risk rescored.":"Check-in updated.")});
- on("#botBtn",()=>{S.trust=Math.max(5,S.trust-35);addLedger("sponsor_pool","Bot burst held — pool NOT opened",0,"Trust audit: burst held");save();render();toast("Bot burst detected and held. Pool did not open.")});
- on("#passportBtn",()=>{S.passport.allocation+=4;S.pool+=4;addLedger("premium_allocation","Pet Passport premium → shelter pool",4,"Passport #demo-104");save();render();toast("Premium paid (demo). RM4 allocated to the shelter pool.")});
+ on("#ovUp",()=>{for(const k of Object.keys(S.overrides))
+    if(k!==selected&&S.overrides[k]>=99)S.overrides[k]=98;
+   S.overrides[selected]=99;
+   addLedger("override","Override recorded: "+sel().name+" pushed to top",0,"Shelter override");
+   save();screen="triage";render();toast("Override recorded and visible in the ledger.")});
+ on("#ovClear",()=>{if(S.overrides[selected]==null){toast("No override to clear for "+sel().name+".");return}
+   delete S.overrides[selected];
+   addLedger("override","Override cleared: "+sel().name+" back to model priority",0,"Shelter override cleared");
+   save();render();toast("Override cleared — and the clearing is recorded in the ledger too.")});
+ document.querySelectorAll("[data-checkin]").forEach(b=>b.onclick=()=>{
+   const a=S.animals.find(x=>x.id===b.dataset.checkin);if(!a)return;
+   const noteEl=$("#checkinText");
+   const note=(noteEl&&noteEl.value.trim())||"Eating well, settling in, new photos added.";
+   const first=!S.checkins[a.id];
+   S.checkins[a.id]=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"})+": "+note;
+   if(first)a.photos=Math.min(20,a.photos+2);
+   save();render();
+   toast(first?"Check-in saved — showcase photos improved, risk rescored.":"Check-in updated.")});
+ on("#botBtn",()=>{if(S.botTested){toast("Bot burst already simulated once — pool stayed closed.");return}
+   S.botTested=true;S.trust=Math.max(5,S.trust-35);
+   addLedger("sponsor_pool","Bot burst held — pool NOT opened",0,"Trust audit: burst held");
+   save();render();toast("Bot burst detected and held. Pool did not open.")});
+ on("#passportBtn",()=>{const monthKey=new Date().toISOString().slice(0,7);
+   if(S.passport.lastPaid===monthKey){toast("Premium already paid this month (demo) — once a month only.");return}
+   S.passport.lastPaid=monthKey;S.passport.allocation+=4;S.pool+=4;
+   addLedger("premium_allocation","Pet Passport premium → shelter pool",4,"Passport #demo-104");
+   addLedger("premium_platform","Pet Passport premium → platform / operations",8,"Passport #demo-104");
+   save();render();
+   toast("Premium paid (demo): RM4 to shelter pool, RM8 platform share — both in the ledger.")});
  on("#posterBtn",()=>downloadPoster(sel()));
- on("#largerBtn",e=>{const on2=document.documentElement.classList.toggle("larger");e.currentTarget.setAttribute("aria-pressed",on2);localStorage.setItem("pawloop-larger",on2?"1":"0");toast("Larger text "+(on2?"on":"off")+".")});
- on("#resetBtn",()=>{S=SEED();selected="a1";lastStamp="";save();render();toast("Reset to fictional seed data.")});
+ on("#largerBtn",e=>{const on2=document.documentElement.classList.toggle("larger");
+   e.currentTarget.setAttribute("aria-pressed",on2);
+   e.currentTarget.textContent="Larger text: "+(on2?"on":"off")+" — tap to toggle";
+   try{localStorage.setItem("pawloop-larger",on2?"1":"0")}catch(err){}
+   toast("Larger text "+(on2?"on":"off")+".")});
+ let resetArmed=false,resetTimer=null;
+ on("#resetBtn",e=>{const btn=e.currentTarget;
+   if(!resetArmed){resetArmed=true;
+    btn.textContent="Click again to confirm reset — local demo data will be replaced";
+    clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArmed=false;
+     if(document.body.contains(btn))btn.textContent="Reset to fictional seed"},6000);
+    toast("Reset armed: click again within 6 seconds to confirm.");return}
+   clearTimeout(resetTimer);resetArmed=false;
+   S=SEED();selected="a1";lastStamp="";save();render();toast("Reset to fictional seed data.")});
  on("#exportBtn",()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
-   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pawloop-demo.json";a.click()});
+   const u=URL.createObjectURL(blob),a=document.createElement("a");
+   a.href=u;a.download="pawloop-demo.json";a.click();
+   setTimeout(()=>URL.revokeObjectURL(u),4000)});
  const form=$("#addForm");
  if(form){const preview=()=>{const a=readForm();if(!a)return;
-   $("#addPreview").innerHTML=`<div class="kv"><span>Long-Wait Risk</span><strong class="mono">${Math.round(risk(a)*100)}%</strong></div>
-   <div class="kv"><span>Priority</span><strong>${priority({...a,raised:0,target:150})}</strong></div>
-   <div class="kv"><span>Reasons</span><strong>${esc(reasons(a))}</strong></div>
-   <div class="kv"><span>Foster forecast</span><strong>${fosterWeeks(a)} weeks · kit ${rm(kitCost(a))}</strong></div>`};
-  const readForm=()=>({id:"a"+Date.now(),name:$("#fName").value.trim()||"Unnamed",species:$("#fSpecies").value,
-   age:Math.min(25,Math.max(0,+$("#fAge").value||0)),size:$("#fSize").value,sex:"female",sterilized:$("#fSter").checked,
-   vaccinated:$("#fVacc").checked,photos:Math.min(20,Math.max(0,+$("#fPhotos").value||0)),desc:Math.min(500,Math.max(0,+$("#fDesc").value||0)),
-   health:$("#fHealth").checked,wait:Math.min(999,Math.max(0,+$("#fWait").value||0)),status:"shelter",region:"Kuala Lumpur",
-   need:"Foster kit + first vet check",target:150,raised:0,
-   img:IMG($("#fSpecies").value==="cat"?"miso":"barkley"),
-   story:"Fresh intake — profile built from shelter input."});
+   const err=formError({...a,name:a.name||"Preview"});
+   if(err&&!/already exists/.test(err)){$("#addPreview").innerHTML='<p class="err">'+esc(err)+"</p>";return}
+   const safe={...a,age:Math.min(25,Math.max(0,a.age||0)),wait:Math.min(999,Math.max(0,a.wait||0)),
+    photos:Math.min(20,Math.max(0,a.photos||0)),desc:Math.min(500,Math.max(0,a.desc||0))};
+   $("#addPreview").innerHTML=`<div class="kv"><span>Long-Wait Risk</span><strong class="mono">${Math.round(risk(safe)*100)}%</strong></div>
+   <div class="kv"><span>Priority</span><strong>${priority({...safe,raised:0})}/100</strong></div>
+   <div class="kv"><span>Reasons</span><strong>${esc(reasons(safe))}</strong></div>
+   <div class="kv"><span>Foster forecast</span><strong>${fosterWeeks(safe)} weeks · kit ${rm(kitCost(safe))} (demo)</strong></div>`};
+  const readForm=()=>({id:"a"+Date.now(),name:$("#fName").value.trim(),species:$("#fSpecies").value,
+   age:+$("#fAge").value,size:$("#fSize").value,sex:$("#fSex").value,sterilized:$("#fSter").checked,
+   vaccinated:$("#fVacc").checked,photos:+$("#fPhotos").value,desc:+$("#fDesc").value,
+   health:$("#fHealth").checked,wait:+$("#fWait").value,status:$("#fStatus").value,
+   region:$("#fRegion").value.trim(),need:$("#fNeed").value.trim(),target:+$("#fTarget").value,raised:0,
+   img:IMG($("#fSpecies").value==="cat"?"miso":"barkley"),placeholder:true,
+   story:"Fresh intake — placeholder illustration, no real photo yet."});
+  const formError=a=>{
+   if(!a.name)return "Name is required.";
+   if(S.animals.some(x=>x.name.toLowerCase()===a.name.toLowerCase()))
+    return "An animal named "+a.name+" already exists — rename or check the queue first.";
+   if(!Number.isFinite(a.age)||a.age<0||a.age>25)return "Age must be 0–25 years.";
+   if(!Number.isFinite(a.wait)||a.wait<0||a.wait>999)return "Days waiting must be 0–999.";
+   if(!Number.isFinite(a.photos)||a.photos<0||a.photos>20)return "Photos must be 0–20.";
+   if(!Number.isFinite(a.desc)||a.desc<0||a.desc>500)return "Profile words must be 0–500.";
+   if(!a.region)return "Region is required.";
+   if(!a.need)return "Concrete need is required.";
+   if(!Number.isFinite(a.target)||a.target<10||a.target>5000)return "Campaign target must be RM10–RM5,000 (demo).";
+   return ""};
   form.addEventListener("input",preview);preview();
   form.onsubmit=e=>{e.preventDefault();const a=readForm();
-   if(!$("#fName").value.trim()){$("#addErr").textContent="Name is required.";return}
-   if(a.age<0||a.age>25){$("#addErr").textContent="Age must be 0–25 years.";return}
+   const err=formError(a);
+   if(err){$("#addErr").textContent=err;return}
+   $("#addErr").textContent="";
+   a.photos=Math.round(a.photos);a.desc=Math.round(a.desc);a.wait=Math.round(a.wait);a.target=Math.round(a.target);
    S.animals.push(a);selected=a.id;save();screen="today";render();
    toast(a.name+" added — queue, ask and donor match rescored.")};}
- on("#csvBtn",()=>{const lines=$("#csvText").value.trim().split(/\n+/).filter(Boolean);let ok=0;const errs=[];
-  lines.forEach((ln,i)=>{const p=ln.split(",").map(s=>s.trim());
-   if(p.length<7||!p[0]||!["cat","dog"].includes(p[1])||!["small","medium","large"].includes(p[3])||[2,4,5,6].some(j=>isNaN(+p[j])||+p[j]<0)||+p[2]>25){errs.push(`Row ${i+1}: invalid — skipped`);return}
-   S.animals.push({id:"a"+Date.now()+i,name:p[0],species:p[1],age:+p[2],size:p[3]||"small",sex:"female",
-    sterilized:false,vaccinated:false,photos:Math.min(20,+p[5]||0),desc:Math.min(500,+p[6]||0),health:false,wait:+p[4]||0,
+ on("#csvBtn",()=>{
+  const parseRow=ln=>{const out=[];let cur="",quoted=false;
+   for(let i=0;i<ln.length;i++){const ch=ln[i];
+    if(quoted){if(ch==='"'){if(ln[i+1]==='"'){cur+='"';i++}else quoted=false}else cur+=ch}
+    else if(ch==='"'&&cur.trim()===""){quoted=true;cur=""}
+    else if(ch===","){out.push(cur.trim());cur=""}
+    else cur+=ch}
+   out.push(cur.trim());return out};
+  let lines=$("#csvText").value.split(/\r?\n/).filter(l=>l.trim());
+  if(!lines.length){$("#csvOut").innerHTML="Paste at least one CSV row first.";return}
+  let headerSkipped=false;
+  const first=parseRow(lines[0]).map(c=>c.toLowerCase());
+  if(first.includes("name")&&first.includes("species")){lines=lines.slice(1);headerSkipped=true}
+  let truncated=0;
+  if(lines.length>100){truncated=lines.length-100;lines=lines.slice(0,100)}
+  let ok=0,firstId=null;const errs=[];
+  lines.forEach((ln,i)=>{const p=parseRow(ln);
+   const species=(p[1]||"").toLowerCase(),size=(p[3]||"").toLowerCase();
+   const rowNo=i+1+(headerSkipped?1:0);
+   if(p.length<7||!p[0]){errs.push(`Row ${rowNo}: needs 7 columns — skipped`);return}
+   if(!["cat","dog"].includes(species)){errs.push(`Row ${rowNo}: species must be cat or dog — skipped`);return}
+   if(!["small","medium","large"].includes(size)){errs.push(`Row ${rowNo}: size must be small, medium or large — skipped`);return}
+   if([2,4,5,6].some(j=>p[j]===""||isNaN(+p[j])||+p[j]<0)){errs.push(`Row ${rowNo}: numeric fields must be 0 or more — skipped`);return}
+   if(+p[2]>25){errs.push(`Row ${rowNo}: age must be 0–25 — skipped`);return}
+   if(+p[4]>999){errs.push(`Row ${rowNo}: days waiting must be 0–999 — skipped`);return}
+   if(S.animals.some(x=>x.name.toLowerCase()===p[0].toLowerCase())){
+    errs.push(`Row ${rowNo}: ${p[0]} already exists — skipped`);return}
+   const id="a"+Date.now()+"-"+i; if(!firstId)firstId=id;
+   S.animals.push({id,name:p[0].slice(0,30),species,age:+p[2],size,sex:"unknown",
+    sterilized:false,vaccinated:false,photos:Math.min(20,Math.round(+p[5])),
+    desc:Math.min(500,Math.round(+p[6])),health:false,wait:Math.round(+p[4]),
     status:"shelter",region:"Kuala Lumpur",need:"Foster kit + first vet check",target:150,raised:0,
-    img:IMG(p[1]==="cat"?"miso":"barkley"),story:"Imported from CSV."});ok++});
-  save();$("#csvOut").innerHTML=`Imported ${ok} animals.`+(errs.length?"<br>"+errs.map(esc).join("<br>"):"");
+    img:IMG(species==="cat"?"miso":"barkley"),placeholder:true,
+    story:"Imported from CSV — placeholder illustration; sterilisation and vaccination not yet confirmed."});
+   ok++});
+  save();
+  $("#csvOut").innerHTML=`Imported ${ok} animal${ok===1?"":"s"}.`
+   +(headerSkipped?" Header row skipped.":"")
+   +(truncated?` ${truncated} rows over the 100-row cap were not read.`:"")
+   +(ok?" Imported animals are marked not sterilised / not vaccinated until confirmed.":"")
+   +(errs.length?"<br>"+errs.map(esc).join("<br>"):"")
+   +(ok?' <button class="btn small" id="csvViewBtn">View dispatch queue</button>':"");
+  const vb=$("#csvViewBtn");
+  if(vb)vb.onclick=()=>{if(firstId)selected=firstId;screen="today";render();$("#screen").focus()};
   strip();toast(`CSV import: ${ok} added, ${errs.length} rows skipped.`)});
 }
 
 /* ---- Story Studio poster: real PNG via canvas ---- */
 function wrapText(ctx,text,x,y,maxW,lh,maxLines){const words=String(text).split(/\s+/);let line="",lines=0;
- for(const w of words){const test=line?line+" "+w:w;
-  if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;lines++;line=w;if(lines>=maxLines)return y}
+ for(let wi=0;wi<words.length;wi++){const w=words[wi],test=line?line+" "+w:w;
+  if(ctx.measureText(test).width>maxW&&line){
+   lines++;
+   if(lines>=maxLines){let t=line;while(t&&ctx.measureText(t+"…").width>maxW)t=t.slice(0,-1);
+    ctx.fillText(t+"…",x,y);return y+lh}
+   ctx.fillText(line,x,y);y+=lh;line=w}
   else line=test}
  if(line&&lines<maxLines){ctx.fillText(line,x,y);y+=lh}return y}
-function downloadPoster(a){
+async function downloadPoster(a){
  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;
  const x=c.getContext("2d");
+ try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
  x.fillStyle="#241631";x.fillRect(0,0,W,H);
  x.fillStyle="#EFEAF6";x.fillRect(48,48,W-96,H-96);
  const finish=img=>{
-  if(img)x.drawImage(img,48,48,W-96,620);
-  x.fillStyle="#E4572E";x.fillRect(48,668,W-96,10);
+  if(img){const dw=W-96,dh=620,iw=img.naturalWidth||dw,ih=img.naturalHeight||dh;
+   const scale=Math.max(dw/iw,dh/ih),sw=dw/scale,sh=dh/scale;
+   x.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,48,48,dw,dh)}
+  x.fillStyle="#C7431F";x.fillRect(48,668,W-96,10);
   x.fillStyle="#241631";x.textAlign="left";
-  x.font="700 96px 'Space Grotesk',sans-serif";
-  x.fillText(a.name.toUpperCase(),84,800);
-  x.font="600 40px 'IBM Plex Sans',sans-serif";x.fillStyle="#E4572E";
-  x.fillText(a.wait+" DAYS WAITING · "+a.species.toUpperCase()+", "+a.age+" YEARS",84,858);
+  let nameSize=96;const posterName=a.name.toUpperCase();
+  x.font="700 "+nameSize+"px 'Space Grotesk',sans-serif";
+  while(nameSize>40&&x.measureText(posterName).width>W-168){
+   nameSize-=6;x.font="700 "+nameSize+"px 'Space Grotesk',sans-serif"}
+  x.fillText(posterName,84,800);
+  x.font="600 40px 'IBM Plex Sans',sans-serif";x.fillStyle="#C7431F";
+  x.fillText(a.wait+" DAYS WAITING · "+a.species.toUpperCase()+", "+ageLabel(a).toUpperCase(),84,858);
   x.fillStyle="#241631";x.font="400 38px 'IBM Plex Sans',sans-serif";
   let y=wrapText(x,a.story,84,922,W-168,50,3);
   x.font="600 38px 'IBM Plex Sans',sans-serif";
@@ -414,14 +707,15 @@ function downloadPoster(a){
   x.fillText("Raised (demo) "+rm(a.raised)+" / "+rm(a.target),84,y+28);
   x.fillText("Long-Wait Risk "+Math.round(risk(a)*100)+"%",84,y+76);
   x.save();x.translate(W-250,H-150);x.rotate(-0.06);
-  x.strokeStyle="#E4572E";x.lineWidth=5;x.strokeRect(-130,-44,260,88);
-  x.fillStyle="#E4572E";x.font="700 44px 'Space Grotesk',sans-serif";x.textAlign="center";
+  x.strokeStyle="#C7431F";x.lineWidth=5;x.strokeRect(-130,-44,260,88);
+  x.fillStyle="#C7431F";x.font="700 44px 'Space Grotesk',sans-serif";x.textAlign="center";
   x.fillText("DEMO",0,16);x.restore();
   x.fillStyle="#5c4a6e";x.font="400 28px 'IBM Plex Sans',sans-serif";x.textAlign="left";
   x.fillText("PawLoop OS · Shelter Dispatch · fictional demo data",84,H-84);
   c.toBlob(b=>{if(!b){toast("Poster export failed in this browser.");return}
    const u=URL.createObjectURL(b),l=document.createElement("a");
-   l.href=u;l.download="pawloop-poster-"+a.name.toLowerCase()+".png";l.click();
+   const slug=a.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"animal";
+   l.href=u;l.download="pawloop-poster-"+slug+".png";l.click();
    setTimeout(()=>URL.revokeObjectURL(u),4000);
    toast("Poster PNG downloaded for "+a.name+" (demo).")},"image/png")};
  const img=new Image();
@@ -434,26 +728,68 @@ function render(){renderNav();strip();
 /* theme + role + search */
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("pawloop-theme",t);
  $("#themeBtn").innerHTML=icon(t==="dark"?"sun":"moon");
- $("#themeBtn").setAttribute("aria-pressed",t==="dark")}
+ $("#themeBtn").setAttribute("aria-pressed",t==="dark");
+ $("#themeBtn").setAttribute("aria-label",
+  t==="dark"?"Theme: dark — switch to light":"Theme: light — switch to dark")}
 (function initTheme(){const saved=localStorage.getItem("pawloop-theme");
  setTheme(saved||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))})();
 $("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 role=localStorage.getItem("pawloop-role")||"Shelter";$("#roleSel").value=role;
 if(localStorage.getItem("pawloop-larger")==="1")document.documentElement.classList.add("larger");
 $("#roleSel").onchange=e=>{role=e.target.value;localStorage.setItem("pawloop-role",role);render();toast("Role: "+role+" — view label only in this demo; controls and data stay the same.")};
-function openSearch(){$("#searchOverlay").hidden=false;$("#searchInput").value="";searchRun("");$("#searchInput").focus()}
-function closeSearch(){$("#searchOverlay").hidden=true}
-function searchRun(q){q=q.toLowerCase();
- const hits=S.animals.filter(a=>(a.name+" "+a.need+" "+a.species).toLowerCase().includes(q))
-  .map(a=>`<button class="search-hit" data-hit="${a.id}"><span>${esc(a.name)} — ${esc(a.need)}</span><strong>${priority(a)}</strong></button>`)
-  .concat(S.ledger.filter(l=>l.label.toLowerCase().includes(q)).slice(0,4)
-  .map(l=>`<button class="search-hit" data-hit-ledger="1"><span>Ledger — ${esc(l.label)}</span><strong class="mono">${rm(l.amount)}</strong></button>`));
- $("#searchResults").innerHTML=hits.join("")||'<p class="muted">No matches in animals, campaigns or ledger.</p>';
- document.querySelectorAll("[data-hit]").forEach(b=>b.onclick=()=>{selected=b.dataset.hit;screen="campaign";closeSearch();render()});
- document.querySelectorAll("[data-hit-ledger]").forEach(b=>b.onclick=()=>{screen="ledger";closeSearch();render()})}
+let searchReturnFocus=null;
+function openSearch(){searchReturnFocus=document.activeElement;
+ $("#searchOverlay").hidden=false;$("#searchInput").value="";searchRun("");$("#searchInput").focus()}
+function closeSearch(){if($("#searchOverlay").hidden)return;
+ $("#searchOverlay").hidden=true;
+ const back=searchReturnFocus&&document.body.contains(searchReturnFocus)
+  ?searchReturnFocus:$("#searchBtn");
+ if(back)back.focus()}
+function searchRun(q){q=q.trim().toLowerCase();
+ const animalHit=a=>`<button class="search-hit" data-hit="${a.id}"><span>${esc(a.name)} — ${esc(a.need)}<br><small class="muted">Today view</small></span><strong>${priority(a)}</strong></button>`;
+ if(!q){$("#searchResults").innerHTML='<p class="muted">Type to search animals, colonies, fosters, care cases, passport and ledger. Top of the queue:</p>'
+   +queue().slice(0,3).map(animalHit).join("")}
+ else{
+  const moduleHits=[];
+  S.colonies.filter(c=>c.region.toLowerCase().includes(q)).forEach(c=>
+   moduleHits.push(`<button class="search-hit" data-hit-screen="colony"><span>Colony — ${esc(c.region)}</span><strong>Colony</strong></button>`));
+  S.fosters.filter(f=>f.label.toLowerCase().includes(q)).forEach(f=>
+   moduleHits.push(`<button class="search-hit" data-hit-screen="foster"><span>Foster home — ${esc(f.label)}</span><strong>Foster</strong></button>`));
+  S.care.filter(k=>(k.condition+" "+k.procedure).toLowerCase().includes(q)).forEach(k=>{
+   const a=S.animals.find(x=>x.id===k.animal);
+   moduleHits.push(`<button class="search-hit" data-hit-screen="care"><span>CareSplit — ${esc(a?a.name:"")} ${esc(k.condition)}</span><strong>Care</strong></button>`)});
+  if((S.passport.pet+" passport premium").toLowerCase().includes(q))
+   moduleHits.push(`<button class="search-hit" data-hit-screen="passport"><span>Pet Passport — ${esc(S.passport.pet)}</span><strong>Passport</strong></button>`);
+  if("evidence model calibration auc".includes(q))
+   moduleHits.push(`<button class="search-hit" data-hit-screen="evidence"><span>Evidence — Long-Wait Risk model</span><strong>Evidence</strong></button>`);
+  const hits=S.animals.filter(a=>(a.name+" "+a.need+" "+a.species+" "+a.region+" "+a.status).toLowerCase().includes(q))
+   .slice(0,8).map(animalHit)
+   .concat(moduleHits.slice(0,6))
+   .concat(S.ledger.filter(l=>l.label.toLowerCase().includes(q)).slice(0,4)
+    .map(l=>`<button class="search-hit" data-hit-screen="ledger"><span>Ledger — ${esc(l.label)}</span><strong class="mono">${rmSigned(l.amount)}</strong></button>`));
+  $("#searchResults").innerHTML=hits.join("")||'<p class="muted">No matches in animals, colonies, fosters, care, passport or ledger.</p>'}
+ document.querySelectorAll("[data-hit]").forEach(b=>b.onclick=()=>{
+  selected=b.dataset.hit;screen="today";closeSearch();render();$("#screen").focus()});
+ document.querySelectorAll("[data-hit-screen]").forEach(b=>b.onclick=()=>{
+  screen=b.dataset.hitScreen;closeSearch();render();$("#screen").focus()})}
 $("#searchBtn").onclick=openSearch;
+$("#searchClose").onclick=closeSearch;
 $("#searchInput").addEventListener("input",e=>searchRun(e.target.value));
 $("#searchOverlay").addEventListener("click",e=>{if(e.target.id==="searchOverlay")closeSearch()});
+$("#searchOverlay").addEventListener("keydown",e=>{
+ const focusables=[...$("#searchOverlay").querySelectorAll("input,button")]
+  .filter(el=>!el.disabled&&el.offsetParent!==null);
+ if(e.key==="Tab"&&focusables.length){
+  const first=focusables[0],last=focusables[focusables.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+  const hits=[...document.querySelectorAll(".search-hit")];if(!hits.length)return;
+  e.preventDefault();
+  const idx=hits.indexOf(document.activeElement);
+  const next=e.key==="ArrowDown"
+   ?hits[Math.min(hits.length-1,idx+1)]:hits[Math.max(0,idx-1)];
+  (next||hits[0]).focus()}});
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSearch()}
  if(e.key==="Escape")closeSearch()});
 render();

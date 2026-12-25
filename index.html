@@ -11,6 +11,7 @@
 <link rel="preload" href="fonts/spacegrotesk-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibmplexsans-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <div id="app">
@@ -18,25 +19,35 @@
   <div id="main">
     <header id="headbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>PawLoop OS</strong><span class="brand-sub">Shelter Dispatch</span></div>
-      <button id="searchBtn" class="search-btn" aria-label="Search animals, campaigns, ledger">Search animals, campaigns, ledger <kbd>⌘K</kbd></button>
+      <button id="searchBtn" class="search-btn" aria-label="Search animals, campaigns, ledger"><span class="search-long">Search animals, campaigns, ledger</span><span class="search-short">Search</span> <kbd>⌘K</kbd></button>
       <div class="head-controls">
         <label class="sr" for="roleSel">Role</label>
-        <select id="roleSel" aria-label="Role"><option>Shelter</option><option>Donor</option><option>Foster</option><option>Judge</option></select>
+        <select id="roleSel"><option>Shelter</option><option>Donor</option><option>Foster</option><option>Judge</option></select>
         <button id="themeBtn" class="icon-btn" aria-label="Toggle theme"></button>
-        <span class="stamp-demo" aria-label="Demo: simulated money">DEMO</span>
+        <span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>
       </div>
     </header>
-    <div id="strip" role="status" aria-live="polite"></div>
+    <div id="strip"></div>
     <main id="screen" tabindex="-1"></main>
     <footer id="foot">Fictional demo data · All money simulated and labelled DEMO · Production payments would go through a licensed provider directly to verified shelters — PawLoop never holds funds.</footer>
   </div>
   <nav id="tabbar" aria-label="Mobile"></nav>
 </div>
 <div id="searchOverlay" hidden role="dialog" aria-modal="true" aria-label="Search">
-  <div class="search-box"><input id="searchInput" placeholder="Search animals, campaigns, ledger…" aria-label="Search">
-  <div id="searchResults"></div></div>
+  <div class="search-box">
+    <div class="search-head"><input id="searchInput" placeholder="Search animals, campaigns, ledger…" aria-label="Search">
+    <button id="searchClose" class="icon-btn" aria-label="Close search">×</button></div>
+    <div id="searchResults"></div>
+  </div>
 </div>
+<noscript><div style="max-width:640px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif">
+<h1>PawLoop OS needs JavaScript</h1>
+<p>This demo runs entirely in your browser (fictional data, simulated DEMO money).
+Please enable JavaScript to open the shelter dispatch queue, foster matches,
+donor match and trust ledger. No account and no real money are involved.</p>
+</div></noscript>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
+<script src="motion.js"></script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>
