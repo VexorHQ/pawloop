@@ -2099,9 +2099,8 @@ html[data-theme=dark] #screen[data-screen=add] .chip input[type=checkbox]{accent
    Samakan tinggi semua field 45px, kotak date dibatasi 240px. */
 #screen[data-screen=add] .field input,#screen[data-screen=add] .field select{height:45px;box-sizing:border-box}
 #screen[data-screen=add] #fFosterDue{max-width:240px;font:inherit}
-/* r62: kotak Foster placement due date page Add diperkecil NYATA
-   (Junes 06:21: ronde lalu di HP lebarnya tidak berubah).
-   Sekarang lebar tetap 152px dan tinggi 38px di semua ukuran,
-   lebih kecil dari field tetangga 45px. */
-#screen[data-screen=add] #fFosterDue{width:152px;max-width:152px;height:38px;
- min-height:38px;padding:4px 8px;font-size:14px;line-height:1.2;box-sizing:border-box}
+/* r63: kotak Foster placement due date page Add DISAMAKAN dengan
+   field lain (Junes 06:24: r62 malah kecil sendiri 152x38px).
+   Lebar penuh kolom, tinggi 45px, padding sama persis field lain. */
+#screen[data-screen=add] #fFosterDue{width:100%;max-width:none;height:45px;
+ min-height:45px;padding:10px 12px;font:inherit;line-height:normal;box-sizing:border-box}
