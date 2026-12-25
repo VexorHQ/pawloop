@@ -18,6 +18,11 @@
     '<div class="parcel-face parcel-bottom"></div>' +
     '</div></div><div class="parcel-shadow"></div>';
   document.body.appendChild(scene);
+  /* kubus tinggal di panel orbit, tidak menimpa konten */
+  function dock(){var p=document.querySelector(".orbit-panel");
+    if(p&&scene.parentNode!==p)p.appendChild(scene);}
+  new MutationObserver(dock).observe(document.getElementById("screen"),{childList:true});
+  dock();
   /* Pause compositor work while the tab is hidden (event-only, no loop). */
   document.addEventListener("visibilitychange", function () {
     scene.style.animationPlayState = document.hidden ? "paused" : "";

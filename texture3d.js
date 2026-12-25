@@ -26,7 +26,7 @@
       '<div class="orbit-stage" aria-hidden="true"><div class="orbit-floor"></div>' +
       '<div class="orbit-ring">' + tiles + "</div>" +
       '<div class="orbit-core"><strong>8</strong><span>animals waiting</span></div></div>';
-    screen.insertBefore(panel, screen.firstChild);
+    screen.appendChild(panel); /* orbit di bawah konten utama */
     /* Drag to spin (velocity + inertia), tap tile selects animal via queue. */
     var ring = panel.querySelector(".orbit-ring"), stage = panel.querySelector(".orbit-stage");
     var angle = 0, vel = 0, dragging = false, lastX = 0, moved = 0, raf = null;
