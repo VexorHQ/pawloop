@@ -1,0 +1,40 @@
+/* ===== stage.css — OpenHype-inspired stage budget (26 Dec 2026) =====
+   Lesson from Junes's example (openhype.com/christmas-party): rich
+   motion, light page. Their stage is ONE baked backdrop + a few
+   floating transform-only elements + reveal-on-scroll once; the
+   page never re-blurs a moving background and decorative loops
+   are few. PawLoop keeps every animation and the 3D, but:
+   1) backdrop baked static (aurora/bloom/halftone paint once),
+   2) infinite-loop budget: paint-costly loops (box-shadow pulse,
+      filter shimmer) become transform/opacity or hover-only,
+   3) containment so one card's motion never repaints siblings. */
+
+/* 1) baked backdrop: same aurora look, painted once, smaller layer */
+body:before{inset:0;animation:none}
+#bloom,#halftone{animation:none}
+#bloom{width:44vmax;height:44vmax}
+
+/* 2) paint-costly infinite loops -> cheap or on-demand */
+.region-cell.surge,.colony-card.surge{animation:none} /* was filter:brightness */
+.tag.urgent,.urgent-chip{animation:none}              /* was box-shadow glow */
+.deadline-pulse{animation:none}
+.orbit-live i{animation:stageDot 2.2s ease-out infinite} /* transform/opacity */
+@keyframes stageDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.65}}
+/* shine/edge loops only while the user is actually there */
+.btn.primary:after{animation-play-state:paused}
+.btn.primary:hover:after,.btn.primary:focus-visible:after{animation-play-state:running}
+.panel:hover:before{animation-play-state:running}
+.impact-ribbon .kpi::after{animation-play-state:paused}
+.impact-ribbon .kpi:hover::after{animation-play-state:running}
+/* KPI numbers: float only the first (hero KPI), rest still */
+.kpi .big{animation:none}
+.impact-ribbon .kpi:first-child .big{animation:kpiFloat 4.5s ease-in-out infinite}
+
+/* 3) containment: motion stays inside its card */
+.qrow,.kpi,.sprint-card,.cal-cell,.region-cell{contain:layout paint}
+.panel{content-visibility:auto;contain-intrinsic-size:auto 320px}
+aside.panel,.col-subject .panel{content-visibility:visible}
+
+@media(prefers-reduced-motion:reduce){
+  .orbit-live i{animation:none}
+}
