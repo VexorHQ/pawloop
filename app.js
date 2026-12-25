@@ -1407,16 +1407,13 @@ function render(){const draw=()=>{renderNav();strip();syncHash();
  const fn=SCREENS[screen]||SCREENS.today;
  $("#screen").dataset.screen=screen;$("#screen").innerHTML=fn();bind();
 };
- const changed=_lastScreen!==null&&_lastScreen!==screen;_lastScreen=screen;
- if(changed&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-  /* Rapid nav can skip a transition BEFORE its update callback runs,
-     leaving the previous screen on display while `screen` already moved.
-     Guarantee the draw: if the callback never ran, run it on skip. */
-  let drawn=false;const drawOnce=()=>{if(!drawn){drawn=true;draw()}};
-  const vt=document.startViewTransition(drawOnce);
-  if(vt){vt.ready.catch(()=>{});vt.finished.catch(()=>{});
-   vt.updateCallbackDone.catch(()=>drawOnce());}
- }else draw()}
+ _lastScreen=screen;
+ /* r43 smooth: ViewTransition men-snapshot halaman (termasuk glass
+    blur) dan terukur membuat navigasi desktop 17 FPS / toPaint
+    226-990ms headless. Animasi masuk page tetap jalan lewat entrance
+    stagger transform (motion-in/rowIn/kinetik) yang sudah ada —
+    compositor-only, tanpa snapshot. */
+ draw()}
 /* theme + role + search */
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("pawloop-theme",t);
  $("#themeBtn").innerHTML=icon(t==="dark"?"sun":"moon");

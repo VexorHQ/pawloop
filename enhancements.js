@@ -27,7 +27,20 @@ function indicator(nav){
 }
 function indicators(){indicator($("#rail"));indicator($("#tabbar"));}
 
-/* ---- count-up (final text exact, aria-label preserved) ---- */
+/* ---- count-up (final text exact, aria-label preserved) ----
+   r43: satu loop rAF bersama untuk semua angka (sebelumnya satu loop
+   per elemen, semua menulis textContent tiap frame = layout berulang
+   saat navigasi). Maks 8 elemen, durasi 600ms. */
+const _countQueue=[];let _countRaf=0;
+function _countTick(t){
+  _countRaf=0;
+  for(let i=_countQueue.length-1;i>=0;i--){
+    const c=_countQueue[i];if(!c.el.isConnected){_countQueue.splice(i,1);continue}const p=Math.max(0,Math.min(1,(t-c.t0)/600)),e=1-Math.pow(1-p,3);
+    c.el.textContent=c.fmt(c.target*e);
+    if(p>=1){c.el.textContent=c.raw;_countQueue.splice(i,1);}
+  }
+  if(_countQueue.length)_countRaf=requestAnimationFrame(_countTick);
+}
 function countUp(el){
   if(el.dataset.counted) return; el.dataset.counted="1";
   const raw=el.textContent.trim();
@@ -36,14 +49,11 @@ function countUp(el){
   const target=parseFloat(m[2].replace(/,/g,""));
   if(!isFinite(target)||target===0) return;
   el.setAttribute("aria-label",raw); el.classList.add("counting");
-  if(reduce.matches) return;
-  const dec=(m[2].split(".")[1]||"").length, t0=performance.now(), dur=750;
+  if(reduce.matches||_countQueue.length>=8) return;
+  const dec=(m[2].split(".")[1]||"").length;
   const fmt=v=>m[1]+v.toLocaleString("en-MY",{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[3];
-  (function tick(t){
-    const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
-    el.textContent=fmt(target*e);
-    if(p<1) requestAnimationFrame(tick); else el.textContent=raw;
-  })(t0);
+  _countQueue.push({el,raw,target,fmt,t0:performance.now()});
+  if(!_countRaf)_countRaf=requestAnimationFrame(_countTick);
 }
 
 /* ---- stagger + reveal + count-up per render ---- */
@@ -51,7 +61,6 @@ const io=("IntersectionObserver" in window&&!reduce.matches)?new IntersectionObs
   es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("revealed");io.unobserve(e.target);}});
 },{threshold:0,rootMargin:"0px 0px 12% 0px"}):null;
 
-setInterval(()=>{document.querySelectorAll(".reveal:not(.revealed)").forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight*1.3)el.classList.add("revealed");});},900);
 const offIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>{
   es.forEach(e=>e.target.classList.toggle("offscreen",!e.isIntersecting));
 },{rootMargin:"80px"}):null;
@@ -59,12 +68,16 @@ function enhance(root){
   if(!root) return;
   const groups=[".panel",".qrow",".grid2>*",".grid3>*",".notice",".poster",".cal-cell",".dl-row"];
   let i=0;
+  /* r43: tanpa getBoundingClientRect per elemen (layout-thrash tiap
+     render). 12 elemen pertama stagger masuk, sisanya reveal via
+     IntersectionObserver yang memang tugasnya itu. */
   $$(groups.join(","),root).forEach(el=>{
     if(el.dataset.motion) return; el.dataset.motion="1";
-    el.style.setProperty("--i",Math.min(i++,6));
-    const r=el.getBoundingClientRect();
-    if(io&&r.top>innerHeight*1.02){el.classList.add("reveal");io.observe(el);}
-    else if(!reduce.matches) el.classList.add("motion-in");
+    el.style.setProperty("--i",Math.min(i,6));
+    if(reduce.matches){i++;return;}
+    if(i<12) el.classList.add("motion-in");
+    else if(io){el.classList.add("reveal");io.observe(el);}
+    i++;
   });
   /* bars: inline width% (layout) -> scaleX (composite-only) */
   $$(".bar i,.signal-bar i,.dist-bar i,.alloc-bar i",root).forEach(el=>{
@@ -165,7 +178,6 @@ function onRender(){
   const scr=$("#screen");
   enhance(scr); enhance($("#strip"));
   requestAnimationFrame(indicators);
-  setTimeout(indicators,550);
 }
 const mo=new MutationObserver(ms=>{
   if(ms.some(m=>["screen","rail","tabbar","strip"].includes(m.target.id))) onRender();
@@ -188,41 +200,6 @@ window.__pawMotion={indicators,enhance,reduce:()=>reduce.matches};
 const reduce=matchMedia("(prefers-reduced-motion: reduce)");
 const fine=matchMedia("(hover:hover) and (pointer:fine)");
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-
-/* ambient layers */
-["halftone","bloom","lamp"].forEach(id=>{
-  if(!document.getElementById(id)){
-    const d=document.createElement("div"); d.id=id; d.setAttribute("aria-hidden","true");
-    document.body.prepend(d);
-  }
-});
-
-/* inspora lamp follows cursor, lerped for smoothness */
-let tx=innerWidth/2, ty=innerHeight/3, lx=tx, ly=ty, lampOn=false;
-addEventListener("pointermove",e=>{
-  if(!fine.matches||reduce.matches) return;
-  tx=e.clientX; ty=e.clientY;
-  if(!lampOn){lampOn=true; $("#lamp").classList.add("on");}
-  /* bencho edge-light vars on hovered panel */
-  const p=e.target.closest&&e.target.closest(".panel");
-  if(p){const r=p.getBoundingClientRect();
-    p.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
-    p.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");}
-},{passive:true});
-/* perf: lamp moves via its own transform (composite only) and the
-   loop sleeps once settled — no root CSS-var writes per frame */
-let lampRaf=0;
-function lampLoop(){
-  lx+=(tx-lx)*.08; ly+=(ty-ly)*.08;
-  const el=$("#lamp");
-  if(el)el.style.transform=`translate(${(lx-260).toFixed(1)}px,${(ly-260).toFixed(1)}px)`;
-  if(Math.abs(tx-lx)>.6||Math.abs(ty-ly)>.6)lampRaf=requestAnimationFrame(lampLoop);
-  else lampRaf=0;
-}
-addEventListener("pointermove",()=>{
-  if(fine.matches&&!reduce.matches&&!lampRaf&&!document.hidden)
-    lampRaf=requestAnimationFrame(lampLoop);
-},{passive:true});
 
 /* uxpilot kinetic type: split screen headings into rising words.
    aria-label keeps the full text for screen readers. */
@@ -363,15 +340,48 @@ document.head.appendChild(style);
 
 /* depth glare following the pointer on panels (fine pointer only) */
 if(fine.matches&&!reduce.matches){
+  let glareRaf=0,glareEv=null,glarePanel=null,glareRect=null;
   document.addEventListener("pointermove",e=>{
-    const p=e.target.closest&&e.target.closest(".panel");
-    if(!p)return;
-    let g=p.querySelector(":scope > .glare3d");
-    if(!g){g=document.createElement("span");g.className="glare3d";g.setAttribute("aria-hidden","true");p.appendChild(g);}
-    const r=p.getBoundingClientRect();
-    g.style.setProperty("--gx",((e.clientX-r.left)/r.width*100)+"%");
-    g.style.setProperty("--gy",((e.clientY-r.top)/r.height*100)+"%");
+    glareEv=e; if(glareRaf) return;
+    glareRaf=requestAnimationFrame(()=>{glareRaf=0;const e=glareEv;if(!e)return;
+      const p=e.target.closest&&e.target.closest(".panel");
+      if(!p){glarePanel=null;return;}
+      if(p!==glarePanel){glarePanel=p;glareRect=p.getBoundingClientRect();}
+      let g=p.querySelector(":scope > .glare3d");
+      if(!g){g=document.createElement("span");g.className="glare3d";g.setAttribute("aria-hidden","true");p.appendChild(g);}
+      g.style.setProperty("--gx",((e.clientX-glareRect.left)/glareRect.width*100)+"%");
+      g.style.setProperty("--gy",((e.clientY-glareRect.top)/glareRect.height*100)+"%");
+    });
   },{passive:true});
+  addEventListener("scroll",()=>{glarePanel=null;},{passive:true});
 }
 window.__paw3d={points:()=>0,canvas:()=>false,setQuality:()=>{}}; /* dot canvas removed; shaped object in shaped3d.js */
+})();
+
+/* ===== r43 smooth: tandai scroll + tab tersembunyi =====
+   CSS memakai .is-scrolling untuk melepas backdrop-blur chrome selama
+   scroll (blur di atas konten bergerak = repaint termahal di HP) dan
+   .tab-hidden untuk mempause semua loop. Animasi/3D tidak dihapus. */
+(function(){
+  let scrollTimer=0;
+  addEventListener("scroll",()=>{
+    document.documentElement.classList.add("is-scrolling");
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(()=>document.documentElement.classList.remove("is-scrolling"),140);
+  },{passive:true});
+  document.addEventListener("visibilitychange",()=>{
+    document.documentElement.classList.toggle("tab-hidden",document.hidden);
+  });
+})();
+
+/* r43: decode foto saat idle (bukan saat navigasi/animasi masuk) */
+(function(){
+  const decode=()=>{
+    ["miso","barkley","pipit","rocky","luna","kopi","siti","milo"].forEach(n=>{
+      const i=new Image(); i.decoding="async"; i.src="img/thumb/"+n+".jpg";
+      if(i.decode)i.decode().catch(()=>{});
+    });
+  };
+  if("requestIdleCallback" in window)requestIdleCallback(decode,{timeout:3000});
+  else setTimeout(decode,1200);
 })();
