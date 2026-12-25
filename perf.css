@@ -10,10 +10,10 @@
    offscreen loops, content-visibility for below-fold panels, and an
    FPS-driven quality tier (perf.js) that scales blur/points, never
    removes an effect. ===== */
-:root{--glass-blur:9px;--glass-blur-lg:13px;--surface:rgba(255,255,255,.86)}
+:root{--glass-blur:7px;--glass-blur-lg:10px;--surface:rgba(255,255,255,.90)}
 html[data-theme=dark]{--surface:rgba(42,27,64,.80)}
-html[data-quality="balanced"]{--glass-blur:7px;--glass-blur-lg:10px}
-html[data-quality="lite"]{--glass-blur:5px;--glass-blur-lg:7px;
+html[data-quality="balanced"]{--glass-blur:5px;--glass-blur-lg:7px}
+html[data-quality="lite"]{--glass-blur:3px;--glass-blur-lg:5px;
   --surface:rgba(255,255,255,.93)}
 html[data-quality="lite"][data-theme=dark]{--surface:rgba(42,27,64,.90)}
 
@@ -79,3 +79,72 @@ body.tab-hidden *,body.tab-hidden *::before,body.tab-hidden *::after{
 @media(prefers-reduced-motion:reduce){
   #halftone,#headbar:after,#rail:before,.btn.primary:after{animation:none!important}
 }
+
+/* ===== perf round 2 (26 Dec 2026, Junes: "Masih berat") =====
+   Measured before: mobile 14.5 FPS idle, 22 backdrop-blur surfaces
+   covering 65% of the viewport, 49 infinite animations. The glass
+   look stays; the re-blur of a moving backdrop is what goes.
+   1) EVERY glass surface obeys the tier vars (aside/search/toast/
+      controls previously kept 16-34px blurs perf.css never overrode).
+   2) Big reading panels: dense translucent surface + specular edge,
+      NO backdrop pass. Glass remains on chrome, strip, KPI,
+      readiness, sprint deck — "glass di beberapa bagian".
+   3) Ambient infinite loops pause while scrolling (resume 180ms
+      after), so scroll frames only composite the page itself. */
+#headbar,#strip,.impact-ribbon .kpi,aside.panel,.search-box,#toast,
+#headbar .search-btn,#headbar select,#headbar .icon-btn,
+.sprint-kpi,.sprint-controls,.sprint-day,.sprint-owner,.readiness{
+  backdrop-filter:blur(var(--glass-blur)) saturate(1.25);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.25)}
+#rail,#tabbar{backdrop-filter:blur(var(--glass-blur-lg)) saturate(1.3);
+  -webkit-backdrop-filter:blur(var(--glass-blur-lg)) saturate(1.3)}
+#searchOverlay{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.hero-tag{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.panel:not(aside){backdrop-filter:none;-webkit-backdrop-filter:none;
+  background:color-mix(in srgb,var(--surface-solid) 92%,transparent)}
+html[data-theme=dark] .panel:not(aside){
+  background:color-mix(in srgb,var(--surface-solid) 90%,transparent)}
+/* cheaper shadows on small screens: same depth, smaller blur radius */
+@media(max-width:767px){
+  :root{--shadow:0 1px 2px rgba(36,22,49,.10),0 6px 16px -8px rgba(36,22,49,.28);
+        --shadow-lg:0 2px 4px rgba(36,22,49,.12),0 10px 24px -12px rgba(36,22,49,.34)}
+  #pawMotes i:nth-child(n+7){display:none}
+  body:before{inset:-6%}
+  #bloom{width:52vmax;height:52vmax}
+}
+/* scroll: ambient loops hold still, page motion stays fluid */
+body.scrolling #pawMotes i,body.scrolling:before,body.scrolling #bloom,
+body.scrolling #halftone,body.scrolling .bar i,body.scrolling .impact-ribbon .kpi::after,
+body.scrolling .qrow.sel:after,body.scrolling .hero-img{
+  animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  body.scrolling #pawMotes i{animation:none!important}
+}
+/* glow pulses animated box-shadow/filter = repaint every frame.
+   Same living pulse via transform+opacity (composite only). */
+@keyframes urgentGlow{0%,100%{transform:scale(1);opacity:.88}50%{transform:scale(1.045);opacity:1}}
+@keyframes todayBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@keyframes deadlinePulse{0%,100%{transform:scale(1);opacity:.9}55%{transform:scale(1.05);opacity:1}}
+@keyframes pulse{0%{transform:scale(1);opacity:1}70%{transform:scale(1.55);opacity:.55}100%{transform:scale(1);opacity:1}}
+@keyframes orbitPulse{0%{transform:scale(1);opacity:1}70%{transform:scale(1.7);opacity:.5}100%{transform:scale(1);opacity:1}}
+@keyframes surgeShimmer{0%,100%{opacity:.93}50%{opacity:1}}
+.hero-img{will-change:transform}
+@media(max-width:767px){
+  :root{--glass-shadow:0 1px 1px rgba(36,22,49,.06),0 8px 20px -10px rgba(36,22,49,.30),inset 0 1px 0 var(--glass-edge)}
+  body:after{opacity:.03}
+}
+/* lite tier: no backdrop pass at all. Glass identity remains via
+   gradient + grain noise + specular edge; a 3px blur over a soft
+   aurora was invisible but still cost a full backdrop re-blur. */
+html[data-quality="lite"] #headbar,html[data-quality="lite"] #strip,
+html[data-quality="lite"] #rail,html[data-quality="lite"] #tabbar,
+html[data-quality="lite"] .impact-ribbon .kpi,html[data-quality="lite"] aside.panel,
+html[data-quality="lite"] .search-box,html[data-quality="lite"] #toast,
+html[data-quality="lite"] .readiness,html[data-quality="lite"] .sprint-kpi,
+html[data-quality="lite"] .sprint-controls,html[data-quality="lite"] .sprint-day,
+html[data-quality="lite"] .sprint-owner,html[data-quality="lite"] #searchOverlay,
+html[data-quality="lite"] .hero-tag,
+html[data-quality="lite"] #headbar .search-btn,html[data-quality="lite"] #headbar select,
+html[data-quality="lite"] #headbar .icon-btn{
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(max-width:767px){#halftone{opacity:.4}}
