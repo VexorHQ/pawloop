@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PawLoop OS — Shelter Dispatch</title>
+<meta name="description" content="Fundraising operating system for small shelters: Long-Wait Risk triage, foster kits, donor match, trust ledger. Demo money is simulated.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23241631'/%3E%3Ccircle cx='11' cy='13' r='3' fill='%23E4572E'/%3E%3Ccircle cx='21' cy='13' r='3' fill='%23EFEAF6'/%3E%3Cellipse cx='16' cy='21' rx='6' ry='4.5' fill='%23EFEAF6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <nav id="rail" aria-label="Primary"></nav>
+  <div id="main">
+    <header id="headbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>PawLoop OS</strong><span class="brand-sub">Shelter Dispatch</span></div>
+      <button id="searchBtn" class="search-btn" aria-label="Search animals, campaigns, ledger">Search animals, campaigns, ledger <kbd>⌘K</kbd></button>
+      <div class="head-controls">
+        <label class="sr" for="roleSel">Role</label>
+        <select id="roleSel" aria-label="Role"><option>Shelter</option><option>Donor</option><option>Foster</option><option>Judge</option></select>
+        <button id="themeBtn" class="icon-btn" aria-label="Toggle theme"></button>
+        <span class="stamp-demo" aria-label="Demo: simulated money">DEMO</span>
+      </div>
+    </header>
+    <div id="strip" role="status" aria-live="polite"></div>
+    <main id="screen" tabindex="-1"></main>
+    <footer id="foot">Fictional demo data · All money simulated and labelled DEMO · Production payments would go through a licensed provider directly to verified shelters — PawLoop never holds funds.</footer>
+  </div>
+  <nav id="tabbar" aria-label="Mobile"></nav>
+</div>
+<div id="searchOverlay" hidden role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-box"><input id="searchInput" placeholder="Search animals, campaigns, ledger…" aria-label="Search">
+  <div id="searchResults"></div></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
