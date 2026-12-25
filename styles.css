@@ -2424,3 +2424,53 @@ html[data-theme=dark] .qrow .tag{background:var(--card-2);color:var(--ink)}
  #screen[data-screen=more] .qnum{width:48px;height:48px;flex:none}
  #screen[data-screen=more] .qmeta strong{font-size:16px}
 }
+
+/* r70 evaluasi r69 + peningkatan design signifikan seluruh skill relevan
+   (Junes: jangan berhenti, evaluasi lalu lanjut tingkatkan).
+   Evaluasi screenshot r69: label kv ALL-CAPS tracked (tell generik),
+   tile More seragam identik, ring Donor melayang di ruang kosong,
+   angka belum tabular, ritme panel datar. CSS saja, 0 text dihapus. */
+/* tipografi data: angka tabular di mana-mana (design-audit sinyal 5) */
+body{font-variant-numeric:tabular-nums}
+.mono,.big,.kpi strong,.qnum{font-variant-numeric:tabular-nums lining-nums}
+/* label kv: sentence case tenang, bukan eyebrow all-caps (frontend-design) */
+#screen .kv>span{text-transform:none;letter-spacing:0;font-size:13px;
+ font-weight:600;color:var(--muted)}
+#screen .kv>strong{font-weight:650;color:var(--ink);line-height:1.45}
+/* ritme panel: judul tegas, jarak napas konsisten */
+#screen .panel>h2,#screen .panel>h3{letter-spacing:-.025em;line-height:1.12;
+ text-wrap:balance}
+#screen .panel{scroll-margin-top:96px}
+/* antrean: aksen kiri terpilih + hover angkat halus (transform saja) */
+.qrow{position:relative}
+.qrow.sel{box-shadow:inset 4px 0 0 var(--coral),0 14px 30px -22px rgba(14,29,19,.45)}
+@media(hover:hover) and (pointer:fine){
+ .qrow:hover{transform:translateY(-2px)}
+ #screen[data-screen=more] .qrow:hover{transform:translateY(-3px)}
+}
+/* More: bento berirama — tile kelima melebar, hierarki bukan grid seragam */
+@media(max-width:860px){
+ #screen[data-screen=more] .qrow:nth-child(6){grid-column:1/-1;min-height:96px}
+ #screen[data-screen=more] .qrow:nth-child(6) .qmeta strong{font-size:19px}
+}
+/* Donor: ring menempel pojok kartu, ruang kosong hilang */
+.donor-hero-card{position:relative;padding-right:104px}
+.donor-hero-card .score-ring{position:absolute;right:16px;bottom:16px;margin:0}
+@media(max-width:480px){.donor-hero-card{padding-right:92px}}
+/* hero Today: nama lebih editorial, meta chip kaca terbaca */
+.hero-name{font-size:clamp(34px,9vw,54px);letter-spacing:-.035em;line-height:.98}
+.hero-meta{display:inline-block;background:rgba(10,22,14,.55);color:#F2F7EA;
+ padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+/* form Add: fokus jelas, label rapat ke field */
+#screen .field label{font-size:13px;font-weight:700;letter-spacing:0;margin-bottom:6px}
+#screen input:focus,#screen select:focus,#screen textarea:focus{
+ outline:3px solid color-mix(in srgb,var(--coral) 55%,transparent);outline-offset:1px;
+ border-color:var(--coral)}
+/* tabel: header menempel + zebra lembut */
+.table-wrap table th{position:sticky;top:0;background:var(--card);z-index:1}
+.table-wrap tbody tr:nth-child(even){background:color-mix(in srgb,var(--card-2) 55%,transparent)}
+/* dock: aktif tegas, Add berdepth */
+#dock button[aria-current="page"]{font-weight:800}
+@media(prefers-reduced-motion:reduce){
+ .qrow:hover,#screen[data-screen=more] .qrow:hover{transform:none}
+}
