@@ -2053,3 +2053,25 @@ input[type=checkbox]{width:22px;height:22px;min-width:22px;accent-color:var(--co
  #screen .cols>.col-queue{grid-column:1/-1;position:static}
  #screen .queue{display:grid;grid-template-columns:minmax(0,1fr)}
 }
+/* r58 audit page Add: bug terlihat jelas diperbaiki, tanpa text dihapus.
+   1) Kubus parcel 3D hanya tampil di dalam panel orbit Today — muat
+      langsung/refresh di page Add (atau page lain) sebelumnya kubus
+      melayang menimpa headbar/strip/Live preview karena scene masih
+      menempel di body sebelum dock ke orbit.
+   2) Label "Add" di dock mobile gelap-di-atas-gelap (warna teks gelap
+      di atas dock moss) sehingga tidak terlihat; sekarang putih.
+   3) Checkbox chip Add 13px biru bawaan dan terpotong clip-path input;
+      sekarang 20px aksen moss/lime tanpa clip. Clip-path takik daun
+      pada input/select/textarea juga memotong border + panah select,
+      jadi dilepas — siluet daun dari border-radius tetap. */
+body>.parcel3d-scene{display:none!important}
+#tabbar .nav-center .nav-tx{color:#fff}
+#screen input,#screen select,#screen textarea{clip-path:none}
+#screen[data-screen=add] .chip input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;
+ accent-color:#5B8C3E;cursor:pointer}
+html[data-theme=dark] #screen[data-screen=add] .chip input[type=checkbox]{accent-color:#B9E86B}
+#screen[data-screen=add] .chip:has(input[type=checkbox]){display:inline-flex;align-items:center;gap:8px;min-height:44px}
+/* field terakhir grid2 (Campaign target) tidak yatim separuh lebar */
+#screen[data-screen=add] #addForm .grid2>.field:last-child{grid-column:1/-1}
+#tabbar .nav-center .nav-ic{margin-bottom:-6px}
+#tabbar .nav-center .nav-tx{position:relative;z-index:2}
