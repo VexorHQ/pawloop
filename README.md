@@ -6,12 +6,13 @@ seven sub-projects on shared data: FosterBridge, ColonyCare Grid, CareSplit,
 Story Studio, Community Quest + Anti-Abuse, Premium Pet Passport, Donor Match +
 Ask Optimizer.
 
-A Long-Wait Risk model (logistic regression, coefficients in `model.json`, trained
-by `train_model.py`) drives the dispatch queue, foster stay forecast and kit cost,
-donor match ranking, ask recommendation, and Story Studio profile scenarios.
-**Current model uses synthetic data only** (labelled in the app) — the official
-starter dataset will be inventoried after competition join, and the public Kaggle
-notebook will retrain the same pipeline on it.
+A Long-Wait Risk model (gradient-boosted depth-2 trees v1, `model.json`, trained
+by `train_model.py`, Platt-calibrated, logistic baseline reported alongside)
+drives the dispatch queue, foster stay forecast and kit cost, donor match
+ranking, ask recommendation, Story Studio scenarios and the Scenario Lab
+counterfactuals. **Current model uses synthetic data only** (labelled in the
+app) — the public Kaggle notebook will retrain the same pipeline on the
+official starter data.
 
 ## Run
 Static site, no build step: open `index.html` or serve the folder
@@ -20,8 +21,9 @@ payments would go through a licensed provider directly to verified shelters.
 Demo data is fictional and stored only in the browser.
 
 ## Reproduce the model
-`python3 train_model.py` regenerates `model.json` (seed fixed, stratified split,
-preprocessing fit on train fold only).
+`python3 train_model.py` regenerates `model.json` (seed fixed, stratified
+60/20/20 split, 5-fold CV in train, early stopping + Platt calibration on
+validation, test touched once, logistic baseline + permutation importance).
 
 MIT licence. Documentation CC BY 4.0.
 
@@ -113,3 +115,21 @@ CSV imports default to today+14, and a midnight rollover re-renders without
 reload. Allocator, donor match, strip, impact ribbon and Evidence all show
 the actual due date. Model remains synthetic and labelled; final submission
 gate is Persona identity verification by Junes.
+
+## Round 13 — extreme
+- Model v1: gradient-boosted depth-2 trees (139 trees, interactions/nonlinear)
+  on 15,000 synthetic rows vs logistic baseline on the same draw. Test AUC
+  0.719 vs 0.717, AP 0.376 vs 0.379, Brier 0.131 both — reported honestly in
+  Evidence; v1 kept for interaction capture, calibration and counterfactual
+  levers, not a claimed accuracy jump. 5-fold CV AUC 0.690–0.736.
+- Scenario Lab (new screen): what-if levers (photos, profile words, share
+  boost, ask size, sterilised/vaccinated/health/foster) recompute risk,
+  priority, queue rank, foster forecast, funding ETA, a 30-day forecast chart,
+  whole-shelter burn-down, counterfactual lever ranking and a 7-day autopilot
+  plan live. Applying a scenario writes to the shared registry and records it
+  in the Trust Ledger. Inflow is a labelled demo assumption.
+- Cinematic hero: full-bleed photo, gradient shade, giant name, conic score
+  ring; Lab CTA in the action column.
+- Audit: 13 screens × desktop/tablet/mobile/320px/dark, overflow 0, console
+  errors 0; Lab interaction + apply + corrupt-storage recovery verified.
+  Headless FPS on the shared VM is not evidence of device smoothness.

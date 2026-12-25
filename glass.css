@@ -1,0 +1,98 @@
+/* PawLoop premium textured glass layer — 26 Dec 2026
+   Applied selectively: rail, headbar, live strip, KPI, action panel,
+   search, mobile tab bar, toast. Reading panels stay calmer for AA text. */
+:root{
+  --muted:#4d3a60;
+  --glass-noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  --glass-light:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.62) 46%,rgba(239,234,246,.72));
+  --glass-edge:rgba(255,255,255,.82);
+  --glass-line:rgba(36,22,49,.16);
+  --glass-shadow:0 1px 1px rgba(36,22,49,.06),0 18px 42px -18px rgba(36,22,49,.34),inset 0 1px 0 var(--glass-edge),inset 1px 0 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(36,22,49,.08);
+}
+html[data-theme="dark"]{
+  --muted:#d3c3e8;
+  --glass-light:linear-gradient(145deg,rgba(74,50,104,.82),rgba(42,27,64,.68) 48%,rgba(28,17,46,.78));
+  --glass-edge:rgba(239,234,246,.34);
+  --glass-line:rgba(239,234,246,.2);
+  --glass-shadow:0 1px 1px rgba(0,0,0,.35),0 22px 48px -20px rgba(0,0,0,.72),inset 0 1px 0 var(--glass-edge),inset 1px 0 0 rgba(239,234,246,.14),inset 0 -1px 0 rgba(0,0,0,.34);
+}
+
+/* Frosted, grain-textured surfaces with a real specular top/left edge. */
+#headbar,#strip,.impact-ribbon .kpi,aside.panel,.search-box,#toast{
+  background-image:var(--glass-noise),var(--glass-light);
+  background-size:160px 160px,100% 100%;
+  background-blend-mode:soft-light,normal;
+  border:1px solid var(--glass-line);
+  box-shadow:var(--glass-shadow);
+  backdrop-filter:blur(24px) saturate(1.65) contrast(1.03);
+  -webkit-backdrop-filter:blur(24px) saturate(1.65) contrast(1.03);
+}
+#headbar{border-radius:24px}
+#strip{border-radius:22px}
+aside.panel{border-top:1px solid var(--glass-line);box-shadow:var(--glass-shadow),inset 0 3px 0 var(--coral-hi)}
+.search-box{border-radius:26px;backdrop-filter:blur(34px) saturate(1.7);-webkit-backdrop-filter:blur(34px) saturate(1.7)}
+#toast{color:var(--ink);border-radius:18px}
+
+/* Dark plum glass navigation: aurora shows through, labels stay high contrast. */
+#rail,#tabbar{
+  background-image:var(--glass-noise),linear-gradient(165deg,rgba(62,40,92,.88),rgba(27,15,43,.86) 62%,rgba(18,10,30,.9));
+  background-size:160px 160px,100% 100%;
+  background-blend-mode:soft-light,normal;
+  border:1px solid rgba(239,234,246,.22);
+  box-shadow:0 24px 56px -24px rgba(18,10,30,.68),inset 0 1px 0 rgba(255,255,255,.3),inset 1px 0 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(26px) saturate(1.55);
+  -webkit-backdrop-filter:blur(26px) saturate(1.55);
+}
+#rail .nav-btn:not(.active):hover,#tabbar .nav-btn:not(.active):hover{background:rgba(239,234,246,.14)}
+
+/* Small glass controls inside the premium surfaces. */
+#headbar .search-btn,#headbar select,#headbar .icon-btn,.impact-ribbon .kpi .tag{
+  background-image:var(--glass-noise),linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,255,255,.48));
+  background-size:160px 160px,100% 100%;background-blend-mode:soft-light,normal;
+  border-color:var(--glass-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 8px 20px -14px rgba(36,22,49,.5);
+  backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);
+}
+html[data-theme="dark"] #headbar .search-btn,
+html[data-theme="dark"] #headbar select,
+html[data-theme="dark"] #headbar .icon-btn{
+  background-image:var(--glass-noise),linear-gradient(145deg,rgba(86,60,122,.72),rgba(42,27,64,.58));
+  box-shadow:inset 0 1px 0 rgba(239,234,246,.28),0 8px 20px -14px rgba(0,0,0,.7);
+}
+
+/* Slow specular travel across KPI glass; transform-free, compositor friendly. */
+.impact-ribbon .kpi{position:relative;overflow:hidden;isolation:isolate}
+.impact-ribbon .kpi::after{
+  content:"";position:absolute;inset:-45% -20%;z-index:-1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.34) 49%,transparent 60%);
+  transform:translateX(-55%) rotate(2deg);
+  animation:glassSheen 9s cubic-bezier(.22,1,.36,1) infinite;
+}
+.impact-ribbon .kpi:nth-child(2)::after{animation-delay:1.4s}
+.impact-ribbon .kpi:nth-child(3)::after{animation-delay:2.8s}
+.impact-ribbon .kpi:nth-child(4)::after{animation-delay:4.2s}
+@keyframes glassSheen{0%,58%{transform:translateX(-55%) rotate(2deg);opacity:0}68%{opacity:1}88%,100%{transform:translateX(55%) rotate(2deg);opacity:0}}
+
+/* Accessibility fallbacks: solid, readable surfaces when transparency is reduced. */
+@media (prefers-reduced-transparency:reduce){
+  #headbar,#strip,.impact-ribbon .kpi,aside.panel,.search-box,#toast,
+  #headbar .search-btn,#headbar select,#headbar .icon-btn{
+    background:var(--surface-solid);backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  #rail,#tabbar{background:#241631;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .impact-ribbon .kpi::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .impact-ribbon .kpi::after{animation:none;opacity:0}
+}
+@media (forced-colors:active){
+  #headbar,#strip,.impact-ribbon .kpi,aside.panel,.search-box,#toast,#rail,#tabbar{
+    background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .impact-ribbon .kpi::after{display:none}
+}
+@media print{
+  #headbar,#strip,.impact-ribbon .kpi,aside.panel{box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .impact-ribbon .kpi::after{display:none}
+}

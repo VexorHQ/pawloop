@@ -1,7 +1,7 @@
 "use strict";
 /* PawLoop OS — Shelter Dispatch. Fictional demo data. All money simulated (DEMO).
-   Long-Wait Risk coefficients from train_model.py (SYNTHETIC data, labelled). */
-const MODEL={"mu":[0.7300830347415551,0.29777777777777775,0.6163888888888889,0.7091666666666666,0.6876388888888889,0.4637306286436944,0.22972222222222222,0.5644444444444444],"sd":[0.7228660781371128,0.4572812841561594,0.48626497564929544,0.45414678855581,0.4323305482291285,0.28672846317134765,0.4206541606111916,0.4958295206825093],"weights":[0.4137528832169874,0.31601804914502823,-0.22236203051041983,-0.17139953358067897,-0.4158858819185446,-0.10431548324185823,0.32776263349889767,0.10816740798380364],"intercept":-1.486142939123083,"metrics_test":{"auc":0.706,"ap":0.416,"brier":0.149,"brier_baseline":0.166,"base_rate":0.211,"n_test":1200},"calibration":[{"bin":0,"n":226,"pred":0.076,"obs":0.075},{"bin":0.1,"n":476,"pred":0.149,"obs":0.158},{"bin":0.2,"n":246,"pred":0.24,"obs":0.203},{"bin":0.3,"n":138,"pred":0.343,"obs":0.377},{"bin":0.4,"n":61,"pred":0.447,"obs":0.459},{"bin":0.5,"n":34,"pred":0.542,"obs":0.588},{"bin":0.6,"n":15,"pred":0.629,"obs":0.4}],"slices":{"cat":{"n":638,"auc":0.706,"base_rate":0.213},"dog":{"n":562,"auc":0.703,"base_rate":0.206},"senior_age>6":{"n":74,"auc":0.704,"base_rate":0.365},"health_issue":{"n":258,"auc":0.697,"base_rate":0.295}},"model_version":"long-wait-v0-synthetic"};
+   Long-Wait Risk v1 gradient-boosted trees from train_model.py (SYNTHETIC data, labelled). */
+const MODEL={"model_version":"long-wait-v1-gbm-synthetic","data":"SYNTHETIC ONLY \u2014 official starter data not yet retrained on; not a field accuracy claim","algorithm":"gradient-boosted depth-2 trees x139, lr 0.07, Platt-calibrated on validation","features":["age_years/3","size_large","sterilized","vaccinated","photo_count/4","desc_words/100","health_issue","is_cat"],"base_logit":-1.5351,"lr":0.07,"platt":[1.018,0.0194],"trees":[[0,1.6843,[1,0.0,-0.3923,0.3813],[0,2.205,0.7725,2.0443]],[0,1.6843,[1,0.0,-0.3717,0.3485],[0,2.205,0.6955,1.7412]],[0,1.6843,[1,0.0,-0.3519,0.3191],[0,2.205,0.6287,1.5102]],[0,1.0027,[6,0.0,-0.3958,0.3607],[0,2.205,0.4,1.3277]],[0,1.0027,[6,0.0,-0.3751,0.3301],[0,2.205,0.3654,1.1792]],[0,0.8721,[1,0.0,-0.4134,0.1725],[1,0.0,0.2264,0.985]],[0,0.8721,[6,0.0,-0.3618,0.2689],[4,0.25,1.0729,0.2701]],[0,1.6843,[1,0.0,-0.3022,0.285],[6,0.0,0.5403,1.4169]],[0,0.8721,[6,0.0,-0.3368,0.2554],[1,0.0,0.1685,0.7957]],[1,0.0,[0,1.1736,-0.3236,0.2698],[4,0.25,1.0365,0.2019]],[6,0.0,[0,1.0027,-0.3025,0.2374],[0,1.6843,0.3257,1.2003]],[1,0.0,[0,1.6843,-0.2612,0.3857],[4,0.25,0.9275,0.1869]],[6,0.0,[4,0.0,0.6796,-0.1964],[0,0.8721,0.2209,0.7509]],[0,0.7584,[6,0.0,-0.3124,0.1958],[1,0.0,0.0847,0.6323]],[0,2.205,[4,0.25,0.3693,-0.1594],[4,0.75,1.0242,0.3222]],[1,0.0,[0,1.1736,-0.2727,0.1879],[0,2.205,0.2199,1.148]],[6,0.0,[4,0.0,0.5865,-0.1785],[0,1.6843,0.2663,0.8957]],[1,0.0,[0,1.0027,-0.2716,0.1331],[0,0.2678,-0.1103,0.4079]],[4,0.25,[7,0.0,0.6534,0.1485],[6,0.0,-0.1973,0.2238]],[0,0.7584,[6,0.0,-0.2681,0.1619],[4,0.0,0.9056,0.1519]],[1,0.0,[0,1.6843,-0.2084,0.2693],[0,2.205,0.1834,0.9963]],[4,0.25,[0,0.0793,-0.4142,0.4178],[6,0.0,-0.1802,0.1952]],[1,0.0,[0,1.1736,-0.2251,0.1409],[0,2.205,0.1687,0.918]],[6,0.0,[4,0.0,0.4552,-0.1478],[5,0.0553,0.8388,0.2006]],[0,0.7584,[6,0.0,-0.2337,0.1243],[2,0.0,0.4211,0.0456]],[1,0.0,[4,0.0,0.3696,-0.1645],[0,0.2678,-0.1079,0.3237]],[0,2.205,[4,0.25,0.2443,-0.1177],[4,0.75,0.7367,0.1793]],[1,0.0,[6,0.0,-0.1968,0.1361],[2,0.0,0.4127,0.0566]],[0,2.205,[6,0.0,-0.1248,0.1785],[4,0.75,0.6807,0.1684]],[0,0.7584,[3,0.0,0.123,-0.2221],[2,0.0,0.3712,0.0357]],[4,0.25,[7,0.0,0.4871,0.077],[5,0.4038,0.0939,-0.2019]],[1,0.0,[0,1.6843,-0.1623,0.2013],[0,0.2678,-0.102,0.2772]],[4,0.75,[3,0.0,0.3651,0.0011],[0,0.2678,-0.4569,-0.0386]],[6,0.0,[4,1.0,-0.0003,-0.3414],[5,0.0553,0.7106,0.152]],[1,0.0,[4,0.0,0.3032,-0.1366],[7,0.0,0.2763,-0.0651]],[0,2.205,[2,0.0,0.1263,-0.1423],[4,0.75,0.5879,0.1474]],[0,0.2678,[4,0.75,-0.0398,-0.4298],[5,0.4038,0.2278,-0.0555]],[6,0.0,[4,1.0,-0.003,-0.3179],[5,0.0553,0.6429,0.143]],[1,0.0,[0,1.1736,-0.166,0.1005],[7,0.0,0.255,-0.0605]],[4,0.0,[7,0.0,0.6308,0.1226],[6,0.0,-0.1109,0.1583]],[0,0.2678,[4,0.75,-0.0395,-0.4032],[5,0.4423,0.1949,-0.0645]],[0,2.205,[2,0.0,0.1186,-0.1325],[1,0.0,0.2228,0.6396]],[4,0.25,[0,0.0793,-0.4123,0.2662],[5,0.4423,0.0679,-0.1836]],[1,0.0,[6,0.0,-0.1508,0.0978],[7,0.0,0.2328,-0.0568]],[0,1.6843,[3,0.0,0.1232,-0.1181],[5,0.6455,0.3606,-0.0873]],[2,0.0,[7,0.0,0.3253,-0.0551],[0,2.205,-0.1229,0.3249]],[4,0.0,[7,0.0,0.5469,0.1088],[6,0.0,-0.1006,0.1423]],[0,0.7584,[3,0.0,0.1148,-0.1797],[2,0.0,0.2785,0.0166]],[1,0.0,[4,1.0,-0.0183,-0.2748],[5,0.1883,0.3749,0.0657]],[0,0.2678,[4,0.75,-0.0288,-0.3681],[5,0.4038,0.1787,-0.0456]],[6,0.0,[4,1.0,0.0002,-0.2736],[5,0.0553,0.534,0.1072]],[4,0.0,[7,0.0,0.4915,0.096],[6,0.0,-0.0901,0.1225]],[0,1.6843,[3,0.0,0.1065,-0.1042],[5,0.6455,0.317,-0.0902]],[1,0.0,[4,1.0,-0.0212,-0.2482],[2,0.0,0.2658,0.023]],[0,0.2678,[4,0.75,-0.0314,-0.3424],[5,0.4038,0.1627,-0.041]],[2,0.0,[7,0.0,0.2801,-0.0514],[0,2.205,-0.1084,0.2889]],[4,0.5,[3,0.0,0.3567,0.0006],[0,0.2678,-0.2536,-0.0061]],[6,0.0,[4,1.0,-0.0019,-0.2418],[5,0.0553,0.4795,0.0925]],[1,0.0,[0,1.1736,-0.1226,0.0685],[7,0.0,0.1861,-0.0575]],[2,0.0,[7,0.0,0.2529,-0.0433],[0,2.205,-0.101,0.262]],[4,0.0,[0,1.3871,0.1653,0.6517],[5,0.4423,0.0564,-0.1149]],[3,0.0,[4,0.5,0.3237,-0.0036],[0,0.7584,-0.1497,0.0638]],[6,0.0,[2,0.0,0.0632,-0.1263],[5,0.0553,0.4399,0.0882]],[1,0.0,[5,0.2828,0.0594,-0.1154],[0,2.205,0.0699,0.4725]],[0,0.2678,[3,0.0,0.0654,-0.2285],[4,0.0,0.3207,0.0157]],[6,0.0,[4,1.0,-0.0007,-0.2211],[0,2.205,0.0908,0.4948]],[3,0.0,[4,0.5,0.29,-0.0037],[0,0.7584,-0.1352,0.0555]],[2,0.0,[7,0.0,0.2265,-0.0439],[0,2.205,-0.0889,0.2241]],[5,0.4038,[0,0.2678,-0.0838,0.1315],[4,0.25,0.1377,-0.1253]],[1,0.0,[6,0.0,-0.1046,0.0643],[7,0.0,0.1585,-0.0524]],[3,0.0,[4,0.75,0.2117,-0.0617],[5,0.4423,0.039,-0.1401]],[2,0.0,[7,0.0,0.2047,-0.037],[6,0.0,-0.1105,0.0801]],[0,1.6843,[4,0.25,0.1022,-0.066],[5,0.6455,0.2409,-0.1088]],[1,0.0,[4,1.0,-0.0143,-0.1904],[5,0.1883,0.2681,0.0367]],[0,0.2678,[4,0.75,-0.0159,-0.2703],[4,0.0,0.2687,0.0134]],[6,0.0,[4,1.25,-0.0164,-0.3016],[5,0.0553,0.3729,0.0684]],[3,0.0,[4,0.5,0.2391,0.0025],[0,0.7584,-0.1191,0.0478]],[2,0.0,[7,0.0,0.1881,-0.0329],[0,2.205,-0.0786,0.2013]],[5,0.2828,[4,0.5,0.2282,0.0095],[0,0.7584,-0.1145,0.0445]],[6,0.0,[5,0.4423,0.0341,-0.1184],[0,2.205,0.0731,0.4136]],[1,0.0,[5,0.0,0.1663,-0.0677],[4,1.25,0.1063,-0.1959]],[3,0.0,[4,1.0,0.1463,-0.1198],[0,0.1675,-0.2247,-0.007]],[2,0.0,[4,1.5,0.0919,-0.4904],[6,0.0,-0.0963,0.067]],[4,0.0,[0,1.3871,0.0967,0.5193],[6,0.0,-0.057,0.0733]],[1,0.0,[5,0.2828,0.0442,-0.0872],[0,2.205,0.0491,0.3724]],[3,0.0,[2,0.0,0.2055,-0.0011],[0,0.1675,-0.2116,-0.0067]],[0,1.3871,[5,0.2828,0.0696,-0.0756],[4,0.0,0.4842,0.0677]],[1,0.0,[4,1.0,-0.0118,-0.1584],[7,0.0,0.1257,-0.0575]],[2,0.0,[4,1.5,0.0826,-0.468],[0,2.205,-0.0664,0.1719]],[3,0.0,[4,0.75,0.1572,-0.0467],[5,0.4423,0.0307,-0.1106]],[6,0.0,[4,1.25,-0.0131,-0.2524],[5,0.0553,0.3035,0.0527]],[0,0.2678,[5,0.8287,-0.1321,0.2507],[5,0.1286,0.1678,0.0026]],[4,0.0,[7,0.0,0.2967,0.0158],[6,0.0,-0.0509,0.0649]],[1,0.0,[3,0.0,0.0385,-0.0756],[7,0.0,0.1162,-0.0526]],[0,1.6843,[4,0.25,0.07,-0.0482],[5,0.6455,0.1919,-0.1234]],[2,0.0,[7,0.0,0.151,-0.033],[0,2.205,-0.0615,0.155]],[3,0.0,[4,0.5,0.1789,-0.0036],[0,0.1675,-0.1871,-0.0044]],[6,0.0,[5,0.4423,0.0302,-0.0958],[0,0.04,0.4253,0.0566]],[1,0.0,[4,1.0,-0.0106,-0.1364],[0,2.205,0.0386,0.3108]],[2,0.0,[4,1.5,0.0719,-0.4382],[6,0.0,-0.0762,0.0531]],[0,0.2678,[5,0.8287,-0.1202,0.2385],[5,0.1286,0.1516,0.0015]],[4,0.0,[0,1.3871,0.071,0.431],[5,0.4423,0.0288,-0.0636]],[3,0.0,[2,0.0,0.1626,-0.004],[0,0.1675,-0.172,-0.005]],[1,0.0,[5,0.0,0.1248,-0.0493],[7,0.0,0.1021,-0.0506]],[0,1.3871,[5,0.2828,0.0534,-0.0603],[4,0.0,0.4038,0.0528]],[6,0.0,[4,1.25,-0.0091,-0.2225],[0,0.04,0.4022,0.05]],[3,0.0,[4,0.75,0.1245,-0.0417],[0,0.7584,-0.0804,0.0332]],[2,0.0,[4,1.5,0.0645,-0.4138],[0,2.205,-0.052,0.135]],[1,0.0,[7,0.0,-0.0959,0.0034],[7,0.0,0.0955,-0.0463]],[4,0.0,[0,0.0793,-0.2817,0.1623],[6,0.0,-0.0412,0.0524]],[3,0.0,[7,0.0,0.1361,-0.0185],[5,0.4423,0.0255,-0.0858]],[0,0.2678,[5,0.8287,-0.1067,0.2353],[2,0.0,0.0783,-0.0165]],[0,1.3871,[5,0.2828,0.0493,-0.0544],[4,0.0,0.3636,0.0454]],[1,0.0,[7,0.0,-0.092,0.0046],[0,2.205,0.0308,0.267]],[6,0.0,[4,1.25,-0.0084,-0.2023],[0,0.04,0.3775,0.044]],[4,0.0,[7,0.0,0.2335,-0.0107],[6,0.0,-0.0367,0.0459]],[3,0.0,[4,1.0,0.0904,-0.0925],[0,0.1675,-0.1499,-0.0028]],[2,0.0,[7,0.0,0.1214,-0.0372],[5,0.9305,-0.0182,-0.2463]],[0,2.205,[2,0.0,0.035,-0.0438],[4,0.75,0.2213,-0.0358]],[1,0.0,[7,0.0,-0.0897,0.0074],[5,0.1883,0.1608,0.0124]],[0,0.7584,[5,0.6983,-0.0643,0.113],[2,0.0,0.1128,-0.0105]],[4,0.0,[0,0.0793,-0.268,0.1377],[5,0.4423,0.024,-0.0509]],[3,0.0,[7,0.0,0.1221,-0.0196],[0,0.0793,-0.198,-0.0096]],[6,0.0,[5,0.4423,0.0239,-0.0731],[0,0.04,0.3605,0.0379]],[0,1.6843,[5,0.6983,-0.0332,0.0645],[5,0.6455,0.1434,-0.1342]],[1,0.0,[7,0.0,-0.0858,0.0082],[4,1.25,0.0585,-0.1443]],[6,0.0,[4,1.25,-0.0067,-0.1786],[0,2.205,0.0314,0.2879]],[3,0.0,[4,0.5,0.1299,-0.0109],[5,0.4423,0.0217,-0.0718]],[0,0.2678,[5,0.8287,-0.092,0.2242],[5,0.1286,0.1107,-0.0005]],[4,0.0,[7,0.0,0.2062,-0.0193],[6,0.0,-0.0311,0.0385]],[0,1.3871,[5,0.2828,0.0417,-0.0449],[4,0.0,0.3125,0.0345]],[1,0.0,[7,0.0,-0.0817,0.0083],[7,0.0,0.0748,-0.0448]],[3,0.0,[0,0.1675,0.1866,0.013],[0,0.0793,-0.1832,-0.0078]],[0,0.2678,[4,0.75,0.0218,-0.1752],[5,0.1286,0.0999,-0.0002]],[2,0.0,[4,1.5,0.0481,-0.3851],[5,0.9305,-0.0134,-0.2297]],[0,2.205,[2,0.0,0.0293,-0.0366],[4,0.75,0.1915,-0.0429]],[6,0.0,[4,1.25,-0.0063,-0.1596],[0,0.04,0.3406,0.0301]],[1,0.0,[5,0.6983,-0.0434,0.0631],[0,2.205,0.0212,0.2191]],[3,0.0,[7,0.0,0.1072,-0.0234],[0,0.0793,-0.1712,-0.0075]]],"metrics_test":{"auc":0.719,"ap":0.376,"brier":0.131,"brier_baseline":0.146,"base_rate":0.177,"n_test":3001},"metrics_logistic_baseline_test":{"auc":0.717,"ap":0.379,"brier":0.131,"brier_baseline":0.146,"base_rate":0.177,"n_test":3001},"cv_auc_train_5fold":[0.69,0.709,0.712,0.69,0.736],"calibration":[{"bin":0.0,"n":877,"pred":0.075,"obs":0.067},{"bin":0.1,"n":1251,"pred":0.146,"obs":0.143},{"bin":0.2,"n":489,"pred":0.244,"obs":0.252},{"bin":0.3,"n":205,"pred":0.341,"obs":0.39},{"bin":0.4,"n":95,"pred":0.441,"obs":0.474},{"bin":0.5,"n":48,"pred":0.544,"obs":0.479},{"bin":0.6,"n":25,"pred":0.644,"obs":0.64},{"bin":0.7,"n":7,"pred":0.725,"obs":0.714},{"bin":0.8,"n":4,"pred":0.821,"obs":0.5}],"slices":{"cat":{"n":1627,"auc":0.688,"base_rate":0.144},"dog":{"n":1374,"auc":0.731,"base_rate":0.216},"senior_age>6":{"n":193,"auc":0.66,"base_rate":0.446},"health_issue":{"n":652,"auc":0.665,"base_rate":0.291},"large_dog":{"n":582,"auc":0.691,"base_rate":0.299},"no_photos":{"n":212,"auc":0.711,"base_rate":0.34}},"permutation_importance_auc_drop":{"age_years/3":0.088,"size_large":0.031,"sterilized":0.01,"vaccinated":0.003,"photo_count/4":0.023,"desc_words/100":0.006,"health_issue":0.044,"is_cat":0.004}};
 const IMG=n=>`img/${n}.jpg`;
 /* ---- real calendar dates (round 12): foster deadlines are dates, not
    static day counts — they count down by themselves every midnight. ---- */
@@ -141,16 +141,25 @@ const ageLabel=a=>a.age<1?Math.max(1,Math.round(a.age*12))+" months"
 const LEDGER_TYPES={donation_demo:"Donation (demo)",sponsor_pool:"Sponsor pool (demo)",
  milestone_release_demo:"Milestone release (demo)",premium_allocation:"Premium allocation (demo)",
  premium_platform:"Premium — platform share (demo)",matching:"Matching pool out (demo)",
- voucher:"TNR voucher out (demo)",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload (demo)",deadline:"Foster deadline record"};
+ voucher:"TNR voucher out (demo)",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload (demo)",deadline:"Foster deadline record",scenario:"Scenario applied (demo)"};
 const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/," (demo)").replace(/_/g," ");
 const _recent={};
 const guardOnce=key=>{const now=Date.now();
  if(_recent[key]&&now-_recent[key]<800)return false;_recent[key]=now;return true};
 /* ---- Long-Wait Risk model (same coefficients as notebook/train script) ---- */
 function features(a){return [Math.min(a.age,12)/3,a.size==="large"?1:0,a.sterilized?1:0,a.vaccinated?1:0,a.photos/4,a.desc/100,a.health?1:0,a.species==="cat"?1:0]}
-function risk(a){const x=features(a);let z=MODEL.intercept;
- for(let j=0;j<8;j++)z+=MODEL.weights[j]*(x[j]-MODEL.mu[j])/MODEL.sd[j];
- return 1/(1+Math.exp(-z))}
+function _tree(t,x){while(Array.isArray(t))t=x[t[0]]<=t[1]?t[2]:t[3];return t}
+function risk(a){const x=features(a);let z=MODEL.base_logit;
+ for(const t of MODEL.trees)z+=MODEL.lr*_tree(t,x);
+ return 1/(1+Math.exp(-(MODEL.platt[0]*z+MODEL.platt[1])))}
+/* Counterfactual deltas: risk change if one lever is pulled, model-only. */
+function explainDeltas(a){const base=risk(a);
+ const levers=[["6 good photos",{photos:Math.max(a.photos,6)}],
+  ["Full profile (100 words)",{desc:Math.max(a.desc,100)}],
+  ["Sterilised",{sterilized:true}],["Vaccinated",{vaccinated:true}],
+  ["Health issue resolved",{health:false}]];
+ return levers.map(([label,patch])=>({label,delta:risk({...a,...patch})-base}))
+  .sort((x,y)=>x.delta-y.delta)}
 function reasons(a){const r=[];
  if(a.age>=6)r.push("senior"); if(a.photos<=1)r.push("few photos"); if(a.desc<25)r.push("thin profile");
  if(a.health)r.push("health needs"); if(a.size==="large")r.push("large size"); if(!a.sterilized)r.push("not sterilised");
@@ -191,6 +200,7 @@ const ICONS={
  care:'<path d="M12 4v16M4 12h16"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
  donor:'<path d="M12 20s-7-4.3-7-9.5C5 7.5 7 5.5 9.4 5.5c1.1 0 2 .5 2.6 1.3.6-.8 1.5-1.3 2.6-1.3C17 5.5 19 7.5 19 10.5 19 15.7 12 20 12 20Z"/>',
  quest:'<path d="M5 21V4"/><path d="M5 5h12l-2.5 3.5L17 12H5"/>',
+ lab:'<path d="M10 3h4M11 3v5.5L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L13 8.5V3"/><path d="M8 15h8"/>',
  passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17c1-1.6 6-1.6 7 0"/>',
  ledger:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1Z"/><path d="M5 17h14M9 8h6M9 11.5h4"/>',
  evidence:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
@@ -200,9 +210,9 @@ const ICONS={
  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
-const NAV=[["today","Today"],["triage","Triage"],["foster","Foster"],["colony","Colony"],["care","Care"],["donor","Donor"],["quest","Quest"],["passport","Passport"],["ledger","Ledger"],["evidence","Evidence"]];
+const NAV=[["today","Today"],["triage","Triage"],["foster","Foster"],["colony","Colony"],["care","Care"],["donor","Donor"],["quest","Quest"],["passport","Passport"],["ledger","Ledger"],["evidence","Evidence"],["lab","Lab"]];
 function renderNav(){
- const groups=[[0,2],[2,5],[5,8],[8,10]];
+ const groups=[[0,2],[2,5],[5,8],[8,11]];
  const cur=id=>screen===id?' aria-current="page"':"";
  $("#rail").innerHTML=groups.map(([a,b])=>`<div class="grp">${NAV.slice(a,b).map(([id,t])=>
   `<button class="nav-btn ${screen===id?"active":""}" data-go="${id}"${cur(id)}>${icon(id)}<span>${t}</span></button>`).join("")}</div>`).join("")
@@ -230,12 +240,17 @@ function queueCol(title,list){const rows=list||queue();return `<section class="c
 function subject(a){const p=priority(a),[t,c]=label(p);
  const pct=Math.min(100,Math.max(0,Math.round(a.raised/Math.max(a.target,1)*100)));
  return `<section class="panel col-subject">
- <img class="hero-img" src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)} in ${esc(a.region)}" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
- <p style="margin:8px 0 0"><span class="tag watch">${a.placeholder||a.photos===0?"Representative demo photo — shelter photo pending":"Representative demo photo"}</span></p>
- <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;margin-top:12px">
-  <div><h2 class="disp" style="font-size:28px;margin:0">${esc(a.name)}</h2>
-  <div class="muted">${esc(a.species)} · ${ageLabel(a)} · ${esc(a.size)} · ${esc(a.status)} · ${esc(a.region)} · waiting ${a.wait} days</div></div>
-  <div style="text-align:right"><div class="score flap" style="font-size:30px">${p}<small class="muted" style="font-size:14px">/100</small></div><span class="tag ${c}">${t}</span></div></div>
+ <div class="hero-wrap">
+  <img class="hero-img" src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)} in ${esc(a.region)}" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-overlay">
+   <span class="tag hero-tag">${a.placeholder||a.photos===0?"Representative demo photo — shelter photo pending":"Representative demo photo"}</span>
+   <div class="hero-row"><div><h2 class="disp hero-name">${esc(a.name)}</h2>
+   <div class="hero-meta">${esc(a.species)} · ${ageLabel(a)} · ${esc(a.size)} · ${esc(a.status)} · ${esc(a.region)} · waiting ${a.wait} days</div></div>
+   <div class="score-ring" style="--p:${p}" role="img" aria-label="Priority ${p} of 100, ${t}"><b>${p}</b><small>/100</small></div></div>
+   <span class="tag ${c}">${t}</span>
+  </div>
+ </div>
  <div class="kv"><span>Profile</span><strong>${esc(a.sex)} · ${a.sterilized?"sterilised":"not sterilised"} · ${a.vaccinated?"vaccinated":"not vaccinated"} · ${a.photos} photo${a.photos===1?"":"s"}</strong></div>
  <p>${esc(a.story)}</p>
  <div class="kv"><span>Long-Wait Risk</span><strong class="mono">${Math.round(risk(a)*100)}% — ${esc(reasons(a))}</strong></div>
@@ -263,6 +278,7 @@ function actionCol(a){const matches=donorMatches().slice(0,2);const left=leftOf(
  <p>${left>0?`<button class="btn primary" data-fund="${a.id}" data-amt="${askAmt}" data-what="${esc(a.need)}">Fund the need — ${rm(askAmt)} (demo)</button>`
   :`<button class="btn primary" disabled>Fully funded (demo)</button>`}</p>
  <p><button class="btn" data-go2="campaign" style="width:100%">Open campaign + Story Studio</button></p>
+ <p><button class="btn lab-cta" data-go2="lab" style="width:100%">Scenario Lab — what moves the needle?</button></p>
  <h3>Donor Match</h3>${matches.map(m=>{const give=capped(m.a,Math.min(donor.budget,ask(m.a)));
   return `<div class="kv"><span>${esc(m.a.name)} — ${esc(m.a.need)}</span><strong>${m.score}</strong></div>
   <p class="small muted" style="margin:2px 0 4px">${esc(m.why)}</p>
@@ -416,6 +432,76 @@ function deadlineTimeline(a){
    <span class="dl-bar"><i style="width:${Math.max(4,Math.min(100,100-Math.max(r.f.days,0)*4))}%"></i></span>
    <span class="dl-meta"><strong>${esc(r.a.name)}</strong><small>${r.f.days<0?Math.abs(r.f.days)+"d overdue":r.f.days===0?"due today":r.f.days+"d left"} · ${esc(r.a.status)}</small></span>
   </button>`).join("")}</div>`}
+/* ---- round 13 extreme: Scenario Lab + 30-day forecast ----
+   What-if over the real model: profile levers change Long-Wait Risk,
+   priority rank, foster forecast and a transparent demo funding ETA.
+   Inflow formula is a labelled assumption, never a promised outcome. */
+let lab=null;
+function labInit(a){lab={id:a.id,photos:a.photos,desc:a.desc,ster:a.sterilized,
+ vacc:a.vaccinated,health:a.health,foster:a.status==="foster",share:0,askMul:1}}
+const labAnimal=a=>({...a,photos:lab.photos,desc:lab.desc,sterilized:lab.ster,
+ vaccinated:lab.vacc,health:lab.health,status:lab.foster?"foster":a.status});
+const prioOf=x=>Math.round(100*(0.62*risk(x)+0.23*Math.min(x.wait,120)/120
+ +0.15*(1-x.raised/Math.max(x.target,1))));
+function rankOf(b){const ps=S.animals.map(x=>prioOf(x.id===b.id?b:x))
+ .sort((x,y)=>y-x);return ps.indexOf(prioOf(b))+1}
+function dailyInflow(x,share,askMul){const askAmt=Math.max(10,ask(x)*(askMul||1));
+ return (3+16*(1-risk(x))+(share||0)*0.30)*Math.pow(50/askAmt,0.35)}
+const etaDays=(x,share,askMul)=>leftOf(x)<=0?0
+ :Math.ceil(leftOf(x)/Math.max(dailyInflow(x,share,askMul),0.5));
+function forecastSVG(a,b){
+ const line=(x,share,mul)=>{const pts=[];const daily=dailyInflow(x,share,mul);
+  for(let d=0;d<=30;d+=2){const pct=Math.min(100,(x.raised+daily*d)/Math.max(x.target,1)*100);
+   pts.push((36+d/30*268).toFixed(1)+","+(150-pct/100*128).toFixed(1))}return pts.join(" ")};
+ return `<svg class="forecast-chart" viewBox="0 0 320 172" role="img"
+  aria-label="30-day funding forecast for ${esc(a.name)}: scenario line reaches the target sooner than doing nothing, under labelled demo assumptions">
+  <line class="fc-grid" x1="36" y1="22" x2="304" y2="22"/><line class="fc-grid" x1="36" y1="86" x2="304" y2="86"/>
+  <line class="fc-grid" x1="36" y1="150" x2="304" y2="150"/>
+  <polyline class="fc-base" points="${line(a,0,1)}"/>
+  <polyline class="fc-scen" points="${line(b,lab.share,lab.askMul)}"/>
+  <text x="36" y="168" font-size="11" fill="currentColor">today</text>
+  <text x="262" y="168" font-size="11" fill="currentColor">+30 days</text>
+  <text x="2" y="26" font-size="11" fill="currentColor">100%</text>
+  <text x="8" y="154" font-size="11" fill="currentColor">0%</text></svg>
+ <p class="small"><span class="fc-key base"></span> do nothing
+ <span class="fc-key scen"></span> this scenario — demo inflow assumption, not a promise</p>`}
+function labResults(a){
+ const b=labAnimal(a),r0=risk(a),r1=risk(b),p0=prioOf(a),p1=prioOf(b);
+ const e0=etaDays(a,0,1),e1=etaDays(b,lab.share,lab.askMul);
+ const gap=S.animals.reduce((t,x)=>t+leftOf(x),0);
+ const shelterDaily=S.animals.reduce((t,x)=>t+dailyInflow(x.id===a.id?b:x,x.id===a.id?lab.share:0,x.id===a.id?lab.askMul:1),0)*0.35;
+ const shelterEta=gap<=0?0:Math.ceil(gap/Math.max(shelterDaily,1));
+ const delta=(v,unit,good)=>{const d=v;if(!d)return '<span class="muted">no change</span>';
+  return `<strong class="${(d<0)===good?"delta-good":"delta-bad"}">${d>0?"+":""}${d}${unit}</strong>`};
+ const plan=[];
+ if(b.photos<5)plan.push("Day 1: shoot 5 clear photos (face, home, scale, play, rest) — biggest profile lever.");
+ if(b.desc<80)plan.push("Day 1: rewrite the profile to 80+ words: temperament, home fit, one concrete need.");
+ if(!b.sterilized)plan.push("Day 2: book sterilisation via TNR/kit voucher; post the appointment as a milestone.");
+ if(!b.vaccinated)plan.push("Day 2: vaccine course started; receipt photo to the ledger.");
+ if(b.health)plan.push("Day 3: vet milestone update with receipt — CareSplit micro-shares reopen.");
+ if(lab.foster&&a.status!=="foster")plan.push("Day 3: foster placement confirmed; kit sponsor ask goes live.");
+ plan.push("Day 4: Story Studio poster + quest share push (sponsor pool opens).");
+ plan.push("Day 5: donor-match re-rank; ask "+rm(Math.max(10,Math.round(ask(b)*lab.askMul/5)*5))+" (demo) to the top segment.");
+ plan.push("Day 7: check-in photo + ledger proof post; allocator re-split with fresh scores.");
+ return `<div class="lab-kpis">
+  <div class="kpi"><span>Long-Wait Risk</span><b>${Math.round(r0*100)}% → ${Math.round(r1*100)}%</b>
+   <small>${delta(Math.round((r1-r0)*100)," pts",true)} model estimate</small></div>
+  <div class="kpi"><span>Priority / queue rank</span><b>${p0} → ${p1} · #${rankOf(a)} → #${rankOf(b)}</b>
+   <small>risk raises promotion, never hides</small></div>
+  <div class="kpi"><span>Foster forecast</span><b>${fosterWeeks(a)} → ${fosterWeeks(b)} wks</b>
+   <small>kit ${rm(kitCost(a))} → ${rm(kitCost(b))} (demo)</small></div>
+  <div class="kpi"><span>Funding ETA (demo)</span><b>${e0} → ${e1} days</b>
+   <small>${delta(e1-e0," days",true)} at ${rm(dailyInflow(b,lab.share,lab.askMul))}/day assumed inflow</small></div></div>
+ <h3>30-day funding forecast — ${esc(a.name)}</h3>${forecastSVG(a,b)}
+ <div class="kv"><span>Whole-shelter open need (demo)</span><strong class="mono">${rm(gap)}</strong></div>
+ <div class="kv"><span>Shelter burn-down at assumed inflow</span><strong>~${shelterEta} days · ${rm(shelterDaily)}/day (demo assumption)</strong></div>
+ <h3>Which lever moves risk most? (counterfactual, model-only)</h3>
+ ${explainDeltas(a).map(d=>`<div class="dist-row"><span>${esc(d.label)}</span>
+  <span class="dist-bar"><i style="width:${Math.min(100,Math.abs(d.delta)*400)}%"></i></span>
+  <strong class="${d.delta<0?"delta-good":"muted"}">${d.delta<0?"−":"+"}${Math.abs(Math.round(d.delta*100))} pts</strong></div>`).join("")}
+ <h3>7-day autopilot plan from this scenario</h3>
+ <ol class="plan-list">${plan.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>
+ <p class="small muted">Scenario numbers are model estimates on synthetic data plus a labelled demo inflow assumption (base RM3/day + profile quality + share boost, ask-size damped). They rank levers; they do not promise adoptions or donations.</p>`}
 /* ---- screens ---- */
 const sel=()=>S.animals.find(a=>a.id===selected)||queue()[0];
 const SCREENS={
@@ -602,7 +688,7 @@ const SCREENS={
    <td>${l.status==="awaiting"?`<button class="btn small" data-confirm-receipt="${l.id}">Confirm receipt (demo)</button>`:'<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table></div>
   <p class="small muted">Pledged amounts count toward campaign progress immediately and stay “awaiting receipt” here until a receipt is confirmed. Production: licensed provider → verified shelter/clinic per milestone.</p></section>`},
  evidence(){const m=MODEL.metrics_test;return `<div class="cols2"><section class="panel"><h2>Evidence — Long-Wait Risk</h2>
-  <p class="notice"><strong>Synthetic data only.</strong> Starter dataset not yet inventoried. Competition joined 25 Dec 2026; final submission is gated on Persona identity verification. These numbers prove the method and pipeline — they are <strong>not</strong> field accuracy.</p>
+  <p class="notice"><strong>Synthetic data only.</strong> Official starter data not yet retrained on. Competition joined 25 Dec 2026; final submission is gated on Persona identity verification. These numbers prove the method and pipeline — they are <strong>not</strong> field accuracy.</p>
   <div class="grid3" style="margin-top:14px">
    <div><p class="label">AUC (test)</p><div class="big">${m.auc}</div></div>
    <div><p class="label">Avg precision</p><div class="big">${m.ap}</div></div>
@@ -612,13 +698,13 @@ const SCREENS={
    aria-label="Calibration curve: observed long-wait rate against predicted probability, close to the diagonal except the last small bin">
    <line class="diag" x1="34" y1="160" x2="300" y2="18"/>
    <polyline class="curve" points="${MODEL.calibration.map(c=>
-     (34+(c.pred/0.7)*266).toFixed(1)+","+(160-(c.obs/0.7)*142).toFixed(1)).join(" ")}"/>
-   ${MODEL.calibration.map(c=>`<circle cx="${(34+(c.pred/0.7)*266).toFixed(1)}"
-     cy="${(160-(c.obs/0.7)*142).toFixed(1)}" r="${Math.max(3,Math.min(8,Math.sqrt(c.n)/3))}">
+     (34+(c.pred/0.9)*266).toFixed(1)+","+(160-(c.obs/0.9)*142).toFixed(1)).join(" ")}"/>
+   ${MODEL.calibration.map(c=>`<circle cx="${(34+(c.pred/0.9)*266).toFixed(1)}"
+     cy="${(160-(c.obs/0.9)*142).toFixed(1)}" r="${Math.max(3,Math.min(8,Math.sqrt(c.n)/3))}">
      <title>bin ${c.bin}: predicted ${c.pred}, observed ${c.obs}, n=${c.n}</title></circle>`).join("")}
    <text x="34" y="182" font-size="11" fill="currentColor">predicted →</text>
    <text x="2" y="24" font-size="11" fill="currentColor">observed</text></svg>
-  <p class="small muted">Dot size = bin n. The last bin (n=15) sits below the diagonal and is flagged unstable below — not hidden.</p>
+  <p class="small muted">Dot size = bin n. Small top bins are flagged unstable below — not hidden.</p>
   <h3>Dispatch queue priority distribution (live)</h3>
   ${[["Urgent 70+",queue().filter(a=>priority(a)>=70).length],
      ["Push 50–69",queue().filter(a=>priority(a)>=50&&priority(a)<70).length],
@@ -636,14 +722,20 @@ const SCREENS={
   <div class="table-wrap" tabindex="0" aria-label="Slice table, scrollable"><table>
   <thead><tr><th scope="col">Slice</th><th scope="col">n</th><th scope="col">AUC</th><th scope="col">Base rate</th></tr></thead>
   <tbody>${Object.entries(MODEL.slices).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.auc}</td><td>${v.base_rate}</td></tr>`).join("")}</tbody></table></div>
-  <h3>Features the model uses (${MODEL.model_version})</h3>
-  ${[["Age (capped 12y)","older → higher long-wait risk"],["Large size","large → higher risk"],
-     ["Sterilised","sterilised → lower risk"],["Vaccinated","vaccinated → lower risk"],
-     ["Profile photos","more photos → lower risk"],["Description length","fuller profile → lower risk"],
-     ["Health issue","health needs → higher risk"],["Cat (vs dog)","small positive weight"]]
-    .map(([f,t],i)=>`<div class="kv"><span>${f}<br><small class="muted">${t}</small></span>
-     <strong class="mono">w ${MODEL.weights[i]>=0?"+":""}${MODEL.weights[i].toFixed(2)}</strong></div>`).join("")}
-  <p class="small muted">Risk raises promotion priority only — vulnerable animals are pushed up, never hidden or deprioritised for funding.</p>
+  <h3>Model v1 vs logistic baseline (same synthetic draw, test touched once)</h3>
+  <div class="table-wrap" tabindex="0" aria-label="Model comparison table, scrollable"><table>
+  <thead><tr><th scope="col">Model</th><th scope="col">AUC</th><th scope="col">Avg precision</th><th scope="col">Brier</th></tr></thead>
+  <tbody><tr><td>Gradient-boosted trees v1 (${MODEL.trees.length} depth-2 trees, Platt-calibrated)</td>
+   <td>${m.auc}</td><td>${m.ap}</td><td>${m.brier}</td></tr>
+  <tr><td>Logistic regression baseline</td><td>${MODEL.metrics_logistic_baseline_test.auc}</td>
+   <td>${MODEL.metrics_logistic_baseline_test.ap}</td><td>${MODEL.metrics_logistic_baseline_test.brier}</td></tr></tbody></table></div>
+  <p class="small muted">Honest read: on this synthetic draw the boosted trees only match the logistic baseline (AUC ${m.auc} vs ${MODEL.metrics_logistic_baseline_test.auc}) — interactions in the generator are weak. V1 is kept for interaction capture, calibration and counterfactual levers in the Scenario Lab, not for a claimed accuracy jump. 5-fold CV AUC inside train: ${MODEL.cv_auc_train_5fold.join(" · ")}.</p>
+  <h3>What drives risk? Permutation importance (AUC drop, test)</h3>
+  ${Object.entries(MODEL.permutation_importance_auc_drop).sort((x,y)=>y[1]-x[1])
+    .map(([f,v])=>`<div class="dist-row"><span>${esc(f)}</span>
+     <span class="dist-bar"><i style="width:${Math.min(100,v*900)}%"></i></span>
+     <strong>${v.toFixed(3)}</strong></div>`).join("")}
+  <p class="small muted">Risk raises promotion priority only — vulnerable animals are pushed up, never hidden or deprioritised for funding. Counterfactual lever deltas live in the Scenario Lab.</p>
   <h3>Allocator v2 — how urgency enters the split</h3>
   <p class="small">Alloc score blends three labelled signals. Only long-wait
   priority comes from the synthetic ML model; medical urgency (CareSplit case
@@ -651,7 +743,7 @@ const SCREENS={
   shelter can audit and override — they are never presented as model output.</p>
   ${Object.values(ALLOC_STRATEGIES).map(st=>`<div class="kv"><span>${st.label}</span><strong>priority ${Math.round(st.w[0]*100)}% · medical ${Math.round(st.w[1]*100)}% · foster ${Math.round(st.w[2]*100)}%</strong></div>`).join("")}
   <p class="small muted">Foster deadlines are real calendar dates that count down at midnight. The signal decays with days left (due today or overdue ≈100, 7 days ≈46, 21 days ≈10), so a placement expiring this week can overtake a longer wait — and the plan shows exactly by how many places. Extending a deadline is recorded in the ledger.</p>
-  <p class="small muted">Pipeline: preprocessing fit on train fold only, stratified split, test touched once, seed fixed. Same coefficients run in this page (&lt;1 KB, browser inference, no paid API). Notebook will retrain on the official starter data once inventoried.</p></section>
+  <p class="small muted">Pipeline: 15,000 synthetic rows, stratified 60/20/20 split, 5-fold CV inside train, early stopping + Platt calibration on validation only, test touched once, seed fixed. The identical trees run in this page (browser inference, no paid API). Notebook will retrain on the official starter data once retained for training.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Demo database","RM0 (local)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
   <h3>Conservative scenario (assumptions labelled)</h3>
@@ -693,11 +785,67 @@ const SCREENS={
   <p><button class="btn" id="exportBtn" style="width:100%">Export demo data (JSON)</button></p>
   <p><button class="btn" id="resetBtn" style="width:100%">Reset to fictional seed</button></p>
   <p class="small muted">Demo data is fictional and stored only in this browser. No personal data, no accounts.</p></aside></div>`},
+ lab(){const a=sel();if(!lab||lab.id!==a.id)labInit(a);
+  const tog=(key,label,on)=>`<button class="chip ${on?"on":""}" data-lab-toggle="${key}" aria-pressed="${on}">${label}</button>`;
+  return `<div class="cols2"><section class="panel lab-panel">
+  <p class="label">Scenario Lab — extreme what-if</p>
+  <h2>What moves ${esc(a.name)} out of the queue?</h2>
+  <div class="field"><label for="labAnimal">Animal</label>
+  <select id="labAnimal">${S.animals.map(x=>`<option value="${x.id}" ${x.id===a.id?"selected":""}>${esc(x.name)} — ${esc(x.species)}, waiting ${x.wait}d</option>`).join("")}</select></div>
+  <div class="lab-controls">
+   <div class="field"><label for="labPhotos">Profile photos <strong id="labPhotosVal">${lab.photos}</strong></label>
+   <input type="range" id="labPhotos" data-lab="photos" min="0" max="10" step="1" value="${lab.photos}"></div>
+   <div class="field"><label for="labDesc">Profile words <strong id="labDescVal">${lab.desc}</strong></label>
+   <input type="range" id="labDesc" data-lab="desc" min="0" max="160" step="10" value="${lab.desc}"></div>
+   <div class="field"><label for="labShare">Share / quest boost <strong id="labShareVal">${lab.share}</strong></label>
+   <input type="range" id="labShare" data-lab="share" min="0" max="100" step="10" value="${lab.share}"></div>
+   <div class="field"><span class="label">Ask size</span><div class="chips">
+   ${[[0.75,"Smaller ask"],[1,"Recommended"],[1.5,"Bigger ask"]].map(([v,t])=>`<button class="chip ${lab.askMul===v?"on":""}" data-lab-ask="${v}" aria-pressed="${lab.askMul===v}">${t}</button>`).join("")}</div></div>
+   <div class="field"><span class="label">Interventions</span><div class="chips">
+   ${tog("ster","Sterilised",lab.ster)}${tog("vacc","Vaccinated",lab.vacc)}
+   ${tog("health","Health issue present",lab.health)}${tog("foster","Foster placement",lab.foster)}</div></div>
+  </div>
+  <p class="decision-row"><button class="btn primary" id="labApply">Apply scenario to ${esc(a.name)} (recorded)</button>
+  <button class="btn" id="labReset">Reset levers</button></p>
+  <p class="small muted">Applying writes the profile levers to the shared registry and records the change in the Trust Ledger — every module rescored from the same data. Share boost and ask size stay planning assumptions.</p>
+  </section>
+  <aside class="panel lab-results-panel"><div id="labResults" aria-live="polite">${labResults(a)}</div></aside></div>`},
  more(){return `<section class="panel"><h2>All modules</h2><div class="queue">
   ${NAV.concat([["add","Add / Import + Settings"]]).map(([id,t])=>`<button class="qrow" data-go="${id}"${screen===id?' aria-current="page"':""}><span class="qnum" style="font-size:22px">${icon(id)}</span><span class="qmeta"><strong>${t}</strong></span></button>`).join("")}
   </div></section>`}
 };
 function bind(){
+ const labAnimalSel=$("#labAnimal");
+ if(labAnimalSel){const refresh=()=>{const a=sel();
+   const pv=$("#labPhotosVal"),dv=$("#labDescVal"),sv=$("#labShareVal");
+   if(pv)pv.textContent=lab.photos; if(dv)dv.textContent=lab.desc; if(sv)sv.textContent=lab.share;
+   const out=$("#labResults"); if(out)out.innerHTML=labResults(a)};
+  labAnimalSel.onchange=()=>{selected=labAnimalSel.value;lab=null;render()};
+  document.querySelectorAll("[data-lab]").forEach(inp=>inp.oninput=()=>{
+   lab[inp.dataset.lab]=+inp.value;refresh()});
+  document.querySelectorAll("[data-lab-toggle]").forEach(b=>b.onclick=()=>{
+   const k=b.dataset.labToggle;lab[k]=!lab[k];
+   b.classList.toggle("on",lab[k]);b.setAttribute("aria-pressed",lab[k]);refresh()});
+  document.querySelectorAll("[data-lab-ask]").forEach(b=>b.onclick=()=>{
+   lab.askMul=+b.dataset.labAsk;
+   document.querySelectorAll("[data-lab-ask]").forEach(x=>{
+    x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});refresh()});
+  const lr=$("#labReset"); if(lr)lr.onclick=()=>{labInit(sel());render()};
+  const la=$("#labApply"); if(la)la.onclick=()=>{const a=sel();const b=labAnimal(a);
+   const changes=[];
+   if(b.photos!==a.photos)changes.push("photos "+a.photos+"→"+b.photos);
+   if(b.desc!==a.desc)changes.push("profile "+a.desc+"→"+b.desc+" words");
+   if(b.sterilized!==a.sterilized)changes.push(b.sterilized?"sterilised":"sterilisation unmarked");
+   if(b.vaccinated!==a.vaccinated)changes.push(b.vaccinated?"vaccinated":"vaccination unmarked");
+   if(b.health!==a.health)changes.push(b.health?"health issue flagged":"health issue resolved");
+   if(b.status!==a.status)changes.push("status "+a.status+"→"+b.status);
+   if(!changes.length){toast("Scenario matches the current profile — move a lever first.");return}
+   Object.assign(a,{photos:b.photos,desc:b.desc,sterilized:b.sterilized,
+    vaccinated:b.vaccinated,health:b.health,status:b.status});
+   addLedger("scenario","Scenario applied: "+a.name+" — "+changes.join(", "),0,
+    "Long-Wait Risk now "+Math.round(risk(a)*100)+"% · priority "+prioOf(a)+" (synthetic model, demo)");
+   save();render();
+   toast("Scenario applied to "+a.name+" and recorded in the ledger — queue, allocator and donor match rescored.")};}
  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{selected=b.dataset.sel;render()});
  document.querySelectorAll("[data-deadline-go]").forEach(b=>b.onclick=()=>{
   selected=b.dataset.deadlineGo;screen="foster";render();$("#screen").focus()});
