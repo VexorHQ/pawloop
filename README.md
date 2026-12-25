@@ -82,3 +82,10 @@ buttons capped at the remaining target; Today donor matches and alternative
 amounts are fundable; Evidence flags unstable calibration bins and lists the
 model features with weights; reset needs a second confirming click; funding
 is double-click guarded. Money stays RM and labelled DEMO throughout.
+
+## Real demo photography
+Basic cartoon animal SVGs were replaced with eight representative real
+photographs from Pexels (1200×900 crops, local files, offline-cached).
+Profiles remain fictional and are labelled “Representative demo photo” in the
+app; source IDs and licence provenance are in `img/CREDITS.md`. Production
+must replace them with shelter-supplied photos of each actual animal.

@@ -2,7 +2,7 @@
 /* PawLoop OS — Shelter Dispatch. Fictional demo data. All money simulated (DEMO).
    Long-Wait Risk coefficients from train_model.py (SYNTHETIC data, labelled). */
 const MODEL={"mu":[0.7300830347415551,0.29777777777777775,0.6163888888888889,0.7091666666666666,0.6876388888888889,0.4637306286436944,0.22972222222222222,0.5644444444444444],"sd":[0.7228660781371128,0.4572812841561594,0.48626497564929544,0.45414678855581,0.4323305482291285,0.28672846317134765,0.4206541606111916,0.4958295206825093],"weights":[0.4137528832169874,0.31601804914502823,-0.22236203051041983,-0.17139953358067897,-0.4158858819185446,-0.10431548324185823,0.32776263349889767,0.10816740798380364],"intercept":-1.486142939123083,"metrics_test":{"auc":0.706,"ap":0.416,"brier":0.149,"brier_baseline":0.166,"base_rate":0.211,"n_test":1200},"calibration":[{"bin":0,"n":226,"pred":0.076,"obs":0.075},{"bin":0.1,"n":476,"pred":0.149,"obs":0.158},{"bin":0.2,"n":246,"pred":0.24,"obs":0.203},{"bin":0.3,"n":138,"pred":0.343,"obs":0.377},{"bin":0.4,"n":61,"pred":0.447,"obs":0.459},{"bin":0.5,"n":34,"pred":0.542,"obs":0.588},{"bin":0.6,"n":15,"pred":0.629,"obs":0.4}],"slices":{"cat":{"n":638,"auc":0.706,"base_rate":0.213},"dog":{"n":562,"auc":0.703,"base_rate":0.206},"senior_age>6":{"n":74,"auc":0.704,"base_rate":0.365},"health_issue":{"n":258,"auc":0.697,"base_rate":0.295}},"model_version":"long-wait-v0-synthetic"};
-const IMG=n=>`img/${n}.svg`;
+const IMG=n=>`img/${n}.jpg`;
 const SEED=()=>({
  animals:[
   {id:"a1",name:"Miso",species:"cat",age:9,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:1,desc:18,health:true,wait:96,status:"shelter",region:"Kuala Lumpur",need:"Foster kit — food, litter, senior check",target:180,raised:65,img:IMG("miso"),story:"Senior cat, gentle, overlooked because her profile has one blurry photo."},
@@ -68,7 +68,7 @@ function sanitize(raw){
    wait:_int(a.wait,0,0,999),status:_one(a.status,["shelter","foster","clinic","colony"],"shelter"),
    region:_str(a.region,"Kuala Lumpur",60),need:_str(a.need,"Foster kit + first vet check",120),
    target,raised:_int(a.raised,0,0,target),
-   img:typeof a.img==="string"&&/^img\/[\w.-]+$/.test(a.img)?a.img:IMG(species==="cat"?"miso":"barkley"),
+   img:typeof a.img==="string"&&/^img\/[\w.-]+$/.test(a.img)?a.img.replace(/\.svg$/,".jpg"):IMG(species==="cat"?"miso":"barkley"),
    placeholder:a.placeholder===true,
    story:_str(a.story,"Fresh intake — profile built from shelter input.",300)}});
  if(!animals.length)animals=seed.animals;
@@ -199,7 +199,7 @@ function strip(){
  $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestone${awaiting===1?"":"s"} awaiting receipt${awaiting===1?"":"s"}</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
 }
 function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${Math.min(i,8)*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p} of 100, ${t}">
- <span class="qnum">${i+1}</span><img src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.svg'">
+ <span class="qnum">${i+1}</span><img src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
  <span class="qmeta"><strong>${esc(a.name)} · ${esc(a.species)}, ${ageLabel(a)}</strong><small>${esc(reasons(a))}</small><small>${esc(a.need)}</small></span>
  <span><span class="score flap">${p}</span><br><span class="tag ${c}">${t}</span></span></button>`}
 function queueCol(title,list){const rows=list||queue();return `<section class="col-queue"><p class="label">${title||"Dispatch queue — Long-Wait Risk priority"}</p><div class="queue">${rows.length?rows.map(qrow).join(""):'<p class="muted">No animals in this list right now.</p>'}</div>
@@ -207,8 +207,8 @@ function queueCol(title,list){const rows=list||queue();return `<section class="c
 function subject(a){const p=priority(a),[t,c]=label(p);
  const pct=Math.min(100,Math.max(0,Math.round(a.raised/Math.max(a.target,1)*100)));
  return `<section class="panel col-subject">
- <img class="hero-img" src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)} in ${esc(a.region)}" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.svg'">
- ${a.placeholder||a.photos===0?'<p style="margin:8px 0 0"><span class="tag watch">Placeholder illustration — no real photo yet</span></p>':""}
+ <img class="hero-img" src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)} in ${esc(a.region)}" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
+ <p style="margin:8px 0 0"><span class="tag watch">${a.placeholder||a.photos===0?"Representative demo photo — shelter photo pending":"Representative demo photo"}</span></p>
  <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;margin-top:12px">
   <div><h2 class="disp" style="font-size:28px;margin:0">${esc(a.name)}</h2>
   <div class="muted">${esc(a.species)} · ${ageLabel(a)} · ${esc(a.size)} · ${esc(a.status)} · ${esc(a.region)} · waiting ${a.wait} days</div></div>
@@ -398,7 +398,7 @@ const SCREENS={
   <h3>Story Studio — ${esc(a.name)}</h3>
   <div class="field"><label for="posterAnimal">Poster animal</label>
   <select id="posterAnimal">${S.animals.map(x=>`<option value="${x.id}" ${x.id===a.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
-  <div class="poster"><img src="${esc(a.img)}" alt="${esc(a.name)} adoption poster" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.svg'">
+  <div class="poster"><img src="${esc(a.img)}" alt="${esc(a.name)} adoption poster" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
    <div class="pbody"><div class="pname">${esc(a.name).toUpperCase()}</div>
    <p>${a.wait} DAYS WAITING · ${ageLabel(a).toUpperCase()} · ${esc(a.need)}</p>
    <p class="muted">${esc(a.story)}</p>
@@ -461,7 +461,7 @@ const SCREENS={
     <div class="field"><label for="fRegion">Region</label><input id="fRegion" maxlength="60" value="Kuala Lumpur" required></div>
     <div class="field"><label for="fTarget">Campaign target (RM, demo)</label><input id="fTarget" type="number" min="10" max="5000" step="5" value="150" required></div></div>
    <div class="field"><label for="fNeed">Concrete need</label><input id="fNeed" maxlength="120" value="Foster kit + first vet check" required></div>
-   <p class="small muted">Photo: a labelled species placeholder illustration is shown until the shelter uploads a real photo — never another animal's photo presented as this one.</p>
+   <p class="small muted">Photo: fictional demo profiles use representative Pexels photographs (see img/CREDITS.md), clearly labelled in the profile; production must use shelter-supplied photos of the actual animal.</p>
    <div class="chips">
     <label class="chip"><input type="checkbox" id="fSter"> Sterilised</label>
     <label class="chip"><input type="checkbox" id="fVacc" checked> Vaccinated</label>
@@ -602,7 +602,7 @@ function bind(){
    health:$("#fHealth").checked,wait:+$("#fWait").value,status:$("#fStatus").value,
    region:$("#fRegion").value.trim(),need:$("#fNeed").value.trim(),target:+$("#fTarget").value,raised:0,
    img:IMG($("#fSpecies").value==="cat"?"miso":"barkley"),placeholder:true,
-   story:"Fresh intake — placeholder illustration, no real photo yet."});
+   story:"Fresh intake — representative demo photo, shelter photo pending."});
   const formError=a=>{
    if(!a.name)return "Name is required.";
    if(S.animals.some(x=>x.name.toLowerCase()===a.name.toLowerCase()))
@@ -656,7 +656,7 @@ function bind(){
     desc:Math.min(500,Math.round(+p[6])),health:false,wait:Math.round(+p[4]),
     status:"shelter",region:"Kuala Lumpur",need:"Foster kit + first vet check",target:150,raised:0,
     img:IMG(species==="cat"?"miso":"barkley"),placeholder:true,
-    story:"Imported from CSV — placeholder illustration; sterilisation and vaccination not yet confirmed."});
+    story:"Imported from CSV — representative demo photo; sterilisation and vaccination not yet confirmed."});
    ok++});
   save();
   $("#csvOut").innerHTML=`Imported ${ok} animal${ok===1?"":"s"}.`

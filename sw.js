@@ -1,13 +1,13 @@
 "use strict";
 /* PawLoop OS service worker — offline app shell. Bump VERSION on each deploy. */
-const VERSION = "pawloop-v5";
+const VERSION = "pawloop-v7";
 const CORE = [
-  ".", "index.html", "styles.css", "app.js", "manifest.webmanifest",
+  ".", "index.html", "styles.css", "motion.css", "app.js", "motion.js", "manifest.webmanifest",
   "fonts/spacegrotesk-var.woff2", "fonts/ibmplexsans-var.woff2",
   "fonts/ibmplexmono-400.woff2", "fonts/ibmplexmono-600.woff2",
   "icons/icon-192.png", "icons/icon-512.png",
-  "img/miso.svg", "img/barkley.svg", "img/pipit.svg", "img/rocky.svg",
-  "img/luna.svg", "img/kopi.svg", "img/siti.svg", "img/milo.svg"
+  "img/miso.jpg", "img/barkley.jpg", "img/pipit.jpg", "img/rocky.jpg",
+  "img/luna.jpg", "img/kopi.jpg", "img/siti.jpg", "img/milo.jpg"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
