@@ -2093,3 +2093,9 @@ html[data-theme=dark] #screen[data-screen=add] .chip input[type=checkbox]{accent
 .grp-label{font-size:11.5px}
 #rail kbd{font-size:11.5px}
 .cal-summary small{font-size:12px}
+/* r61: kotak Foster placement due date page Add kebesaran (Junes 06:17).
+   Input date bawaan browser lebih tinggi (47px) dari field lain
+   (43-45px) dan lebar penuh kolom untuk isi tanggal pendek.
+   Samakan tinggi semua field 45px, kotak date dibatasi 240px. */
+#screen[data-screen=add] .field input,#screen[data-screen=add] .field select{height:45px;box-sizing:border-box}
+#screen[data-screen=add] #fFosterDue{max-width:240px;font:inherit}
