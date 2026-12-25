@@ -148,3 +148,16 @@ gate is Persona identity verification by Junes.
 ## Judging-criteria evidence (r40)
 
 Evidence page now maps all five PetFinder criteria to proof: official slice audit, live decision-impact counts, and a margin calculator whose default matches docs/WRITEUP.md (RM975 gross, about RM62 fees, about RM913 net before human support). Final writeup: docs/WRITEUP.md. Video script: docs/VIDEO-SCRIPT.md.
+
+## Judging-criteria evidence (r50)
+
+Evidence page deepened per criterion: decision value (expected long-waiters
+in the top-3 promotion slots vs random 3, funding gap, labelled impact
+scenario slider), Brier skill vs base rate (HGB 0.097 vs logistic 0.072),
+exact-model lever deltas for the queue head (all 109 trees re-run per lever,
+signed, association not causation), input-coverage table (collected vs
+median/mode-imputed vs rule-based), downloadable evidence pack JSON, and a
+margin calculator extended with human-support cost, fee drag, break-even
+donors and halve/double sensitivity. Writeup expanded with decision value,
+viability/rollout and risks/safeguards; video script mapped shot-by-shot to
+the five criteria with a recording checklist.

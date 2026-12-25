@@ -37,3 +37,63 @@ Default conservative scenario, labelled as assumption rather than traction: 20 d
 Profiles and photos in the submission are fictional and representative, labelled in the interface. Production needs shelter-supplied photos, verified organisations, a licensed provider, multi-tenant accounts and field validation with real outcomes. The public notebook, final video and identity gate remain submission steps, not claimed as finished here.
 
 What already works end to end: add a fresh animal with no login, watch Long-Wait Risk, priority, foster weeks, kit cost, donor rank and ask change, fund a concrete need, and trace the simulated ringgit through one ledger at near-zero operating cost, with model limits printed beside the score.
+
+## Decision value, not just a score
+
+AUC alone does not feed an animal. The Evidence page therefore converts the
+model into the decision a shelter actually makes each morning: which three animals get today's promotion slots. It sums exact model risk over the top three (expected long-waiters reached), compares it with three random picks, and shows their funding gap. A labelled scenario slider then states the assumption plainly:
+if promotion, foster placement and a funded need together prevent a chosen
+share of expected long waits, how many animals are spared one. Scenario arithmetic, to be replaced by field outcomes, never a measured effect. Probability quality is reported the same way: Brier skill
+against always predicting the 49.73% base rate is 0.097 for the HGB model
+versus 0.072 for logistic regression, so the calibrated probabilities carry
+signal beyond rank order.
+
+Explainability is local and exact. For the animal at the head of the queue,
+the app re-runs all 109 exported trees with one field changed at a time —
+six good photos, a full profile, sterilised, vaccinated, health resolved —
+and prints the signed change in percentage points. These are associations
+from historical listings, not causal promises; a lever that raises predicted
+risk is displayed, not hidden, because hiding it would teach shelters to
+trust a story the data does not support. Input coverage is tabled beside the
+deltas: which fields the profile collects, which take the exported training
+median or mode, and which scores are transparent rules rather than ML.
+
+## Viability and rollout
+
+The payer map is deliberately plural so no single stream carries the
+shelter: one-off and monthly donors fund concrete needs, sponsors fund
+foster kits, TNR vouchers and matching pools, CSR sponsors fund the quest
+pool, owners pay for Premium Pet Passport with part allocated to shelters,
+and shelters may pay for premium Story Studio tools. Production money moves
+from a licensed provider directly to a verified shelter, rescuer, partner
+clinic or shelter-approved foster, released against milestones and receipts;
+PawLoop records status and evidence and never holds funds, which keeps the
+platform out of client-money custody and gives donors the same ledger the
+shelter sees.
+
+Rollout is staged so trust is earned before scale: first, one shelter runs
+the queue and ledger with simulated money while staff confirm that ranking,
+asks and receipts match their real workflow; second, the licensed provider
+and organisation verification switch on for that shelter, with receipt
+moderation hours measured against the margin calculator; third, outcomes —
+days to adoption, foster placement, funded-need completion — are logged per
+animal so the impact scenario slider is replaced by observed prevention
+rates and the model is recalibrated on field data. Success is defined before
+launch: promotion slots reaching expected long-waiters at the rate the
+Evidence page predicts, receipt confirmation inside the milestone window,
+and net funds per 1,000 users staying positive after measured support hours.
+
+## Risks and safeguards
+
+Historical listings encode adopter bias; the model could quietly steer effort
+away from a group if a slice collapsed, so slice AUCs are audited and printed,
+risk only ever raises promotion priority, and a shelter override with a
+recorded reason always wins. Colony locations stay at region level, never
+exact coordinates. CareSplit estimates are ranges for fundraising, never a
+diagnosis, and a vet decides treatment. Quest rewards release only after
+trust scoring and rate limits, because engagement money invites farming.
+Receipts gate milestone release, so a funded need cannot silently become
+general cash. Every number a judge sees can be downloaded as an evidence
+pack — official metrics, slice audit, live queue risks with lever deltas,
+decision-value arithmetic and the current margin scenario — and reproduced
+offline from the repository.

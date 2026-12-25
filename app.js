@@ -148,7 +148,8 @@ const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/,"").replace(/_/g,
 const _recent={};
 const guardOnce=key=>{const now=Date.now();
  if(_recent[key]&&now-_recent[key]<800)return false;_recent[key]=now;return true};
-let costCalc={donors:20,gift:35,premium:5,sponsor:210,feePct:3,feeFixed:1.3};
+let costCalc={donors:20,gift:35,premium:5,sponsor:210,support:0,feePct:3,feeFixed:1.3};
+let impactCut=20;
 const OFFICIAL={auc:0.6790,ap:0.6726,brier:0.2258,logistic:{auc:0.6541,ap:0.6483,brier:0.2319},n:14993,positive:0.4973,groups:5595,notebook:"https://www.kaggle.com/code/vexorhq/notebookcea07ef92a/edit",importance:[["age × quantity",0.0301],["Breed1",0.0264],["Sterilized",0.0119],["photo label score",0.0112],["Age",0.0076],["Gender",0.0072],["photos per quantity",0.0069],["FurLength",0.0060]]};
 /* ---- Long-Wait Risk model (same coefficients as notebook/train script) ---- */
 function features(a){return [Math.min(a.age,12)/3,a.size==="large"?1:0,a.sterilized?1:0,a.vaccinated?1:0,a.photos/4,a.desc/100,a.health?1:0,a.species==="cat"?1:0]}
@@ -911,6 +912,32 @@ const SCREENS={
    <div><p class="label">Ledger proof rows</p><div class="big">${S.ledger.length}</div></div></div>
   <p class="small muted">Every fund, foster decision, voucher, quest unlock and scenario change writes a ledger row with evidence status, so the model decision and the money trail can be audited together. Simulated money only until a licensed provider is connected.</p>
   <p class="small muted">Risk raises promotion priority only — vulnerable animals are pushed up, never hidden or deprioritised for funding. Counterfactual lever deltas live in the Scenario Lab.</p>
+  <h3>Decision value — why ranking beats guessing (live registry)</h3>
+  ${(()=>{const q=queue(),top=q.slice(0,3),expTop=top.reduce((t,a)=>t+risk(a),0),
+    mean=q.length?q.reduce((t,a)=>t+risk(a),0)/q.length:0,expRand=3*mean,
+    gap=top.reduce((t,a)=>t+leftOf(a),0);
+   return `<div class="grid3">
+   <div><p class="label">Expected long-waiters in top 3</p><div class="big">${expTop.toFixed(2)}</div><p class="muted">sum of exact model risk for ${top.map(a=>esc(a.name)).join(", ")||"—"}</p></div>
+   <div><p class="label">Random 3 would reach</p><div class="big">${expRand.toFixed(2)}</div><p class="muted">${expRand?((expTop/expRand).toFixed(2)+"× the expected long-waiters per promotion slot"):"—"}</p></div>
+   <div><p class="label">Funding gap, top 3</p><div class="big">${rm(gap)}</div><p class="muted">concrete needs a donor can close today</p></div></div>
+   <div class="field"><label for="impactCut">Impact scenario — share of expected long waits prevented by promotion + foster + funded need: <strong id="impactCut-v">${impactCut}%</strong></label>
+   <input type="range" id="impactCut" min="0" max="50" step="5" value="${impactCut}"></div>
+   <div class="kv"><span>Animals spared a long wait, top-3 push (scenario, not a promise)</span><strong class="mono" id="impactSaved">${(expTop*impactCut/100).toFixed(2)}</strong></div>
+   <p class="small muted">Scenario arithmetic on live model risk, labelled as an assumption to be replaced by field outcomes. Brier skill vs always predicting the base rate: HGB ${(1-OFFICIAL.brier/(OFFICIAL.positive*(1-OFFICIAL.positive))).toFixed(3)} vs logistic ${(1-OFFICIAL.logistic.brier/(OFFICIAL.positive*(1-OFFICIAL.positive))).toFixed(3)} — the probabilities carry real signal, not just rank order.</p>`})()}
+  <h3>Why this animal ranks here — exact-model lever deltas</h3>
+  ${(()=>{const a=queue()[0];if(!a)return '<p class="muted">No animals in the registry.</p>';
+   return `<p class="small muted">${esc(a.name)} · Long-Wait Risk ${Math.round(risk(a)*100)}% · priority ${priority(a)}. Each bar re-runs all 109 exported trees with one field changed. Association from historical listings, not a causal guarantee — a lever that raises risk is shown honestly, never hidden.</p>
+   ${explainDeltas(a).map(d=>`<div class="dist-row"><span>${esc(d.label)}</span><span class="dist-bar"><i style="width:${Math.min(100,Math.abs(d.delta)*400)}%"></i></span><strong style="white-space:nowrap">${d.delta>0?"+":""}${(d.delta*100).toFixed(1)} pp</strong></div>`).join("")}`})()}
+  <h3>Input coverage — collected vs imputed, nothing hidden</h3>
+  <div class="table-wrap" tabindex="0" aria-label="Input coverage table, scrollable"><table>
+  <thead><tr><th scope="col">Group</th><th scope="col">Source in this app</th><th scope="col">Judge check</th></tr></thead>
+  <tbody>
+  <tr><td>Species, age, sex, size, sterilised, vaccinated, health, photos, story words + keywords</td><td>Collected per animal; Add form rescores live</td><td>Add a fresh animal, watch risk move</td></tr>
+  <tr><td>Breed, colour, state, sentiment, photo metadata</td><td>Exported training median/mode, same imputation as the notebook</td><td>Labelled here and in the writeup</td></tr>
+  <tr><td>Medical urgency, foster deadline, colony surge, donor fit, quest trust</td><td>Transparent rules, never presented as ML</td><td>Weights visible in allocator strategies</td></tr>
+  </tbody></table></div>
+  <p><button class="btn" id="evidencePackBtn">Download evidence pack (JSON)</button></p>
+  <p class="small muted">The pack contains official metrics, slice audit, live queue risks, decision-value arithmetic and the current margin scenario — the numbers on this page, reproducible offline.</p>
   <p class="small muted">Pipeline: official starter train.csv 14,993×24, sentiment coverage 96.3%, photo metadata 97.7%, GroupKFold RescuerID, Platt calibration. No competition data redistributed. Final submission still needs public notebook, writeup, video and Persona gate.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Local database","RM0 (browser)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
@@ -919,11 +946,15 @@ const SCREENS={
   <div class="kv"><span>Premium 5 × RM13 + sponsor pool RM210</span><strong class="mono">RM275</strong></div>
   <div class="kv"><span>Hosting + inference</span><strong class="mono">RM0</strong></div>
   <h3>Margin calculator — move the assumptions</h3>
-  ${[["donors","Donors per 1,000 users",0,60,1],["gift","Average gift (RM)",5,120,5],["premium","Premium subscribers per 1,000",0,40,1],["sponsor","Sponsor pool (RM)",0,600,10]].map(r=>`<div class="field"><label for="cost-${r[0]}">${r[1]}: <strong id="cost-${r[0]}-v">${costCalc[r[0]]}</strong></label><input type="range" id="cost-${r[0]}" data-cost="${r[0]}" min="${r[2]}" max="${r[3]}" step="${r[4]}" value="${costCalc[r[0]]}"></div>`).join("")}
+  ${[["donors","Donors per 1,000 users",0,60,1],["gift","Average gift (RM)",5,120,5],["premium","Premium subscribers per 1,000",0,40,1],["sponsor","Sponsor pool (RM)",0,600,10],["support","Human support + moderation (RM)",0,900,10]].map(r=>`<div class="field"><label for="cost-${r[0]}">${r[1]}: <strong id="cost-${r[0]}-v">${costCalc[r[0]]}</strong></label><input type="range" id="cost-${r[0]}" data-cost="${r[0]}" min="${r[2]}" max="${r[3]}" step="${r[4]}" value="${costCalc[r[0]]}"></div>`).join("")}
   <div class="kv"><span>Gross funds / 1,000 users</span><strong class="mono" id="costGross"></strong></div>
   <div class="kv"><span>Illustrative provider fees (3% + RM1.30)</span><strong class="mono" id="costFees"></strong></div>
   <div class="kv"><span>Net before human support</span><strong class="mono" id="costNet"></strong></div>
   <div class="kv"><span>Hosting + inference / 1,000 users</span><strong class="mono">RM0</strong></div>
+  <div class="kv"><span>Net after human support</span><strong class="mono" id="costNetSupport"></strong></div>
+  <div class="kv"><span>Fee drag on gross</span><strong class="mono" id="costFeeDrag"></strong></div>
+  <div class="kv"><span>Break-even donors at this support level</span><strong class="mono" id="costBreakEven"></strong></div>
+  <div class="kv"><span>Sensitivity: net if donors halve / double</span><strong class="mono" id="costSensitivity"></strong></div>
   <p class="small muted">Default matches the writeup scenario exactly: 20 donors × RM35 + 5 premium × RM13 + RM210 sponsor = RM975 gross, about RM62 fees, about RM913 net before human support and moderation.</p>
   <p class="small muted">Assumptions, not traction. Margin stays positive because the model runs in the browser.</p></aside></div>`},
  add(){return `<div class="cols2"><section class="panel"><h2>Add an animal — fresh input, live score</h2>
@@ -1029,10 +1060,40 @@ const SCREENS={
   </div></section>`}
 };
 function bind(){
- const costOut=()=>{const gross=costCalc.donors*costCalc.gift+costCalc.premium*13+costCalc.sponsor;
+ const costOut=()=>{const netOf=d=>{const g=d*costCalc.gift+costCalc.premium*13+costCalc.sponsor;
+   return g-(g*costCalc.feePct/100+(d+costCalc.premium)*costCalc.feeFixed)};
+  const gross=costCalc.donors*costCalc.gift+costCalc.premium*13+costCalc.sponsor;
   const fees=gross*costCalc.feePct/100+(costCalc.donors+costCalc.premium)*costCalc.feeFixed;
   const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
-  set("#costGross",rm(Math.round(gross)));set("#costFees",rm(Math.round(fees)));set("#costNet",rm(Math.round(gross-fees)))};
+  set("#costGross",rm(Math.round(gross)));set("#costFees",rm(Math.round(fees)));set("#costNet",rm(Math.round(gross-fees)));
+  set("#costNetSupport",rm(Math.round(gross-fees-costCalc.support)));
+  set("#costFeeDrag",gross?(fees/gross*100).toFixed(1)+"%":"—");
+  const perDonor=costCalc.gift*(1-costCalc.feePct/100)-costCalc.feeFixed;
+  const need=costCalc.support-netOf(0);
+  set("#costBreakEven",need<=0?"0 — already covered":perDonor>0?Math.ceil(need/perDonor)+" donors":"never at this gift");
+  set("#costSensitivity",rm(Math.round(netOf(Math.floor(costCalc.donors/2)))-costCalc.support)+" / "+rm(Math.round(netOf(costCalc.donors*2)-costCalc.support)))};
+ const ic=$("#impactCut");if(ic)ic.oninput=()=>{impactCut=+ic.value;
+  const v=$("#impactCut-v");if(v)v.textContent=impactCut+"%";
+  const top=queue().slice(0,3),expTop=top.reduce((t,a)=>t+risk(a),0);
+  const el=$("#impactSaved");if(el)el.textContent=(expTop*impactCut/100).toFixed(2)};
+ const ep=$("#evidencePackBtn");if(ep)ep.onclick=()=>{
+  const q=queue(),top=q.slice(0,3),expTop=top.reduce((t,a)=>t+risk(a),0),
+   mean=q.length?q.reduce((t,a)=>t+risk(a),0)/q.length:0;
+  const pack={generated:new Date().toISOString(),model:"Long-Wait Risk, exact exported 109-tree HGB, Platt-calibrated",
+   target:"AdoptionSpeed>=3 (waiting over ~30 days)",official_oof:{auc:OFFICIAL.auc,ap:OFFICIAL.ap,brier:OFFICIAL.brier,
+   logistic:OFFICIAL.logistic,n:OFFICIAL.n,positive_rate:OFFICIAL.positive,rescuer_groups:OFFICIAL.groups,
+   brier_skill_hgb:+(1-OFFICIAL.brier/(OFFICIAL.positive*(1-OFFICIAL.positive))).toFixed(4),
+   validation:"5-fold GroupKFold by RescuerID, inner group split for Platt calibration"},
+   slices:[["Dog",8132,0.6799],["Cat",6861,0.6691],["Male",5536,0.6765],["Female",7277,0.6812],["Mixed/unknown",2180,0.6719]],
+   live_queue:q.map(a=>({name:a.name,risk:+risk(a).toFixed(4),priority:priority(a),wait_days:a.wait,
+    funding_gap_rm:leftOf(a),lever_deltas_pp:explainDeltas(a).map(d=>({lever:d.label,delta_pp:+(d.delta*100).toFixed(2)}))})),
+   decision_value:{expected_long_waiters_top3:+expTop.toFixed(3),random3:+(3*mean).toFixed(3),
+    impact_scenario_pct:impactCut,animals_spared_scenario:+(expTop*impactCut/100).toFixed(3)},
+   margin_scenario_per_1000_users:{...costCalc,hosting_inference_rm:0},
+   limits:"Fictional profiles/photos, simulated money, breed/colour/state/sentiment/photo-metadata imputed at training median/mode; official calibration bins not yet exported."};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(pack,null,1)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=u;a.download="pawloop-evidence-pack.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);toast("Evidence pack downloaded.")};
  document.querySelectorAll("[data-cost]").forEach(inp=>inp.oninput=()=>{
   costCalc[inp.dataset.cost]=+inp.value;
   const v=$("#cost-"+inp.dataset.cost+"-v");if(v)v.textContent=inp.value;costOut()});
