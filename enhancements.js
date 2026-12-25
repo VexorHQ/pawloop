@@ -49,7 +49,7 @@ const io=("IntersectionObserver" in window&&!reduce.matches)?new IntersectionObs
 
 function enhance(root){
   if(!root) return;
-  const groups=[".panel",".qrow",".kv",".chip","tbody tr",".grid2>*",".grid3>*",".notice",".poster",".field"];
+  const groups=[".panel",".qrow",".kv",".chip","tbody tr",".grid2>*",".grid3>*",".notice",".poster",".field",".cal-cell",".dl-row"];
   let i=0;
   $$(groups.join(","),root).forEach(el=>{
     if(el.dataset.motion) return; el.dataset.motion="1";

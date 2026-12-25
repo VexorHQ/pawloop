@@ -3,16 +3,30 @@
    Long-Wait Risk coefficients from train_model.py (SYNTHETIC data, labelled). */
 const MODEL={"mu":[0.7300830347415551,0.29777777777777775,0.6163888888888889,0.7091666666666666,0.6876388888888889,0.4637306286436944,0.22972222222222222,0.5644444444444444],"sd":[0.7228660781371128,0.4572812841561594,0.48626497564929544,0.45414678855581,0.4323305482291285,0.28672846317134765,0.4206541606111916,0.4958295206825093],"weights":[0.4137528832169874,0.31601804914502823,-0.22236203051041983,-0.17139953358067897,-0.4158858819185446,-0.10431548324185823,0.32776263349889767,0.10816740798380364],"intercept":-1.486142939123083,"metrics_test":{"auc":0.706,"ap":0.416,"brier":0.149,"brier_baseline":0.166,"base_rate":0.211,"n_test":1200},"calibration":[{"bin":0,"n":226,"pred":0.076,"obs":0.075},{"bin":0.1,"n":476,"pred":0.149,"obs":0.158},{"bin":0.2,"n":246,"pred":0.24,"obs":0.203},{"bin":0.3,"n":138,"pred":0.343,"obs":0.377},{"bin":0.4,"n":61,"pred":0.447,"obs":0.459},{"bin":0.5,"n":34,"pred":0.542,"obs":0.588},{"bin":0.6,"n":15,"pred":0.629,"obs":0.4}],"slices":{"cat":{"n":638,"auc":0.706,"base_rate":0.213},"dog":{"n":562,"auc":0.703,"base_rate":0.206},"senior_age>6":{"n":74,"auc":0.704,"base_rate":0.365},"health_issue":{"n":258,"auc":0.697,"base_rate":0.295}},"model_version":"long-wait-v0-synthetic"};
 const IMG=n=>`img/${n}.jpg`;
+/* ---- real calendar dates (round 12): foster deadlines are dates, not
+   static day counts — they count down by themselves every midnight. ---- */
+const _mid=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const todayISO=()=>{const d=_mid(new Date());
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const addDaysISO=(iso,n)=>{const d=_mid(new Date(iso+"T12:00:00"));d.setDate(d.getDate()+n);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dueIn=n=>addDaysISO(todayISO(),n);
+const _isoOk=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v+"T12:00:00"));
+const daysUntil=iso=>Math.round((_mid(new Date(iso+"T12:00:00"))-_mid(new Date()))/864e5);
+const fmtDate=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",
+ {weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const fmtShort=iso=>new Date(iso+"T12:00:00").toLocaleDateString("en-GB",
+ {day:"numeric",month:"short"});
 const SEED=()=>({
  animals:[
-  {id:"a1",name:"Miso",species:"cat",age:9,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:1,desc:18,health:true,wait:96,med:"medium",fosterBy:3,status:"shelter",region:"Kuala Lumpur",need:"Foster kit — food, litter, senior check",target:180,raised:65,img:IMG("miso"),story:"Senior cat, gentle, overlooked because her profile has one blurry photo."},
-  {id:"a2",name:"Barkley",species:"dog",age:4,size:"large",sex:"male",sterilized:false,vaccinated:true,photos:2,desc:30,health:false,wait:74,med:"low",fosterBy:5,status:"shelter",region:"Petaling Jaya",need:"Sterilisation + foster kit",target:240,raised:90,img:IMG("barkley"),story:"Big friendly dog who needs a yard and a routine."},
-  {id:"a3",name:"Pipit",species:"cat",age:0.4,size:"small",sex:"female",sterilized:false,vaccinated:false,photos:5,desc:80,health:false,wait:12,med:"medium",fosterBy:14,status:"foster",region:"Kuala Lumpur",need:"Vaccine course",target:90,raised:70,img:IMG("pipit"),story:"Kitten found near a market, now eating well in foster care."},
-  {id:"a4",name:"Rocky",species:"dog",age:7,size:"large",sex:"male",sterilized:true,vaccinated:true,photos:1,desc:12,health:true,wait:121,med:"high",fosterBy:2,status:"clinic",region:"Shah Alam",need:"Dental treatment, part 2 of 3",target:420,raised:180,img:IMG("rocky"),story:"Senior dog recovering well; dental bill is split into three milestones."},
-  {id:"a5",name:"Luna",species:"cat",age:2,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:6,desc:95,health:false,wait:20,med:"none",fosterBy:21,status:"shelter",region:"Subang Jaya",need:"Adoption showcase boost",target:60,raised:45,img:IMG("luna"),story:"Confident young cat, ready for a home with a window seat."},
-  {id:"a6",name:"Kopi",species:"dog",age:1.5,size:"medium",sex:"male",sterilized:false,vaccinated:false,photos:0,desc:8,health:false,wait:58,med:"high",fosterBy:7,status:"colony",region:"Klang",need:"Neuter voucher + first vaccines (overdue)",target:150,raised:20,img:IMG("kopi"),story:"Street dog fed by a colony caretaker; no profile photos yet."},
-  {id:"a7",name:"Siti",species:"cat",age:5,size:"small",sex:"female",sterilized:false,vaccinated:true,photos:3,desc:40,health:true,wait:67,med:"medium",fosterBy:1,status:"colony",region:"Klang",need:"TNR voucher + recovery boarding",target:130,raised:55,img:IMG("siti"),story:"Colony mother; sterilising her prevents the next litter."},
-  {id:"a8",name:"Milo",species:"dog",age:0.8,size:"medium",sex:"male",sterilized:false,vaccinated:true,photos:4,desc:60,health:false,wait:9,med:"low",fosterBy:10,status:"foster",region:"Petaling Jaya",need:"Puppy food for 4 weeks",target:110,raised:95,img:IMG("milo"),story:"Puppy in foster care, learning stairs and people."}
+  {id:"a1",name:"Miso",species:"cat",age:9,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:1,desc:18,health:true,wait:96,med:"medium",fosterDue:dueIn(3),status:"shelter",region:"Kuala Lumpur",need:"Foster kit — food, litter, senior check",target:180,raised:65,img:IMG("miso"),story:"Senior cat, gentle, overlooked because her profile has one blurry photo."},
+  {id:"a2",name:"Barkley",species:"dog",age:4,size:"large",sex:"male",sterilized:false,vaccinated:true,photos:2,desc:30,health:false,wait:74,med:"low",fosterDue:dueIn(5),status:"shelter",region:"Petaling Jaya",need:"Sterilisation + foster kit",target:240,raised:90,img:IMG("barkley"),story:"Big friendly dog who needs a yard and a routine."},
+  {id:"a3",name:"Pipit",species:"cat",age:0.4,size:"small",sex:"female",sterilized:false,vaccinated:false,photos:5,desc:80,health:false,wait:12,med:"medium",fosterDue:dueIn(14),status:"foster",region:"Kuala Lumpur",need:"Vaccine course",target:90,raised:70,img:IMG("pipit"),story:"Kitten found near a market, now eating well in foster care."},
+  {id:"a4",name:"Rocky",species:"dog",age:7,size:"large",sex:"male",sterilized:true,vaccinated:true,photos:1,desc:12,health:true,wait:121,med:"high",fosterDue:dueIn(2),status:"clinic",region:"Shah Alam",need:"Dental treatment, part 2 of 3",target:420,raised:180,img:IMG("rocky"),story:"Senior dog recovering well; dental bill is split into three milestones."},
+  {id:"a5",name:"Luna",species:"cat",age:2,size:"small",sex:"female",sterilized:true,vaccinated:true,photos:6,desc:95,health:false,wait:20,med:"none",fosterDue:dueIn(21),status:"shelter",region:"Subang Jaya",need:"Adoption showcase boost",target:60,raised:45,img:IMG("luna"),story:"Confident young cat, ready for a home with a window seat."},
+  {id:"a6",name:"Kopi",species:"dog",age:1.5,size:"medium",sex:"male",sterilized:false,vaccinated:false,photos:0,desc:8,health:false,wait:58,med:"high",fosterDue:dueIn(7),status:"colony",region:"Klang",need:"Neuter voucher + first vaccines (overdue)",target:150,raised:20,img:IMG("kopi"),story:"Street dog fed by a colony caretaker; no profile photos yet."},
+  {id:"a7",name:"Siti",species:"cat",age:5,size:"small",sex:"female",sterilized:false,vaccinated:true,photos:3,desc:40,health:true,wait:67,med:"medium",fosterDue:dueIn(1),status:"colony",region:"Klang",need:"TNR voucher + recovery boarding",target:130,raised:55,img:IMG("siti"),story:"Colony mother; sterilising her prevents the next litter."},
+  {id:"a8",name:"Milo",species:"dog",age:0.8,size:"medium",sex:"male",sterilized:false,vaccinated:true,photos:4,desc:60,health:false,wait:9,med:"low",fosterDue:dueIn(10),status:"foster",region:"Petaling Jaya",need:"Puppy food for 4 weeks",target:110,raised:95,img:IMG("milo"),story:"Puppy in foster care, learning stairs and people."}
  ],
  fosters:[
   {id:"f1",label:"Aina — apartment, cat-experienced",species:"cat",size:"small",exp:"experienced",weeks:8,other:true},
@@ -67,7 +81,8 @@ function sanitize(raw){
    sterilized:a.sterilized===true,vaccinated:a.vaccinated===true,
    photos:_int(a.photos,0,0,20),desc:_int(a.desc,0,0,500),health:a.health===true,
    wait:_int(a.wait,0,0,999),med:_one(a.med,["high","medium","low","none"],a.health?"medium":"none"),
-   fosterBy:a.fosterBy==null?null:_int(a.fosterBy,14,0,90),status:_one(a.status,["shelter","foster","clinic","colony"],"shelter"),
+   fosterDue:_isoOk(a.fosterDue)?a.fosterDue
+   :(a.fosterBy==null?null:dueIn(_int(a.fosterBy,14,-30,365))),status:_one(a.status,["shelter","foster","clinic","colony"],"shelter"),
    region:_str(a.region,"Kuala Lumpur",60),need:_str(a.need,"Foster kit + first vet check",120),
    target,raised:_int(a.raised,0,0,target),
    img:typeof a.img==="string"&&/^img\/[\w.-]+$/.test(a.img)?a.img.replace(/\.svg$/,".jpg"):IMG(species==="cat"?"miso":"barkley"),
@@ -126,7 +141,7 @@ const ageLabel=a=>a.age<1?Math.max(1,Math.round(a.age*12))+" months"
 const LEDGER_TYPES={donation_demo:"Donation (demo)",sponsor_pool:"Sponsor pool (demo)",
  milestone_release_demo:"Milestone release (demo)",premium_allocation:"Premium allocation (demo)",
  premium_platform:"Premium — platform share (demo)",matching:"Matching pool out (demo)",
- voucher:"TNR voucher out (demo)",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload (demo)"};
+ voucher:"TNR voucher out (demo)",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload (demo)",deadline:"Foster deadline record"};
 const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/," (demo)").replace(/_/g," ");
 const _recent={};
 const guardOnce=key=>{const now=Date.now();
@@ -203,7 +218,8 @@ function strip(){
  const awaiting=S.ledger.filter(l=>l.status==="awaiting").length;
  const medHigh=q.filter(a=>medicalSignal(a).level==="high").length;
  const dueSoon=q.filter(a=>{const f=fosterSignal(a);return f.days!=null&&f.days<=3}).length;
- $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestone${awaiting===1?"":"s"} awaiting receipt${awaiting===1?"":"s"} · ${medHigh} medical high · ${dueSoon} foster due in 3 days</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
+ const overdue=q.filter(a=>{const f=fosterSignal(a);return f.days!=null&&f.days<0}).length;
+ $("#strip").innerHTML=`<span class="dot" aria-hidden="true"></span><span>${urgent} animal${urgent===1?"":"s"} need${urgent===1?"s":""} a push today · ${rm(S.pool)} demo sponsor pool open · ${awaiting} milestone${awaiting===1?"":"s"} awaiting receipt${awaiting===1?"":"s"} · ${medHigh} medical high · ${overdue?overdue+" foster OVERDUE · ":""}${dueSoon} foster due by ${fmtShort(addDaysISO(todayISO(),3))}</span><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>`;
 }
 function qrow(a,i){const p=priority(a),[t,c]=label(p);return `<button class="qrow ${selected===a.id?"sel":""}" style="animation-delay:${Math.min(i,8)*40}ms" data-sel="${a.id}" aria-label="Queue ${i+1}: ${esc(a.name)}, priority ${p} of 100, ${t}">
  <span class="qnum">${i+1}</span><img src="${esc(a.img.replace("img/","img/thumb/"))}" alt="${esc(a.name)}, ${esc(a.status)}" loading="lazy" width="62" height="62" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
@@ -283,10 +299,13 @@ function medicalSignal(a){
   level=k.urgency;src="CareSplit case: "+k.condition}
  return {level,score:MED_SCORE[level],src}}
 function fosterSignal(a){
- if(a.fosterBy==null)return {days:null,score:0,label:"no foster deadline set"};
- const d=Math.max(0,a.fosterBy);
- const score=Math.round(100*Math.exp(-d/9));
- return {days:d,score,label:d===0?"foster placement due today":d===1?"foster placement due tomorrow":"foster placement in "+d+" days"}}
+ if(!_isoOk(a.fosterDue))return {days:null,score:0,due:null,label:"no foster deadline set"};
+ const d=daysUntil(a.fosterDue);
+ const score=Math.round(100*Math.exp(-Math.max(d,0)/9));
+ const when=d<0?Math.abs(d)+" day"+(d===-1?"":"s")+" overdue"
+  :d===0?"due today":d===1?"due tomorrow":"in "+d+" days";
+ return {days:d,score,due:a.fosterDue,
+  label:"foster placement due "+fmtDate(a.fosterDue)+" ("+when+")",when}}
 const ALLOC_STRATEGIES={
  balanced:{label:"Balanced",w:[.52,.28,.20],note:"Long-wait leads, medical and deadline can overtake."},
  medical:{label:"Medical first",w:[.34,.48,.18],note:"Vet urgency leads — treating cases jump the queue."},
@@ -317,8 +336,8 @@ function signalTags(a){
  const med=medicalSignal(a),fos=fosterSignal(a),tags=[];
  if(med.level==="high")tags.push('<span class="tag urgent">Medical: high</span>');
  else if(med.level==="medium")tags.push('<span class="tag push">Medical: medium</span>');
- if(fos.days!=null&&fos.days<=7)
-  tags.push(`<span class="tag ${fos.days<=3?"urgent deadline-pulse":"push"}">Foster in ${fos.days}d</span>`);
+ if(fos.days!=null&&fos.days<=14)
+  tags.push(`<span class="tag ${fos.days<=3?"urgent deadline-pulse":"push"}">${fos.days<0?"Foster OVERDUE "+fmtShort(fos.due):"Foster due "+fmtShort(fos.due)+" · "+fos.days+"d"}</span>`);
  return tags.length?`<span class="signal-tags">${tags.join(" ")}</span>`:""}
 function impactRibbon(){const q=queue(),gap=q.reduce((t,a)=>t+leftOf(a),0),
   funded=q.filter(a=>leftOf(a)<=0).length,urgent=q.filter(a=>priority(a)>=70).length;
@@ -329,7 +348,7 @@ function impactRibbon(){const q=queue(),gap=q.reduce((t,a)=>t+leftOf(a),0),
   <div class="kpi"><span>Animals in queue</span><b>${q.length}</b><small>${urgent} urgent push</small></div>
   <div class="kpi"><span>Open need (demo)</span><b>${rm(gap)}</b><small>across all campaigns</small></div>
   <div class="kpi"><span>Medical high</span><b>${medHigh}</b><small>vet urgency, rule signal</small></div>
-  <div class="kpi"><span>Foster due in 7 days</span><b>${due.length}</b><small>${due.length?esc(due[0].name)+" first — "+fosterSignal(due[0]).label:"no deadline pressure"}</small></div>
+  <div class="kpi"><span>Foster due by ${fmtShort(addDaysISO(todayISO(),7))}</span><b>${due.length}</b><small>${due.length?esc(due[0].name)+" first — "+esc(fosterSignal(due[0]).label):"no deadline pressure"}</small></div>
   <div class="kpi"><span>Sponsor pool (demo)</span><b>${rm(S.pool)}</b><small>${funded}/${q.length} fully funded · quests open more</small></div></div>`}
 function allocator(){const p=allocPlan(allocBudget);
  const strat=ALLOC_STRATEGIES[allocStrategy];
@@ -346,19 +365,61 @@ function allocator(){const p=allocPlan(allocBudget);
   <input type="range" id="allocRange" min="50" max="1000" step="10" value="${allocBudget}" aria-label="Allocator budget in ringgit demo"></div></div>
   <div class="alloc-stack" role="img" aria-label="Budget split: ${p.rows.map(r=>esc(r.a.name)+" "+rm(r.give)).join(", ")||"nothing allocated"}">
   ${p.rows.map((r,i)=>`<i style="width:${allocBudget?r.give/allocBudget*100:0}%;background:${segCols[i%segCols.length]}" title="${esc(r.a.name)} ${rm(r.give)} (demo)"></i>`).join("")}</div>
-  <p class="small"><strong>${rm(p.spent)} (demo)</strong> to ${p.rows.length} animal${p.rows.length===1?"":"s"} · ${p.fully} fully funded · ${p.medicalCovered} medical case${p.medicalCovered===1?"":"s"} covered · ${p.deadlineCovered} foster deadline${p.deadlineCovered===1?"":"s"} within 7 days covered · ~${p.waitCovered} wait-days${p.leftover?` · ${rm(p.leftover)} left over (queue fully covered)`:""}</p>
+  <p class="small"><strong>${rm(p.spent)} (demo)</strong> to ${p.rows.length} animal${p.rows.length===1?"":"s"} · ${p.fully} fully funded · ${p.medicalCovered} medical case${p.medicalCovered===1?"":"s"} covered · ${p.deadlineCovered} foster deadline${p.deadlineCovered===1?"":"s"} due by ${fmtShort(addDaysISO(todayISO(),7))} covered · ~${p.waitCovered} wait-days${p.leftover?` · ${rm(p.leftover)} left over (queue fully covered)`:""}</p>
   <div class="alloc-rows">${p.rows.length?p.rows.map((r,i)=>`<div class="alloc-row" style="animation-delay:${i*60}ms">
    <img src="${esc(r.a.img.replace("img/","img/thumb/"))}" alt="${esc(r.a.name)}" loading="lazy" onerror="this.onerror=null;this.src='img/${r.a.species==="cat"?"miso":"barkley"}.jpg'">
    <span><strong>${i+1}. ${esc(r.a.name)}</strong> — ${esc(r.a.need)} ${signalTags(r.a)}<br>
-   <small>alloc score <strong>${r.s.total}</strong> = priority ${r.s.parts[0]} + medical ${r.s.parts[1]} (${r.s.med.level}) + foster ${r.s.parts[2]} (${r.s.fos.days==null?"no deadline":r.s.fos.days+"d"})${r.moved>0?` · <strong class="moved-up">up ${r.moved} place${r.moved===1?"":"s"} vs priority-only</strong>`:r.moved<0?` · down ${-r.moved} vs priority-only`:" · same as priority-only"} · ${r.full?"fully funded by this plan":"partial — "+rm(leftOf(r.a)-r.give)+" still open (demo)"}</small>
+   <small>alloc score <strong>${r.s.total}</strong> = priority ${r.s.parts[0]} + medical ${r.s.parts[1]} (${r.s.med.level}) + foster ${r.s.parts[2]} (${r.s.fos.days==null?"no deadline":fmtShort(r.s.fos.due)+" · "+(r.s.fos.days<0?Math.abs(r.s.fos.days)+"d overdue":r.s.fos.days+"d left")})${r.moved>0?` · <strong class="moved-up">up ${r.moved} place${r.moved===1?"":"s"} vs priority-only</strong>`:r.moved<0?` · down ${-r.moved} vs priority-only`:" · same as priority-only"} · ${r.full?"fully funded by this plan":"partial — "+rm(leftOf(r.a)-r.give)+" still open (demo)"}</small>
    <span class="score-mix" aria-hidden="true"><i class="mix-p" style="width:${r.s.total?r.s.parts[0]/r.s.total*100:0}%"></i><i class="mix-m" style="width:${r.s.total?r.s.parts[1]/r.s.total*100:0}%"></i><i class="mix-f" style="width:${r.s.total?r.s.parts[2]/r.s.total*100:0}%"></i></span></span>
    <span class="amt">${rm(r.give)}</span></div>`).join(""):'<p>Queue fully funded — nothing to allocate.</p>'}</div>
   <p class="small alloc-legend"><span class="dot-mix mix-p"></span> priority <span class="dot-mix mix-m"></span> medical <span class="dot-mix mix-f"></span> foster deadline</p>
   <p style="margin-top:14px"><button class="btn primary" id="allocCommit" ${p.rows.length?"":"disabled"}>Commit ${esc(strat.label)} plan — ${rm(p.spent)} (demo)</button></p></section>`}
+/* ---- round 12: deadline calendar (real dates, counts down daily) ---- */
+function deadlineList(){return S.animals.filter(a=>_isoOk(a.fosterDue))
+ .map(a=>({a,f:fosterSignal(a)})).sort((x,y)=>x.f.days-y.f.days||priority(y.a)-priority(x.a))}
+function deadlineCalendar(){
+ const list=deadlineList(),overdue=list.filter(r=>r.f.days<0);
+ const cells=[];
+ for(let i=0;i<7;i++){const iso=addDaysISO(todayISO(),i);
+  const due=list.filter(r=>r.f.due===iso);
+  const d=new Date(iso+"T12:00:00");
+  cells.push(`<div class="cal-cell ${i===0?"today":""} ${due.length?"has-due":""}">
+   <span class="cal-dow">${d.toLocaleDateString("en-GB",{weekday:"short"})}</span>
+   <span class="cal-num">${d.getDate()}</span>
+   <span class="cal-mon">${d.toLocaleDateString("en-GB",{month:"short"})}</span>
+   ${due.map(r=>`<button class="cal-chip ${r.f.days<=1?"urgent-chip":""}" data-deadline-go="${r.a.id}"
+     aria-label="${esc(r.a.name)} foster placement due ${fmtDate(iso)} — open FosterBridge">
+     <img src="${esc(r.a.img.replace("img/","img/thumb/"))}" alt="" loading="lazy"
+      onerror="this.onerror=null;this.src='img/${r.a.species==="cat"?"miso":"barkley"}.jpg'">
+     <span>${esc(r.a.name)}</span></button>`).join("")||'<span class="cal-none">—</span>'}
+  </div>`)}
+ const later=list.filter(r=>r.f.days>=7);
+ return `<section class="panel deadline-cal" aria-label="Foster deadline calendar">
+  <div class="alloc-head"><div><p class="label">Foster deadline calendar — real dates</p>
+  <h2>Placements due this week</h2>
+  <p class="small">Today is <strong>${fmtDate(todayISO())}</strong>. Deadlines are calendar
+  dates: they count down by themselves at midnight, and overdue placements stay
+  pinned at the top until placed or extended — recorded in the ledger.</p></div>
+  <div class="cal-summary"><span class="big">${list.filter(r=>r.f.days<=7).length}</span>
+  <small>due within 7 days${overdue.length?" · <strong>"+overdue.length+" overdue</strong>":""}</small></div></div>
+  ${overdue.length?`<p class="notice overdue-note"><strong>Overdue:</strong>
+   ${overdue.map(r=>`<button class="btn small" data-deadline-go="${r.a.id}">${esc(r.a.name)} — due ${fmtDate(r.f.due)}, ${Math.abs(r.f.days)}d overdue</button>`).join(" ")}</p>`:""}
+  <div class="cal-grid">${cells.join("")}</div>
+  ${later.length?`<p class="small muted">Later: ${later.map(r=>esc(r.a.name)+" "+fmtShort(r.f.due)+" ("+r.f.days+"d)").join(" · ")}</p>`:""}
+ </section>`}
+function deadlineTimeline(a){
+ const list=deadlineList();
+ return `<h3>Deadline timeline</h3><div class="dl-timeline">
+ ${list.map(r=>`<button class="dl-row ${r.a.id===a.id?"sel":""} ${r.f.days<0?"overdue":r.f.days<=3?"soon":""}"
+   data-deadline-go="${r.a.id}" aria-label="${esc(r.a.name)}: ${esc(r.f.label)}">
+   <span class="dl-date"><strong>${fmtShort(r.f.due)}</strong><small>${new Date(r.f.due+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short"})}</small></span>
+   <span class="dl-bar"><i style="width:${Math.max(4,Math.min(100,100-Math.max(r.f.days,0)*4))}%"></i></span>
+   <span class="dl-meta"><strong>${esc(r.a.name)}</strong><small>${r.f.days<0?Math.abs(r.f.days)+"d overdue":r.f.days===0?"due today":r.f.days+"d left"} · ${esc(r.a.status)}</small></span>
+  </button>`).join("")}</div>`}
 /* ---- screens ---- */
 const sel=()=>S.animals.find(a=>a.id===selected)||queue()[0];
 const SCREENS={
- today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${allocator()}
+ today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${deadlineCalendar()}${allocator()}
   <section class="panel" style="margin-top:16px"><h2>Today by role — ${esc(role)}</h2><div class="grid3">
   ${[["Shelter","Push queue #1, approve the ask, upload a receipt"],["Donor","Fund a concrete need that fits your budget"],["Foster","Accept a match; the kit is sponsor-funded"],["Judge","Add a fresh animal and watch score, ask and match change"],["Community","Finish a quest to open the sponsor pool"],["Premium","Pet Passport allocation flows to the shelter pool"]].map(([r,t])=>`<div><p class="label">${r}</p><p>${t}</p></div>`).join("")}
   </div></section>`},
@@ -417,6 +478,12 @@ const SCREENS={
       <button class="btn small" data-foster-decline="${a.id}:${m.f.id}">Decline</button>`}</div>`}).join("")
    :'<p class="muted">No species-matching foster home yet — recruit one before promising a placement.</p>'}
   <div class="kv"><span>Placement deadline</span><strong>${esc(fosterSignal(a).label)} ${signalTags(a)}</strong></div>
+  <div class="field"><label for="dueDate">Set placement due date for ${esc(a.name)}</label>
+  <input type="date" id="dueDate" value="${_isoOk(a.fosterDue)?a.fosterDue:dueIn(14)}"
+   min="${addDaysISO(todayISO(),-30)}" max="${addDaysISO(todayISO(),365)}"></div>
+  <p class="decision-row"><button class="btn small primary" data-due-set="${a.id}">Save due date</button>
+  <button class="btn small" data-due-extend="${a.id}">Extend +7 days (recorded)</button></p>
+  ${deadlineTimeline(a)}
   <div class="kv"><span>Forecast stay</span><strong>${fosterWeeks(a)} weeks</strong></div>
   <div class="kv"><span>Kit cost (demo)</span><strong class="mono">${rm(kitCost(a))}</strong></div>
   <p>${leftOf(a)>0?`<button class="btn primary" data-fund="${a.id}" data-amt="${capped(a,kitCost(a))}" data-what="foster kit (${fosterWeeks(a)} weeks)">Sponsor the foster kit — ${rm(capped(a,kitCost(a)))} (demo)</button>`
@@ -583,7 +650,7 @@ const SCREENS={
   or intake flag) and foster deadline countdown are deterministic rules a
   shelter can audit and override — they are never presented as model output.</p>
   ${Object.values(ALLOC_STRATEGIES).map(st=>`<div class="kv"><span>${st.label}</span><strong>priority ${Math.round(st.w[0]*100)}% · medical ${Math.round(st.w[1]*100)}% · foster ${Math.round(st.w[2]*100)}%</strong></div>`).join("")}
-  <p class="small muted">Foster signal decays with days left (today ≈100, 7 days ≈46, 21 days ≈10), so a placement expiring this week can overtake a longer wait — and the plan shows exactly by how many places.</p>
+  <p class="small muted">Foster deadlines are real calendar dates that count down at midnight. The signal decays with days left (due today or overdue ≈100, 7 days ≈46, 21 days ≈10), so a placement expiring this week can overtake a longer wait — and the plan shows exactly by how many places. Extending a deadline is recorded in the ledger.</p>
   <p class="small muted">Pipeline: preprocessing fit on train fold only, stratified split, test touched once, seed fixed. Same coefficients run in this page (&lt;1 KB, browser inference, no paid API). Notebook will retrain on the official starter data once inventoried.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
   ${[["Static hosting","RM0 (free tier)"],["Browser inference","RM0 marginal"],["Demo database","RM0 (local)"],["Video / writeup","RM0"],["Payment fees (production)","Provider % + fixed, from transactions"],["Support / moderation","Human hours, stated openly"]].map(([k,v])=>`<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
@@ -606,7 +673,7 @@ const SCREENS={
     <div class="field"><label for="fStatus">Status</label><select id="fStatus"><option>shelter</option><option>foster</option><option>clinic</option><option>colony</option></select></div>
     <div class="field"><label for="fRegion">Region</label><input id="fRegion" maxlength="60" value="Kuala Lumpur" required></div>
     <div class="field"><label for="fMed">Medical urgency</label><select id="fMed"><option>none</option><option>low</option><option>medium</option><option>high</option></select></div>
-    <div class="field"><label for="fFosterBy">Foster placement due in (days)</label><input id="fFosterBy" type="number" min="0" max="90" value="14" required></div>
+    <div class="field"><label for="fFosterDue">Foster placement due date</label><input id="fFosterDue" type="date" value="${dueIn(14)}" min="${todayISO()}" max="${addDaysISO(todayISO(),365)}" required></div>
     <div class="field"><label for="fTarget">Campaign target (RM, demo)</label><input id="fTarget" type="number" min="10" max="5000" step="5" value="150" required></div></div>
    <div class="field"><label for="fNeed">Concrete need</label><input id="fNeed" maxlength="120" value="Foster kit + first vet check" required></div>
    <p class="small muted">Photo: fictional demo profiles use representative Pexels photographs (see img/CREDITS.md), clearly labelled in the profile; production must use shelter-supplied photos of the actual animal.</p>
@@ -632,6 +699,26 @@ const SCREENS={
 };
 function bind(){
  document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{selected=b.dataset.sel;render()});
+ document.querySelectorAll("[data-deadline-go]").forEach(b=>b.onclick=()=>{
+  selected=b.dataset.deadlineGo;screen="foster";render();$("#screen").focus()});
+ document.querySelectorAll("[data-due-set]").forEach(b=>b.onclick=()=>{
+  const a=S.animals.find(x=>x.id===b.dataset.dueSet);const inp=$("#dueDate");
+  if(!a||!inp)return;
+  if(!_isoOk(inp.value)){toast("Pick a real calendar date for "+a.name+".");return}
+  const old=_isoOk(a.fosterDue)?fmtDate(a.fosterDue):"none";
+  a.fosterDue=inp.value;
+  addLedger("deadline","Foster deadline set: "+a.name+" due "+fmtDate(a.fosterDue),0,
+   "Was "+old+" · "+fosterSignal(a).label);
+  save();render();
+  toast(a.name+" foster placement now due "+fmtDate(a.fosterDue)+" ("+fosterSignal(a).when+"). Recorded in the ledger.")});
+ document.querySelectorAll("[data-due-extend]").forEach(b=>b.onclick=()=>{
+  const a=S.animals.find(x=>x.id===b.dataset.dueExtend);if(!a)return;
+  const from=_isoOk(a.fosterDue)&&daysUntil(a.fosterDue)>0?a.fosterDue:todayISO();
+  a.fosterDue=addDaysISO(from,7);
+  addLedger("deadline","Foster deadline extended +7 days: "+a.name+" due "+fmtDate(a.fosterDue),0,
+   "Extension recorded — "+fosterSignal(a).label);
+  save();render();
+  toast(a.name+" deadline extended to "+fmtDate(a.fosterDue)+" ("+fosterSignal(a).when+"). Recorded in the ledger.")});
  /* Navigasi dari dalam layar (mis. More) diikat di sini, sesudah innerHTML,
     supaya handler rail/tabbar dari renderNav() tidak ditimpa dan fokus pindah ke layar baru. */
  document.querySelectorAll("#screen [data-go]").forEach(b=>b.onclick=()=>{screen=b.dataset.go;render();$("#screen").focus()});
@@ -802,7 +889,7 @@ function bind(){
    age:+$("#fAge").value,size:$("#fSize").value,sex:$("#fSex").value,sterilized:$("#fSter").checked,
    vaccinated:$("#fVacc").checked,photos:+$("#fPhotos").value,desc:+$("#fDesc").value,
    health:$("#fHealth").checked,wait:+$("#fWait").value,status:$("#fStatus").value,
-   med:$("#fMed").value,fosterBy:+$("#fFosterBy").value,
+   med:$("#fMed").value,fosterDue:$("#fFosterDue").value,
    region:$("#fRegion").value.trim(),need:$("#fNeed").value.trim(),target:+$("#fTarget").value,raised:0,
    img:IMG($("#fSpecies").value==="cat"?"miso":"barkley"),placeholder:true,
    story:"Fresh intake — representative demo photo, shelter photo pending."});
@@ -816,7 +903,7 @@ function bind(){
    if(!Number.isFinite(a.desc)||a.desc<0||a.desc>500)return "Profile words must be 0–500.";
    if(!a.region)return "Region is required.";
    if(!a.need)return "Concrete need is required.";
-   if(!Number.isFinite(a.fosterBy)||a.fosterBy<0||a.fosterBy>90)return "Foster deadline must be 0–90 days.";
+   if(!_isoOk(a.fosterDue)||daysUntil(a.fosterDue)<0||daysUntil(a.fosterDue)>365)return "Foster due date must be today or within the next year.";
    if(!Number.isFinite(a.target)||a.target<10||a.target>5000)return "Campaign target must be RM10–RM5,000 (demo).";
    return ""};
   form.addEventListener("input",preview);preview();
@@ -824,9 +911,9 @@ function bind(){
    const err=formError(a);
    if(err){$("#addErr").textContent=err;return}
    $("#addErr").textContent="";
-   a.photos=Math.round(a.photos);a.desc=Math.round(a.desc);a.wait=Math.round(a.wait);a.target=Math.round(a.target);a.fosterBy=Math.round(a.fosterBy);
+   a.photos=Math.round(a.photos);a.desc=Math.round(a.desc);a.wait=Math.round(a.wait);a.target=Math.round(a.target);
    S.animals.push(a);selected=a.id;save();screen="today";render();
-   toast(a.name+" added — queue, allocator, ask and donor match rescored.")};}
+   toast(a.name+" added — foster due "+fmtDate(a.fosterDue)+"; queue, allocator, ask and donor match rescored.")};}
  on("#csvBtn",()=>{
   const parseRow=ln=>{const out=[];let cur="",quoted=false;
    for(let i=0;i<ln.length;i++){const ch=ln[i];
@@ -858,7 +945,7 @@ function bind(){
    S.animals.push({id,name:p[0].slice(0,30),species,age:+p[2],size,sex:"unknown",
     sterilized:false,vaccinated:false,photos:Math.min(20,Math.round(+p[5])),
     desc:Math.min(500,Math.round(+p[6])),health:false,wait:Math.round(+p[4]),
-    status:"shelter",region:"Kuala Lumpur",need:"Foster kit + first vet check",target:150,raised:0,
+    status:"shelter",fosterDue:dueIn(14),region:"Kuala Lumpur",need:"Foster kit + first vet check",target:150,raised:0,
     img:IMG(species==="cat"?"miso":"barkley"),placeholder:true,
     story:"Imported from CSV — representative demo photo; sterilisation and vaccination not yet confirmed."});
    ok++});
@@ -996,4 +1083,10 @@ $("#searchOverlay").addEventListener("keydown",e=>{
   (next||hits[0]).focus()}});
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSearch()}
  if(e.key==="Escape")closeSearch()});
+/* Midnight rollover: real dates count down without a reload. */
+let _todaySeen=todayISO();
+const _rollover=()=>{const t=todayISO();if(t===_todaySeen)return;_todaySeen=t;
+ render();toast("New day — foster deadlines counted down. Today is "+fmtDate(t)+".")};
+setInterval(_rollover,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)_rollover()});
 render();

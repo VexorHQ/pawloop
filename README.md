@@ -101,3 +101,15 @@ must replace them with shelter-supplied photos of each actual animal.
   KPIs, foster queue sorted by deadline, care sorted by urgency, donor match
   explanations, Add form captures medical urgency + foster deadline, ledger
   evidence records the allocator score breakdown. SW `pawloop-v11`.
+
+## Round 12
+Foster deadlines are real calendar dates (`fosterDue`, ISO) that count down by
+themselves: seed dates are relative to first load, old static `fosterBy` day
+counts migrate to today+N on load, overdue placements pin above the new
+7-day deadline calendar on Today (click a chip to open FosterBridge), the
+Foster screen gains a deadline timeline plus set-date / extend-+7-days
+controls (both recorded in the ledger), the Add form uses a real date picker,
+CSV imports default to today+14, and a midnight rollover re-renders without
+reload. Allocator, donor match, strip, impact ribbon and Evidence all show
+the actual due date. Model remains synthetic and labelled; final submission
+gate is Persona identity verification by Junes.
