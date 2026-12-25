@@ -1832,3 +1832,109 @@ html[data-theme=dark] #screen[data-screen=care] .featured .care-price{color:#B9E
 .qscore{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em}
 .col-queue .qrow,.col-queue .qrow.motion-in{animation:none}
 .col-subject{scroll-margin-top:96px}
+
+/* r54 bentuk bukan bentuk dasar: daun, lengkung, tiket, anyaman.
+   Semua permukaan berisian mendapat siluet asimetris + tekstur anyaman halus
+   dari palet moss/lime yang sama. Tidak ada text dihapus, tidak ada bingkai
+   baru untuk panel transparan, gerak tetap transform/opacity. */
+:root{
+ --leaf:20px 6px 20px 6px; --leaf-r:6px 20px 6px 20px;
+ --arch:44% 44% 18px 18px/30% 30% 18px 18px;
+ --blob:58% 42% 55% 45%/48% 56% 44% 52%;
+ --weave:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),
+         repeating-linear-gradient(-45deg,rgba(14,29,19,.045) 0 2px,transparent 2px 7px);
+ --weave-dark:repeating-linear-gradient(45deg,rgba(185,232,107,.07) 0 2px,transparent 2px 7px),
+              repeating-linear-gradient(-45deg,rgba(0,0,0,.16) 0 2px,transparent 2px 7px);
+}
+/* kontrol: daun asimetris, bukan kapsul/persegi polos */
+.btn{border-radius:var(--leaf);background-image:var(--weave)}
+.btn.primary{background-image:var(--weave)}
+.chip{border-radius:14px 4px 14px 4px;background-image:var(--weave)}
+.tag,.label,.hero-tag,.donor-hero-tag,.care-urgency,.official-badge{
+ border-radius:12px 3px 12px 3px;background-image:var(--weave)}
+input,select,textarea{border-radius:16px 5px 16px 5px;
+ box-shadow:inset 0 2px 0 rgba(14,29,19,.06),inset 0 -6px 12px -8px rgba(14,29,19,.25)}
+input[type=file]{border-radius:26px 8px 26px 8px;background-image:var(--weave)}
+input[type=file]::file-selector-button{border-radius:var(--leaf);background-image:var(--weave-dark)}
+input[type=range]{border-radius:99px;background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(14,29,19,.14) 10px 11px)}
+input[type=range]::-webkit-slider-thumb{border-radius:var(--blob);
+ background-image:var(--weave-dark);box-shadow:0 3px 8px -2px rgba(14,29,19,.5)}
+input[type=range]::-moz-range-thumb{border-radius:var(--blob);background-image:var(--weave-dark)}
+/* strip dispatch: pita berujung chevron, text tetap utuh dengan padding aman */
+#strip{border-radius:6px;padding-left:26px;padding-right:26px;background-image:var(--weave);
+ clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%)}
+/* stempel DEMO headbar: tiket berlekuk */
+.stamp-demo,#headbar .stamp{border-radius:10px 3px 10px 3px;background-image:var(--weave);
+ clip-path:polygon(0 0,100% 0,100% calc(50% - 5px),calc(100% - 5px) 50%,100% calc(50% + 5px),100% 100%,0 100%,0 calc(50% + 5px),5px 50%,0 calc(50% - 5px))}
+/* navigasi: ikon lengkung, indikator blob, tombol Add paw-blob */
+.nav-ic{border-radius:44% 44% 12px 12px/36% 36% 12px 12px;background-image:var(--weave)}
+#tabbar .nav-center .nav-ic{border-radius:var(--blob);background-image:var(--weave)}
+#navIndicator,.nav-indicator{border-radius:var(--blob);background-image:var(--weave)}
+.brand-mark{border-radius:var(--blob);background-image:var(--weave-dark)}
+.search-btn,.icon-btn{border-radius:44% 44% 14px 14px/36% 36% 14px 14px;background-image:var(--weave)}
+/* foto: lengkung/daun, wajah tetap terlihat */
+.hero-wrap{border-radius:120px 120px 28px 8px/72px 72px 28px 8px}
+.qrow img,.donor-receipt img,.mc-act img{border-radius:38% 38% 14px 5px/30% 30% 14px 5px}
+#screen[data-screen=care] .care-photo{border-radius:96px 96px 26px 8px/58px 58px 26px 8px}
+#screen[data-screen=donor] .donor-hero{border-radius:110px 110px 32px 10px/66px 66px 32px 10px}
+.donor-card-photo,.donor-card img{border-radius:72px 72px 22px 8px/46px 46px 22px 8px}
+.poster img{border-radius:84px 84px 24px 8px/54px 54px 24px 8px}
+.sprint-card-media img,.sprint-card img{border-radius:64px 64px 20px 8px/42px 42px 20px 8px}
+.orbit-tile img,.orbit-tile{border-radius:44% 44% 16px 6px/32% 32% 16px 6px}
+/* permukaan fokal berisian: siluet bergantian + anyaman */
+.alloc.warroom,.sprint-deck,.orbit-panel{border-radius:44px 14px 44px 14px;background-image:var(--weave-dark)}
+.donor-checkout,.glass-card{border-radius:36px 12px 36px 12px;background-image:var(--weave)}
+#screen[data-screen=care] .care-case.featured{border-radius:52px 16px 52px 16px;background-image:var(--weave-dark)}
+.donor-hero-card{border-radius:30px 10px 30px 10px;background-image:var(--weave-dark)}
+.donor-card{border-radius:40px 14px 40px 14px;background-image:var(--weave)}
+.sprint-card{border-radius:36px 12px 36px 12px;background-image:var(--weave)}
+.criteria-row{border-radius:26px 9px 26px 9px;background-image:var(--weave)}
+.criteria-row:nth-child(even){border-radius:9px 26px 9px 26px}
+.region-cell,.colony-card{border-radius:30px 10px 30px 10px;background-image:var(--weave)}
+.region-cell:nth-child(even){border-radius:10px 30px 10px 30px}
+.cal-cell{border-radius:26px 9px 26px 9px;background-image:var(--weave)}
+.cal-cell:nth-child(even){border-radius:9px 26px 9px 26px}
+.kpi,.sprint-kpi{border-radius:26px 9px 26px 9px}
+.notice{border-radius:8px 26px 26px 8px;background-image:var(--weave)}
+.table-wrap{border-radius:30px 10px 30px 10px}
+thead th:first-child{border-radius:20px 0 0 6px} thead th:last-child{border-radius:0 20px 6px 0}
+/* antrean + tile More: daun bergantian arah */
+.qrow{border-radius:30px 10px 30px 10px;background-image:var(--weave)}
+.qrow:nth-child(even){border-radius:10px 30px 10px 30px}
+#screen[data-screen=more] .qrow{border-radius:38px 12px 38px 12px}
+#screen[data-screen=more] .qrow:nth-child(even){border-radius:12px 38px 12px 38px}
+.qnum{border-radius:44% 44% 14px 6px/34% 34% 14px 6px;background-image:var(--weave-dark)}
+/* bar data: anyaman bersegmen, ujung daun */
+.bar,.care-bar,.donor-bar,.readiness-bar,.signal-bar,.dist-bar,.alloc-stack{
+ border-radius:14px 4px 14px 4px;background-image:repeating-linear-gradient(90deg,transparent 0 9px,rgba(14,29,19,.10) 9px 10px)}
+.bar i,.care-bar i,.donor-bar i,.readiness-bar i,.signal-bar i,.dist-bar i,.mc-bar span{
+ border-radius:14px 4px 14px 4px;background-image:var(--weave)}
+/* skor + titik langkah: blob organik, bukan lingkaran polos */
+.score-ring,.donor-ring,.sprint-big-ring{border-radius:var(--blob)}
+.care-dot,.donor-steps li:before{border-radius:var(--blob);transform:rotate(-12deg)}
+.dot{border-radius:var(--blob)}
+/* overlay: siluet asimetris bertekstur */
+.search-box,.tour-box,.toast,#toast{border-radius:36px 12px 36px 12px;background-image:var(--weave)}
+.search-hit{border-radius:22px 8px 22px 8px;background-image:var(--weave)}
+@media(max-width:640px){
+ .hero-wrap{border-radius:72px 72px 24px 8px/48px 48px 24px 8px}
+ #screen[data-screen=donor] .donor-hero{border-radius:72px 72px 28px 10px/48px 48px 28px 10px}
+ #strip{padding-left:22px;padding-right:22px}
+}
+/* r54b: menangkan spesifisitas aturan per-page lama */
+#screen .btn,.btn{border-radius:var(--leaf)}
+#screen .chip{border-radius:14px 4px 14px 4px}
+#screen input,#screen select,#screen textarea{border-radius:16px 5px 16px 5px}
+#screen[data-screen=care] input[type=file]{border-radius:26px 8px 26px 8px}
+#screen[data-screen=today] .hero-wrap{border-radius:120px 120px 28px 8px/72px 72px 28px 8px}
+#screen[data-screen=today] .qrow{border-radius:30px 10px 30px 10px;background-image:var(--weave)}
+#screen[data-screen=today] .qrow:nth-child(even){border-radius:10px 30px 10px 30px}
+#screen .alloc.warroom{border-radius:44px 14px 44px 14px;background-image:var(--weave-dark)}
+#screen .qrow img{border-radius:38% 38% 14px 5px/30% 30% 14px 5px}
+@media(max-width:640px){
+ #screen[data-screen=today] .hero-wrap{border-radius:72px 72px 24px 8px/48px 48px 24px 8px}
+ #screen .alloc.warroom{border-radius:36px 12px 36px 12px}
+}
+#screen .btn.small,.btn.small{border-radius:16px 5px 16px 5px}
+.panel:has(>.queue>.qrow[data-go]) .qrow{background-image:var(--weave)}
+#screen .panel.alloc.warroom{background-image:var(--weave-dark)}
