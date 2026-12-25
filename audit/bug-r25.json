@@ -1,0 +1,612 @@
+{
+ "screens": {
+  "desktop": {
+   "today": {
+    "overflow": 0,
+    "text_len": 5657,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "triage": {
+    "overflow": 0,
+    "text_len": 2449,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "foster": {
+    "overflow": 0,
+    "text_len": 3042,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "colony": {
+    "overflow": 0,
+    "text_len": 1338,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "care": {
+    "overflow": 0,
+    "text_len": 1982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "donor": {
+    "overflow": 0,
+    "text_len": 1494,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "quest": {
+    "overflow": 0,
+    "text_len": 743,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "passport": {
+    "overflow": 0,
+    "text_len": 1639,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "ledger": {
+    "overflow": 0,
+    "text_len": 982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "evidence": {
+    "overflow": 0,
+    "text_len": 3779,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "lab": {
+    "overflow": 0,
+    "text_len": 2066,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "sprint": {
+    "overflow": 0,
+    "text_len": 7935,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "campaign": {
+    "overflow": 0,
+    "text_len": 2379,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "add": {
+    "overflow": 0,
+    "text_len": 1315,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "more": {
+    "overflow": 0,
+    "text_len": 115,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "_errors": [
+    "Transition was skipped. New ViewTransition started",
+    "Transition was skipped. New ViewTransition started"
+   ]
+  },
+  "mobile": {
+   "today": {
+    "overflow": 0,
+    "text_len": 5607,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "triage": {
+    "overflow": 0,
+    "text_len": 2397,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "foster": {
+    "overflow": 0,
+    "text_len": 3001,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "colony": {
+    "overflow": 0,
+    "text_len": 1338,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "care": {
+    "overflow": 0,
+    "text_len": 1982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "donor": {
+    "overflow": 0,
+    "text_len": 1494,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "quest": {
+    "overflow": 0,
+    "text_len": 743,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "passport": {
+    "overflow": 0,
+    "text_len": 1639,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "ledger": {
+    "overflow": 0,
+    "text_len": 982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "evidence": {
+    "overflow": 0,
+    "text_len": 3779,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "lab": {
+    "overflow": 0,
+    "text_len": 2066,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "sprint": {
+    "overflow": 0,
+    "text_len": 7935,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "campaign": {
+    "overflow": 0,
+    "text_len": 2379,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "add": {
+    "overflow": 0,
+    "text_len": 1315,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "more": {
+    "overflow": 0,
+    "text_len": 115,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "_errors": []
+  },
+  "dark": {
+   "today": {
+    "overflow": 0,
+    "text_len": 5657,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "triage": {
+    "overflow": 0,
+    "text_len": 2449,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "foster": {
+    "overflow": 0,
+    "text_len": 3046,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "colony": {
+    "overflow": 0,
+    "text_len": 1338,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "care": {
+    "overflow": 0,
+    "text_len": 1982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "donor": {
+    "overflow": 0,
+    "text_len": 1494,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "quest": {
+    "overflow": 0,
+    "text_len": 741,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "passport": {
+    "overflow": 0,
+    "text_len": 1639,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "ledger": {
+    "overflow": 0,
+    "text_len": 982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "evidence": {
+    "overflow": 0,
+    "text_len": 3779,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "lab": {
+    "overflow": 0,
+    "text_len": 2066,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "sprint": {
+    "overflow": 0,
+    "text_len": 7935,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "campaign": {
+    "overflow": 0,
+    "text_len": 2379,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "add": {
+    "overflow": 0,
+    "text_len": 1315,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "more": {
+    "overflow": 0,
+    "text_len": 115,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "_errors": []
+  },
+  "small320": {
+   "today": {
+    "overflow": 0,
+    "text_len": 5606,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "triage": {
+    "overflow": 0,
+    "text_len": 2402,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "foster": {
+    "overflow": 0,
+    "text_len": 2994,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "colony": {
+    "overflow": 0,
+    "text_len": 1343,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "care": {
+    "overflow": 0,
+    "text_len": 1982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "donor": {
+    "overflow": 0,
+    "text_len": 1494,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "quest": {
+    "overflow": 0,
+    "text_len": 743,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "passport": {
+    "overflow": 0,
+    "text_len": 1639,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "ledger": {
+    "overflow": 0,
+    "text_len": 982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "evidence": {
+    "overflow": 0,
+    "text_len": 3779,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "lab": {
+    "overflow": 0,
+    "text_len": 2066,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "sprint": {
+    "overflow": 0,
+    "text_len": 7935,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "campaign": {
+    "overflow": 0,
+    "text_len": 2379,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "add": {
+    "overflow": 0,
+    "text_len": 1315,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "more": {
+    "overflow": 0,
+    "text_len": 115,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "_errors": []
+  },
+  "tablet": {
+   "today": {
+    "overflow": 0,
+    "text_len": 5659,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "triage": {
+    "overflow": 0,
+    "text_len": 2449,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "foster": {
+    "overflow": 0,
+    "text_len": 3046,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 8
+   },
+   "colony": {
+    "overflow": 0,
+    "text_len": 1338,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "care": {
+    "overflow": 0,
+    "text_len": 1982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "donor": {
+    "overflow": 0,
+    "text_len": 1494,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "quest": {
+    "overflow": 0,
+    "text_len": 741,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "passport": {
+    "overflow": 0,
+    "text_len": 1639,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "ledger": {
+    "overflow": 0,
+    "text_len": 982,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "evidence": {
+    "overflow": 0,
+    "text_len": 3779,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "lab": {
+    "overflow": 0,
+    "text_len": 2066,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "sprint": {
+    "overflow": 0,
+    "text_len": 7935,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "campaign": {
+    "overflow": 0,
+    "text_len": 2379,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "add": {
+    "overflow": 0,
+    "text_len": 1315,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "more": {
+    "overflow": 0,
+    "text_len": 115,
+    "undef": [],
+    "broken_imgs": [],
+    "inert": 0
+   },
+   "_errors": []
+  }
+ },
+ "interactions": {
+  "fund_before": 180,
+  "fund_after": 245,
+  "ledger_top": "Rocky \u2014 Dental treatment, part 2 of 3 | 65 | awaiting",
+  "subject_after_queue_click": "a2",
+  "hero_name": "Barkley",
+  "has_slider": true,
+  "alloc_text": true,
+  "search_open": true,
+  "search_results": "Rocky \u2014 Dental treatment, part 2 of 3\nToday view\n78\nLedger \u2014 Rocky \u2014 Dental treatment, part 2 of 3\n+RM65\nLedger \u2014 Rocky ",
+  "search_closed": true,
+  "tour_open": true,
+  "tour_finished": true,
+  "theme_cycle": [
+   "light",
+   "dark"
+  ],
+  "role": "Donor",
+  "add_fields": [
+   "fName",
+   "fSpecies",
+   "fAge",
+   "fSize",
+   "fWait",
+   "fPhotos",
+   "fDesc",
+   "fSex",
+   "fStatus",
+   "fRegion",
+   "fMed",
+   "fFosterDue",
+   "fTarget",
+   "fNeed",
+   "fSter",
+   "fVacc",
+   "fHealth",
+   "csvText"
+  ],
+  "quest_pool_before": 420,
+  "passport_text_has_demo": true,
+  "ledger_buttons": [
+   "Export ledger CSV (demo)",
+   "Confirm receipt (demo)",
+   "Confirm receipt (demo)",
+   "Confirm receipt (demo)"
+  ],
+  "sprint_actions": 34,
+  "lab_sliders": 3,
+  "deeplink": [
+   "lab",
+   "a4"
+  ],
+  "corrupt_recovery": 8,
+  "hostile_recovery": [
+   1,
+   1,
+   1,
+   0
+  ],
+  "xss_escaped": true,
+  "errors": []
+ },
+ "bugs": [
+  "desktop console errors: ['Transition was skipped. New ViewTransition started', 'Transition was skipped. New ViewTransition started']"
+ ]
+}
