@@ -152,12 +152,20 @@ addEventListener("pointermove",e=>{
     p.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
     p.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");}
 },{passive:true});
-(function lampLoop(){
+/* perf: lamp moves via its own transform (composite only) and the
+   loop sleeps once settled — no root CSS-var writes per frame */
+let lampRaf=0;
+function lampLoop(){
   lx+=(tx-lx)*.08; ly+=(ty-ly)*.08;
-  document.documentElement.style.setProperty("--lamp-x",lx+"px");
-  document.documentElement.style.setProperty("--lamp-y",ly+"px");
-  requestAnimationFrame(lampLoop);
-})();
+  const el=$("#lamp");
+  if(el)el.style.transform=`translate(${(lx-260).toFixed(1)}px,${(ly-260).toFixed(1)}px)`;
+  if(Math.abs(tx-lx)>.6||Math.abs(ty-ly)>.6)lampRaf=requestAnimationFrame(lampLoop);
+  else lampRaf=0;
+}
+addEventListener("pointermove",()=>{
+  if(fine.matches&&!reduce.matches&&!lampRaf&&!document.hidden)
+    lampRaf=requestAnimationFrame(lampLoop);
+},{passive:true});
 
 /* uxpilot kinetic type: split screen headings into rising words.
    aria-label keeps the full text for screen readers. */
@@ -208,13 +216,9 @@ window.__pawInspire={enhance};
    requestAnimationFrame(()=>{
      const h=document.documentElement;
      const max=h.scrollHeight-h.clientHeight;
-     bar.style.width=(max>0?(h.scrollTop/max)*100:0)+"%";
-     if(!reduce.matches){
-       const hero=document.querySelector(".col-subject .hero-img");
-       if(hero){const r=hero.getBoundingClientRect();
-         const off=Math.max(-14,Math.min(14,(r.top+r.height/2-innerHeight/2)*-0.03));
-         hero.style.transform=`translateY(${off}px) scale(1.04)`;}
-     }
+     /* perf: scaleX (composite) instead of width (layout); hero
+        parallax lives in living.js only — one writer, no fight */
+     bar.style.transform=`scaleX(${max>0?h.scrollTop/max:0})`;
      ticking=false;});
  }
  addEventListener("scroll",onScroll,{passive:true});onScroll();
@@ -229,7 +233,7 @@ window.__pawInspire={enhance};
      String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
  }
  new MutationObserver(()=>clock()).observe(document.querySelector("#strip"),{childList:true});
- clock();setInterval(clock,1000);
+ clock();setInterval(()=>{if(!document.hidden)clock();},1000);
  /* keyboard shortcuts 1..9,0 -> screens (not while typing) */
  const KEYS=["today","triage","foster","colony","care","donor","quest","passport","ledger","evidence"];
  addEventListener("keydown",e=>{
@@ -301,9 +305,9 @@ const cv=document.createElement("canvas");
 cv.id="paw3d"; cv.setAttribute("aria-hidden","true");
 document.body.prepend(cv);
 const ctx=cv.getContext("2d");
-let W=0,H=0,DPR=1;
+let W=0,H=0,DPR=1,dprCap=innerWidth<720?1.25:1.5;
 function resize(){
-  DPR=Math.min(devicePixelRatio||1,1.5);
+  DPR=Math.min(devicePixelRatio||1,dprCap);
   W=innerWidth; H=innerHeight;
   cv.width=W*DPR; cv.height=H*DPR;
   cv.style.width=W+"px"; cv.style.height=H+"px";
@@ -362,27 +366,46 @@ function frame(t){
     ctx.strokeStyle=dark?"rgba(239,234,246,.10)":"rgba(36,22,49,.10)";
     ctx.stroke();
   }
-  proj.sort((a,b)=>b.z-a.z);
+  /* perf: no per-frame sort, no per-point path — batch arcs into
+     4 colours x 4 depth-alpha buckets = 16 fills per frame total.
+     Depth still reads via size+alpha; draw order among soft dots
+     is invisible. */
+  const buckets=new Map();
   for(const q of proj){
     const depth=(1.4-q.z)/2.8;               /* 0 far .. 1 near */
-    const rad=.7+depth*2.5;
     const seg=Math.floor(q.u/(Math.PI*2)*COLS.length)%COLS.length;
     const col=dark&&seg===1?"196,181,232":COLS[seg];
+    const aBand=Math.min(3,Math.floor(depth*4));
+    const key=col+"|"+aBand;
+    let b=buckets.get(key);
+    if(!b){b={col,alpha:.18+aBand*.17,pts:[]};buckets.set(key,b);}
+    b.pts.push(q.sx,q.sy,.7+depth*2.5);
+  }
+  for(const b of buckets.values()){
     ctx.beginPath();
-    ctx.arc(q.sx,q.sy,rad,0,6.2832);
-    ctx.fillStyle=`rgba(${col},${(.14+depth*.62).toFixed(3)})`;
+    for(let i=0;i<b.pts.length;i+=3){
+      const x=b.pts[i],y=b.pts[i+1],r=b.pts[i+2];
+      ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.2832);
+    }
+    ctx.fillStyle=`rgba(${b.col},${b.alpha.toFixed(2)})`;
     ctx.fill();
   }
 }
 
-let raf=0,last=0,slowFrames=0;
+let raf=0,last=0,frameMs=33; /* ambient torus: 30fps cap, still fluid */
 function loop(t){
   raf=requestAnimationFrame(loop);
   if(document.hidden)return;
-  if(last&&t-last>34){ if(++slowFrames>90&&NU>40){NU=44;NV=10;build();slowFrames=0;} }
-  else slowFrames=Math.max(0,slowFrames-1);
+  if(t-last<frameMs)return;
   last=t;
   frame(t);
+}
+function setQuality(tier){
+  if(tier==="lite"){NU=mobile?40:56;NV=10;dprCap=1;frameMs=42;}
+  else if(tier==="balanced"){NU=mobile?56:80;NV=mobile?12:16;dprCap=1.25;frameMs=33;}
+  else{NU=mobile?64:96;NV=mobile?14:20;dprCap=mobile?1.25:1.5;frameMs=33;}
+  build();resize();
+  if(reduce.matches)frame(1200);
 }
 if(reduce.matches){ frame(1200); }
 else raf=requestAnimationFrame(loop);
@@ -400,5 +423,5 @@ if(fine.matches&&!reduce.matches){
     g.style.setProperty("--gy",((e.clientY-r.top)/r.height*100)+"%");
   },{passive:true});
 }
-window.__paw3d={points:()=>pts.length,canvas:()=>!!document.getElementById("paw3d")};
+window.__paw3d={points:()=>pts.length,canvas:()=>!!document.getElementById("paw3d"),setQuality};
 })();
