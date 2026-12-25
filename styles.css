@@ -1063,3 +1063,90 @@ html[data-theme=dark] .sprint-controls .chip.on{background:var(--coral-hi);color
  .panel:has(>.queue>.qrow[data-go]) .qrow{transition:none}
  .panel:has(>.queue>.qrow[data-go]) .qrow:hover{transform:none}
 }
+
+/* ---------- r37 design keren halaman More (26 Dec 2026) ----------
+   Perintah Junes: design keren di halaman More, jangan hapus text kecuali
+   kata demo, bingkai panjang dikurangi. More jadi bento dispatch board:
+   judul raksasa, tile Today slab moss lebar, Donor mint lebar, Add lime
+   lebar, sisanya tile pendek berpendar; ikon hidup saat hover/fokus.
+   CSS saja — markup dan semua text modul utuh, tidak ada yang dihapus. */
+.panel:has(>.queue>.qrow[data-go])>h2{font-size:clamp(34px,6vw,54px);font-weight:700;
+ letter-spacing:-.03em;margin:2px 0 18px;position:relative;padding-bottom:14px}
+.panel:has(>.queue>.qrow[data-go])>h2:after{content:"";position:absolute;left:2px;bottom:0;
+ width:74px;height:7px;border-radius:99px;
+ background:linear-gradient(90deg,var(--coral),var(--coral-hi))}
+.panel:has(>.queue>.qrow[data-go])>.queue{grid-template-columns:repeat(4,1fr);gap:12px}
+.panel:has(>.queue>.qrow[data-go]) .qrow{position:relative;overflow:hidden;
+ min-height:118px;padding:18px;border-radius:24px;text-align:left;
+ background:radial-gradient(120% 130% at 100% 0%,var(--coral-soft),transparent 55%),var(--card);
+ box-shadow:var(--shadow);
+ transition:transform .3s var(--spring),box-shadow .3s var(--ease),border-color .25s;
+ animation:moreTileIn .5s var(--ease) both}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(2){animation-delay:35ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(3){animation-delay:70ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(4){animation-delay:105ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(5){animation-delay:140ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(6){animation-delay:175ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(7){animation-delay:210ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(8){animation-delay:245ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(9){animation-delay:280ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(10){animation-delay:315ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(11){animation-delay:350ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(12){animation-delay:385ms}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(13){animation-delay:420ms}
+@keyframes moreTileIn{from{opacity:0;transform:translateY(14px) scale(.98)}
+ to{opacity:1;transform:none}}
+.panel:has(>.queue>.qrow[data-go]) .qrow:after{content:"";position:absolute;right:18px;bottom:18px;
+ width:9px;height:9px;border-top:2.5px solid var(--coral);border-right:2.5px solid var(--coral);
+ transform:rotate(45deg);transition:transform .3s var(--spring)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:hover{transform:translateY(-4px);
+ border-color:var(--coral);box-shadow:var(--shadow-lg)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:hover:after{transform:rotate(45deg) translate(3px,-3px)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:active{transform:scale(.97)}
+.panel:has(>.queue>.qrow[data-go]) .qnum{width:50px;height:50px;min-width:50px;border-radius:16px;
+ transition:transform .35s var(--spring),background .25s}
+.panel:has(>.queue>.qrow[data-go]) .qrow:hover .qnum,
+.panel:has(>.queue>.qrow[data-go]) .qrow:focus-visible .qnum{transform:rotate(-7deg) scale(1.1)}
+.panel:has(>.queue>.qrow[data-go]) .qnum svg{width:26px;height:26px}
+.panel:has(>.queue>.qrow[data-go]) .qnum svg path,
+.panel:has(>.queue>.qrow[data-go]) .qnum svg circle,
+.panel:has(>.queue>.qrow[data-go]) .qnum svg rect{stroke-dasharray:64;stroke-dashoffset:0}
+.panel:has(>.queue>.qrow[data-go]) .qrow:hover .qnum svg path,
+.panel:has(>.queue>.qrow[data-go]) .qrow:hover .qnum svg circle,
+.panel:has(>.queue>.qrow[data-go]) .qrow:hover .qnum svg rect,
+.panel:has(>.queue>.qrow[data-go]) .qrow:focus-visible .qnum svg path,
+.panel:has(>.queue>.qrow[data-go]) .qrow:focus-visible .qnum svg circle,
+.panel:has(>.queue>.qrow[data-go]) .qrow:focus-visible .qnum svg rect{animation:draw .55s var(--ease) both}
+.panel:has(>.queue>.qrow[data-go]) .qmeta strong{font-family:"Space Grotesk",system-ui,sans-serif;
+ font-size:17px;font-weight:700;letter-spacing:-.01em}
+/* tile lebar penanda: Today slab moss, Donor mint, Add lime */
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(1){grid-column:span 2;
+ background:radial-gradient(90% 160% at 100% 0%,rgba(185,232,107,.38),transparent 55%),
+ linear-gradient(150deg,var(--plum-2),var(--plum));border-color:transparent}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(1) .qmeta strong{color:#F2F8E9;font-size:21px}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(1) .qnum{background:var(--coral-hi);color:#122016}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(1):after{border-color:var(--coral-hi)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(6){grid-column:span 2;
+ background:radial-gradient(90% 160% at 100% 0%,var(--mint-soft),transparent 60%),var(--card)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(6) .qnum{background:var(--mint-soft);color:var(--mint)}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(13){grid-column:span 2;
+ background:linear-gradient(140deg,var(--coral-hi),#8FD14F);border-color:transparent}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(13) .qmeta strong{color:#122016;font-size:19px}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(13) .qnum{background:rgba(18,32,22,.14);color:#122016}
+.panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(13):after{border-color:#122016}
+.panel:has(>.queue>.qrow[data-go]) .qrow[aria-current="page"]{outline:3px solid var(--coral);outline-offset:2px}
+@media(max-width:860px){
+ .panel:has(>.queue>.qrow[data-go])>.queue{grid-template-columns:1fr 1fr;gap:11px}
+ .panel:has(>.queue>.qrow[data-go]) .qrow{min-height:108px;padding:16px;border-radius:22px}
+ .panel:has(>.queue>.qrow[data-go]) .qrow:nth-child(6){grid-column:auto}
+ .panel:has(>.queue>.qrow[data-go]) .qmeta strong{font-size:16px}
+}
+@media(max-width:360px){
+ .panel:has(>.queue>.qrow[data-go]) .qrow{padding:14px;min-height:100px}
+ .panel:has(>.queue>.qrow[data-go]) .qnum{width:44px;height:44px;min-width:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ .panel:has(>.queue>.qrow[data-go]) .qrow{animation:none;transition:none}
+ .panel:has(>.queue>.qrow[data-go]) .qrow:hover,
+ .panel:has(>.queue>.qrow[data-go]) .qrow:hover .qnum{transform:none}
+}
