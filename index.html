@@ -5,6 +5,10 @@
 <title>PawLoop OS — Shelter Dispatch</title>
 <meta name="description" content="Fundraising operating system for small shelters: Long-Wait Risk triage, foster kits, donor match, trust ledger. Demo money is simulated.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23241631'/%3E%3Ccircle cx='11' cy='13' r='3' fill='%23E4572E'/%3E%3Ccircle cx='21' cy='13' r='3' fill='%23EFEAF6'/%3E%3Cellipse cx='16' cy='21' rx='6' ry='4.5' fill='%23EFEAF6'/%3E%3C/svg%3E">
+<meta property="og:title" content="PawLoop OS — Shelter Dispatch">
+<meta property="og:description" content="Long-Wait Risk triage, foster kits, donor match and a trust ledger for small shelters. Demo money is simulated.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#241631">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -16,6 +20,7 @@
 <link rel="stylesheet" href="glass.css">
 </head>
 <body>
+<a class="skip-link" href="#screen">Skip to main content</a>
 <div id="app">
   <nav id="rail" aria-label="Primary"></nav>
   <div id="main">
@@ -25,13 +30,14 @@
       <div class="head-controls">
         <label class="sr" for="roleSel">Role</label>
         <select id="roleSel"><option>Shelter</option><option>Donor</option><option>Foster</option><option>Judge</option></select>
+        <button id="tourBtn" class="btn small tour-btn">Judge tour · 90s</button>
         <button id="themeBtn" class="icon-btn" aria-label="Toggle theme"></button>
         <span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span>
       </div>
     </header>
     <div id="strip"></div>
     <main id="screen" tabindex="-1"></main>
-    <footer id="foot">Fictional demo data · All money simulated and labelled DEMO · Production payments would go through a licensed provider directly to verified shelters — PawLoop never holds funds.</footer>
+    <footer id="foot">Demo data, demo money — every amount here is simulated and stamped DEMO. In production a licensed payment provider would pay the verified shelter directly. PawLoop never holds the funds.</footer>
   </div>
   <nav id="tabbar" aria-label="Mobile"></nav>
 </div>
@@ -48,6 +54,17 @@
 Please enable JavaScript to open the shelter dispatch queue, foster matches,
 donor match and trust ledger. No account and no real money are involved.</p>
 </div></noscript>
+<div id="tourOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div class="tour-box">
+    <p class="label" id="tourCount"></p>
+    <h2 id="tourTitle"></h2><p id="tourBody"></p>
+    <div class="tour-actions">
+      <button id="tourBack" class="btn">Back</button>
+      <button id="tourNext" class="btn primary">Next</button>
+      <button id="tourClose" class="btn">Close tour</button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 <script src="enhancements.js"></script>

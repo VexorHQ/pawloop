@@ -764,3 +764,18 @@ input[type="date"]{min-height:48px;font:inherit}
 .lab-kpis .kpi span,.lab-kpis .kpi b,.lab-kpis .kpi small{display:block}
 .lab-kpis .kpi b{margin:4px 0 2px;line-height:1.25}
 .plan-list{list-style:none;margin-left:0}
+
+/* all-skills pass: judge tour, skip link, view transitions */
+.skip-link{position:absolute;left:-999px;top:8px;z-index:99;background:#241631;color:#fff;padding:10px 16px;border-radius:10px}
+.skip-link:focus{left:8px}
+#tourOverlay{position:fixed;inset:auto 16px 96px auto;z-index:60;max-width:380px}
+.tour-box{background:var(--surface,#fff);color:var(--text,#241631);border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(20,8,40,.35);animation:tourIn .45s cubic-bezier(.23,1,.32,1)}
+@keyframes tourIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.tour-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tour-btn{white-space:nowrap}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
+@media(max-width:640px){#tourOverlay{inset:auto 12px 92px 12px;max-width:none}}
+@media(prefers-reduced-motion:reduce){.tour-box{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+.tour-box{background:#fff}
+[data-theme="dark"] .tour-box{background:#2a1b3d;color:#f3eefc}
+@media(max-width:640px){.tour-btn{padding:6px 8px;font-size:12px}.brand-sub{display:none}}

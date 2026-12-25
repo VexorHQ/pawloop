@@ -241,7 +241,7 @@ function subject(a){const p=priority(a),[t,c]=label(p);
  const pct=Math.min(100,Math.max(0,Math.round(a.raised/Math.max(a.target,1)*100)));
  return `<section class="panel col-subject">
  <div class="hero-wrap">
-  <img class="hero-img" src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)} in ${esc(a.region)}" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
+  <img class="hero-img" fetchpriority="high" decoding="async" src="${esc(a.img)}" alt="${esc(a.name)}, ${esc(a.status)} in ${esc(a.region)}" onerror="this.onerror=null;this.src='img/${a.species==="cat"?"miso":"barkley"}.jpg'">
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="hero-overlay">
    <span class="tag hero-tag">${a.placeholder||a.photos===0?"Representative demo photo — shelter photo pending":"Representative demo photo"}</span>
@@ -1160,10 +1160,14 @@ async function downloadPoster(a){
  const img=new Image();
  img.onload=()=>finish(img);img.onerror=()=>finish(null);img.src=a.img;
 }
-function render(){renderNav();strip();
+let _lastScreen=null;
+function render(){const draw=()=>{renderNav();strip();
  const fn=SCREENS[screen]||SCREENS.today;
  $("#screen").innerHTML=fn();bind();
-}
+};
+ const changed=_lastScreen!==null&&_lastScreen!==screen;_lastScreen=screen;
+ if(changed&&document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
+  document.startViewTransition(draw);else draw()}
 /* theme + role + search */
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem("pawloop-theme",t);
  $("#themeBtn").innerHTML=icon(t==="dark"?"sun":"moon");
@@ -1237,4 +1241,31 @@ const _rollover=()=>{const t=todayISO();if(t===_todaySeen)return;_todaySeen=t;
  render();toast("New day — foster deadlines counted down. Today is "+fmtDate(t)+".")};
 setInterval(_rollover,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)_rollover()});
+
+/* Judge tour: 90-second guided loop, keyboard accessible. */
+const TOUR=[["today","Start at the queue","Animals are ranked by Long-Wait Risk. The top animal is the subject: risk, need and the ask on one screen."],
+["lab","Poke the model in the Lab","Scenario Lab recomputes risk live as you fix a profile. Direction is the lesson; the data is synthetic and labelled."],
+["donor","Money meets a concrete need","Donor Match pairs a budget with a named need and a recommended ask, not a generic donate button."],
+["ledger","Every ringgit leaves proof","Demo pledges land in the Trust Ledger and stay awaiting receipt until evidence confirms them."],
+["evidence","Evidence, honestly labelled","Calibration, slices and the synthetic-data label sit up front. Nothing here claims field accuracy."]];
+let tourStep=-1,tourReturn=null;
+function tourShow(){const ov=$("#tourOverlay");if(tourStep<0){ov.hidden=true;return}
+ const [scr,title,body]=TOUR[tourStep];screen=scr;render();
+ $("#tourTitle").textContent=title;$("#tourBody").textContent=body;
+ $("#tourCount").textContent="Step "+(tourStep+1)+" of "+TOUR.length+" · about 90 seconds";
+ $("#tourBack").disabled=tourStep===0;
+ $("#tourNext").textContent=tourStep===TOUR.length-1?"Finish":"Next";
+ ov.hidden=false;$("#tourNext").focus()}
+function tourStart(){tourReturn=document.activeElement;tourStep=0;tourShow()}
+function tourEnd(){tourStep=-1;$("#tourOverlay").hidden=true;
+ if(tourReturn&&document.body.contains(tourReturn))tourReturn.focus()}
+$("#tourBtn").onclick=tourStart;
+$("#tourNext").onclick=()=>{tourStep++;if(tourStep>=TOUR.length)tourEnd();else tourShow()};
+$("#tourBack").onclick=()=>{if(tourStep>0){tourStep--;tourShow()}};
+$("#tourClose").onclick=tourEnd;
+$("#tourOverlay").addEventListener("keydown",e=>{
+ if(e.key==="Escape")tourEnd();
+ if(e.key==="ArrowRight")$("#tourNext").click();
+ if(e.key==="ArrowLeft")$("#tourBack").click()});
+
 render();
