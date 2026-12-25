@@ -1378,3 +1378,37 @@ html[data-theme=dark] #screen[data-screen=add] .chip:has(input:checked){backgrou
  #screen .kv{flex-direction:row}
  #screen .kv>strong{text-align:right}
 }
+/* r40 judging-criteria evidence */
+.criteria-board{display:grid;gap:8px;margin:14px 0}
+.criteria-row{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.criteria-row>strong{font-size:22px;color:var(--ink)}
+.criteria-row b,.criteria-row small{display:block;color:var(--ink)}
+.criteria-row small{color:var(--muted);margin-top:2px;line-height:1.45}
+#screen[data-screen=evidence] input[type=range]{width:100%;accent-color:var(--accent)}
+@media(max-width:560px){.criteria-row{grid-template-columns:54px 1fr;padding:9px 10px}.criteria-row>strong{font-size:19px}}
+
+/* ---------- r39 teks tidak terlihat diperbaiki (26 Dec 2026) ----------
+   Koreksi Junes 04:34 WIB: beberapa text masih tidak terlihat.
+   Akar masalah terukur dari screenshot + audit kontras per elemen:
+   (1) gradien panel r38 menimpa latar gelap allocator war-room ->
+       teks putih di atas putih di mode terang;
+   (2) latar kartu r38 menimpa gradien lime tombol primary ->
+       teks gelap di atas kartu gelap di mode gelap;
+   (3) .tag{color:var(--ink)} menimpa tag hero Donor ->
+       teks terang di atas pill putih di mode gelap.
+   Perbaikan di aturan sumber di atas + penegasan permukaan gelap di
+   bawah. Tidak ada text dihapus. */
+#screen .panel.alloc.warroom{background:linear-gradient(160deg,var(--plum-2),var(--plum));
+ color:#EAF3DF;border:0;box-shadow:var(--shadow-lg)}
+#screen .alloc.warroom .chip{background:rgba(255,255,255,.14);
+ border:1.5px solid rgba(255,255,255,.38);color:#fff}
+#screen .alloc.warroom .chip.on{background:var(--coral-hi);
+ border-color:var(--coral-hi);color:#0B1A10}
+#screen .btn.primary{background:linear-gradient(155deg,var(--coral-hi),#9BD84E);color:#122016}
+#screen .sprint-deck .chip.on{background:var(--coral-hi);border-color:var(--coral-hi);color:#0B1A10}
+#screen .donor-hero-tag,#screen .hero-tag{background:rgba(255,255,255,.94);color:#122016}
+.parcel-top{color:#122016;font-weight:700}
+/* tabel: fade mask kanan membuat teks tepi samar permanen — dibuang */
+#screen .table-wrap{-webkit-mask-image:none;mask-image:none}
+/* nomor antrean mode gelap: hijau page terlalu samar di atas gelap */
+html[data-theme=dark] #screen[data-screen=today] .qnum{color:var(--coral-hi)}

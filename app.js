@@ -148,6 +148,7 @@ const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/,"").replace(/_/g,
 const _recent={};
 const guardOnce=key=>{const now=Date.now();
  if(_recent[key]&&now-_recent[key]<800)return false;_recent[key]=now;return true};
+let costCalc={donors:20,gift:35,premium:5,sponsor:210,feePct:3,feeFixed:1.3};
 const OFFICIAL={auc:0.6790,ap:0.6726,brier:0.2258,logistic:{auc:0.6541,ap:0.6483,brier:0.2319},n:14993,positive:0.4973,groups:5595,notebook:"https://www.kaggle.com/code/vexorhq/notebookcea07ef92a/edit",importance:[["age × quantity",0.0301],["Breed1",0.0264],["Sterilized",0.0119],["photo label score",0.0112],["Age",0.0076],["Gender",0.0072],["photos per quantity",0.0069],["FurLength",0.0060]]};
 /* ---- Long-Wait Risk model (same coefficients as notebook/train script) ---- */
 function features(a){return [Math.min(a.age,12)/3,a.size==="large"?1:0,a.sterilized?1:0,a.vaccinated?1:0,a.photos/4,a.desc/100,a.health?1:0,a.species==="cat"?1:0]}
@@ -838,6 +839,9 @@ const SCREENS={
    <td>${l.status==="awaiting"?`<button class="btn small" data-confirm-receipt="${l.id}">Confirm receipt</button>`:'<span class="muted">—</span>'}</td></tr>`).join("")}</tbody></table></div>
   <p class="small muted">Pledged amounts count toward campaign progress immediately and stay “awaiting receipt” here until a receipt is confirmed. Production: licensed provider → verified shelter/clinic per milestone.</p></section>`},
  evidence(){const m=MODEL.metrics_test;return `<div class="cols2"><section class="panel"><h2>Evidence — Long-Wait Risk</h2>
+  <div class="criteria-board" aria-label="Judging criteria and where the proof lives">
+  ${[["Data Science & Modeling","30%","Official HGB OOF AUC 0.6790, GroupKFold by rescuer, baseline + slices below"],["Impact & Viability","30%","One animal, one profile, one ledger; seven modules share the same registry"],["Functionality & UX","20%","Add a fresh animal and the queue, ask, match and ledger rescore live"],["Operating Cost & Margin","10%","Browser inference, static hosting, calculator in the cost panel"],["Writeup & Demo Video","10%","90-second judge tour plus the submission writeup in the repository"]].map(r=>`<div class="criteria-row"><strong>${r[1]}</strong><span><b>${r[0]}</b><small>${r[2]}</small></span></div>`).join("")}
+  </div>
   <p class="notice official-badge"><strong>Official starter model live.</strong> HistGradientBoosting + sentiment + photo metadata, GroupKFold by RescuerID on 14,993 labelled profiles. Browser inference ${OFFICIAL_MODEL?"runs the exact exported 109 HGB trees with the notebook Platt calibration; profile fields PawLoop does not collect (breed, colour, state, sentiment, photo metadata) use the exported training median/mode, as the notebook pipeline imputes missing values":"falls back to the distilled surrogate because official-model.js did not load"} — metrics below are the official notebook OOF, not a field-accuracy promise.</p>
   <div class="grid3" style="margin-top:14px">
    <div><p class="label">AUC (official OOF)</p><div class="big">${OFFICIAL.auc}</div></div>
@@ -885,6 +889,17 @@ const SCREENS={
    .map(([f,v])=>`<div class="dist-row"><span>${esc(f)}</span>
      <span class="dist-bar"><i style="width:${Math.min(100,v*3000)}%"></i></span>
      <strong>${v.toFixed(3)}</strong></div>`).join("")}
+  <h3>Official slice audit (same OOF, calibrated)</h3>
+  <div class="table-wrap" tabindex="0" aria-label="Official slice table, scrollable"><table>
+  <thead><tr><th scope="col">Slice</th><th scope="col">n</th><th scope="col">AUC</th><th scope="col">Avg precision</th><th scope="col">Brier</th></tr></thead>
+  <tbody>${[["Dog (Type=1)",8132,0.6799,0.7056,0.2251],["Cat (Type=2)",6861,0.6691,0.6127,0.2270],["Male (Gender=1)",5536,0.6765,0.6344,0.2241],["Female (Gender=2)",7277,0.6812,0.7005,0.2255],["Mixed / unknown (Gender=3)",2180,0.6719,0.6945,0.2310]].map(r=>`<tr><td>${r[0]}</td><td>${r[1].toLocaleString()}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table></div>
+  <p class="small muted">No slice collapses: the weakest official AUC is cats at 0.6691, 0.0099 below the overall 0.6790. Risk therefore ranks promotion effort inside every group instead of quietly excluding one group.</p>
+  <h3>Decision impact, checked live in this registry</h3>
+  <div class="grid3">
+   <div><p class="label">Animals ranked</p><div class="big">${S.animals.length}</div></div>
+   <div><p class="label">Wait-days carried</p><div class="big">${S.animals.reduce((t,a)=>t+(+a.wait||0),0)}</div></div>
+   <div><p class="label">Ledger proof rows</p><div class="big">${S.ledger.length}</div></div></div>
+  <p class="small muted">Every fund, foster decision, voucher, quest unlock and scenario change writes a ledger row with evidence status, so the model decision and the money trail can be audited together. Simulated money only until a licensed provider is connected.</p>
   <p class="small muted">Risk raises promotion priority only — vulnerable animals are pushed up, never hidden or deprioritised for funding. Counterfactual lever deltas live in the Scenario Lab.</p>
   <p class="small muted">Pipeline: official starter train.csv 14,993×24, sentiment coverage 96.3%, photo metadata 97.7%, GroupKFold RescuerID, Platt calibration. No competition data redistributed. Final submission still needs public notebook, writeup, video and Persona gate.</p></section>
   <aside class="panel"><h2>Cost per 1,000 active users</h2>
@@ -893,6 +908,13 @@ const SCREENS={
   <div class="kv"><span>1,000 users → 3% donors × RM40</span><strong class="mono">RM1,200</strong></div>
   <div class="kv"><span>Premium 1% × RM12</span><strong class="mono">RM120</strong></div>
   <div class="kv"><span>Hosting + inference</span><strong class="mono">RM0</strong></div>
+  <h3>Margin calculator — move the assumptions</h3>
+  ${[["donors","Donors per 1,000 users",0,60,1],["gift","Average gift (RM)",5,120,5],["premium","Premium subscribers per 1,000",0,40,1],["sponsor","Sponsor pool (RM)",0,600,10]].map(r=>`<div class="field"><label for="cost-${r[0]}">${r[1]}: <strong id="cost-${r[0]}-v">${costCalc[r[0]]}</strong></label><input type="range" id="cost-${r[0]}" data-cost="${r[0]}" min="${r[2]}" max="${r[3]}" step="${r[4]}" value="${costCalc[r[0]]}"></div>`).join("")}
+  <div class="kv"><span>Gross funds / 1,000 users</span><strong class="mono" id="costGross"></strong></div>
+  <div class="kv"><span>Illustrative provider fees (3% + RM1.30)</span><strong class="mono" id="costFees"></strong></div>
+  <div class="kv"><span>Net before human support</span><strong class="mono" id="costNet"></strong></div>
+  <div class="kv"><span>Hosting + inference / 1,000 users</span><strong class="mono">RM0</strong></div>
+  <p class="small muted">Default matches the writeup scenario exactly: 20 donors × RM35 + 5 premium × RM13 + RM210 sponsor = RM975 gross, about RM62 fees, about RM913 net before human support and moderation.</p>
   <p class="small muted">Assumptions, not traction. Margin stays positive because the model runs in the browser.</p></aside></div>`},
  add(){return `<div class="cols2"><section class="panel"><h2>Add an animal — fresh input, live score</h2>
   <form id="addForm">
@@ -997,6 +1019,14 @@ const SCREENS={
   </div></section>`}
 };
 function bind(){
+ const costOut=()=>{const gross=costCalc.donors*costCalc.gift+costCalc.premium*13+costCalc.sponsor;
+  const fees=gross*costCalc.feePct/100+(costCalc.donors+costCalc.premium)*costCalc.feeFixed;
+  const set=(id,v)=>{const el=$(id);if(el)el.textContent=v};
+  set("#costGross",rm(Math.round(gross)));set("#costFees",rm(Math.round(fees)));set("#costNet",rm(Math.round(gross-fees)))};
+ document.querySelectorAll("[data-cost]").forEach(inp=>inp.oninput=()=>{
+  costCalc[inp.dataset.cost]=+inp.value;
+  const v=$("#cost-"+inp.dataset.cost+"-v");if(v)v.textContent=inp.value;costOut()});
+ costOut();
  document.querySelectorAll("[data-sprint-horizon]").forEach(b=>b.onclick=()=>{sprintHorizon=+b.dataset.sprintHorizon;render()});
  const sr=$("#sprintRange");if(sr)sr.oninput=()=>{sprintBudget=+sr.value;render();const r2=$("#sprintRange");if(r2)r2.focus()};
  document.querySelectorAll("[data-sprint-toggle]").forEach(b=>b.onclick=()=>{

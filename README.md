@@ -144,3 +144,7 @@ gate is Persona identity verification by Junes.
   textured photo action cards with 3D tilt, reduced-motion safe.
 - Audit: 14 screens × desktop/tablet/mobile/320px/dark, overflow 0, console
   errors 0; horizon/toggle/commit/deep-link verified by real clicks.
+
+## Judging-criteria evidence (r40)
+
+Evidence page now maps all five PetFinder criteria to proof: official slice audit, live decision-impact counts, and a margin calculator whose default matches docs/WRITEUP.md (RM975 gross, about RM62 fees, about RM913 net before human support). Final writeup: docs/WRITEUP.md. Video script: docs/VIDEO-SCRIPT.md.
