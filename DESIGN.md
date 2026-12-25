@@ -71,3 +71,16 @@ never copied raw. Identity: **Shelter Dispatch** — a living dispatch board.
   medical/deadline, foster queue sorted by deadline, care sorted by urgency,
   donor match explains medical/deadline, Add form captures both signals,
   ledger evidence carries the score breakdown. SW pawloop-v11.
+
+## Round 17 extreme (26 Dec 2026)
+- Rescue Sprint Command: new Sprint screen + Today teaser. One executable
+  7/14/30-day plan derived live from Long-Wait Risk counterfactuals
+  (synthetic, labelled), medical/foster rule signals, readiness gaps and
+  funding gaps — 34 actions across 8 animals at seed, owners per action,
+  demo budget allocation greedy by score, impact index labelled estimate.
+- Marking done writes ledger proof; profile actions write the lever back
+  to the shared registry and rescore every module. Commit plan + CSV export.
+- Design: dark plum glass command deck, halftone texture, animated SVG
+  route stroke-draw, conic progress ring, glass KPI, textured photo cards
+  with 3D tilt on fine pointers, reduced-motion/transparency fallbacks.
+- Nav/search/tour/deep-link include Sprint. SW pawloop-v17.

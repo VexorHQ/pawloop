@@ -59,7 +59,7 @@ const SEED=()=>({
  ],
  pool:420, trust:82, overrides:{}, checkins:{a3:"Eating well, litter trained.",a8:"Slept through the night."}, botTested:false,
  tasks:[{id:"t1",label:"Trap + transport — riverside blocks",status:"open"},{id:"t2",label:"Recovery boarding — 3 cats",status:"open"},{id:"t3",label:"Release + feeding rota",status:"open"},{id:"t4",label:"Vet partner confirms voucher",status:"open"}],
- fosterDecisions:{},
+ fosterDecisions:{}, sprintDone:{}, sprintCommitted:"",
  passport:{pet:"Comel",species:"cat",next:"Vaccine booster in 21 days",allocation:18,lastPaid:""}
 });
 /* ---- localStorage: validasi dalam + clamp. Data rusak tidak boleh membuat
@@ -118,10 +118,11 @@ function sanitize(raw){
  const tasks=(Array.isArray(raw.tasks)&&raw.tasks.length?raw.tasks:seed.tasks)
   .filter(t=>t&&typeof t==="object").map((t,i)=>({id:_str(t.id,"t"+(i+1),40),
    label:_str(t.label,"Field task",120),status:_one(t.status,["open","claimed","done"],"open")}));
+ const sprintDone={}; for(const [k,v] of Object.entries(_obj(raw.sprintDone))) if(/^[\w-]+:[a-z]+$/.test(k)&&v===true)sprintDone[k]=true;
  const fosterDecisions={}; for(const [k,v] of Object.entries(_obj(raw.fosterDecisions)))
   if(/^[\w-]+:[\w-]+$/.test(k)&&["accepted","declined"].includes(v))fosterDecisions[k]=v;
  const pp=_obj(raw.passport);
- return {animals,ledger,quests,fosters,colonies,care,overrides,checkins,tasks,fosterDecisions,
+ return {animals,ledger,quests,fosters,colonies,care,overrides,checkins,tasks,fosterDecisions,sprintDone,sprintCommitted:typeof raw.sprintCommitted==="string"?raw.sprintCommitted.slice(0,40):"",
   pool:_int(raw.pool,0,0,1000000),trust:_int(raw.trust,50,0,100),botTested:raw.botTested===true,
   passport:{pet:_str(pp.pet,seed.passport.pet,40),species:_one(pp.species,["cat","dog"],"cat"),
    next:_str(pp.next,seed.passport.next,120),allocation:_int(pp.allocation,0,0,100000),
@@ -141,7 +142,7 @@ const ageLabel=a=>a.age<1?Math.max(1,Math.round(a.age*12))+" months"
 const LEDGER_TYPES={donation_demo:"Donation (demo)",sponsor_pool:"Sponsor pool (demo)",
  milestone_release_demo:"Milestone release (demo)",premium_allocation:"Premium allocation (demo)",
  premium_platform:"Premium — platform share (demo)",matching:"Matching pool out (demo)",
- voucher:"TNR voucher out (demo)",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload (demo)",deadline:"Foster deadline record",scenario:"Scenario applied (demo)"};
+ voucher:"TNR voucher out (demo)",override:"Override record",foster_match:"Foster match record",receipt_upload:"Receipt upload (demo)",deadline:"Foster deadline record",scenario:"Scenario applied (demo)",sprint:"Rescue Sprint record (demo)"};
 const typeLabel=t=>LEDGER_TYPES[t]||String(t).replace(/_demo$/," (demo)").replace(/_/g," ");
 const _recent={};
 const guardOnce=key=>{const now=Date.now();
@@ -212,6 +213,7 @@ const ICONS={
  care:'<path d="M12 4v16M4 12h16"/><rect x="3" y="3" width="18" height="18" rx="4"/>',
  donor:'<path d="M12 20s-7-4.3-7-9.5C5 7.5 7 5.5 9.4 5.5c1.1 0 2 .5 2.6 1.3.6-.8 1.5-1.3 2.6-1.3C17 5.5 19 7.5 19 10.5 19 15.7 12 20 12 20Z"/>',
  quest:'<path d="M5 21V4"/><path d="M5 5h12l-2.5 3.5L17 12H5"/>',
+ sprint:'<path d="M4 19c4-1 4-6 8-7s4-5 8-6"/><circle cx="4" cy="19" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="6" r="2"/>',
  lab:'<path d="M10 3h4M11 3v5.5L5.5 18a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L13 8.5V3"/><path d="M8 15h8"/>',
  passport:'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17c1-1.6 6-1.6 7 0"/>',
  ledger:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1Z"/><path d="M5 17h14M9 8h6M9 11.5h4"/>',
@@ -222,9 +224,9 @@ const ICONS={
  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
-const NAV=[["today","Today"],["triage","Triage"],["foster","Foster"],["colony","Colony"],["care","Care"],["donor","Donor"],["quest","Quest"],["passport","Passport"],["ledger","Ledger"],["evidence","Evidence"],["lab","Lab"]];
+const NAV=[["today","Today"],["triage","Triage"],["foster","Foster"],["colony","Colony"],["care","Care"],["donor","Donor"],["quest","Quest"],["passport","Passport"],["ledger","Ledger"],["evidence","Evidence"],["lab","Lab"],["sprint","Sprint"]];
 function renderNav(){
- const groups=[[0,2],[2,5],[5,8],[8,11]];
+ const groups=[[0,2],[2,5],[5,8],[8,12]];
  const cur=id=>screen===id?' aria-current="page"':"";
  $("#rail").innerHTML=groups.map(([a,b])=>`<div class="grp">${NAV.slice(a,b).map(([id,t])=>
   `<button class="nav-btn ${screen===id?"active":""}" data-go="${id}"${cur(id)}>${icon(id)}<span>${t}</span></button>`).join("")}</div>`).join("")
@@ -521,8 +523,72 @@ function labResults(a){
  <p class="small muted">Scenario numbers are model estimates on synthetic data plus a labelled demo inflow assumption (base RM3/day + profile quality + share boost, ask-size damped). They rank levers; they do not promise adoptions or donations.</p>`}
 /* ---- screens ---- */
 const sel=()=>S.animals.find(a=>a.id===selected)||queue()[0];
+/* ---- Rescue Sprint Command (round 17): one executable 30-day plan ----
+   Every action is derived live from the shared registry: Long-Wait Risk
+   counterfactuals (synthetic ML), medical/foster rule signals, readiness
+   gaps and funding gaps. Completing an action is recorded in the ledger;
+   profile actions actually write the lever back to the registry. */
+let sprintHorizon=30, sprintBudget=600;
+function sprintActions(){
+ const acts=[]; const rank={}; queue().forEach((a,i)=>rank[a.id]=i);
+ for(const a of S.animals){ const rk=rank[a.id]||0;
+  const sc=allocScore(a), rd=readiness(a), med=medicalSignal(a), fos=fosterSignal(a);
+  const better={...a,photos:Math.max(a.photos,6),desc:Math.max(a.desc,100)};
+  const delta=Math.round((risk(a)-risk(better))*100);
+  if(a.photos<6||a.desc<100)acts.push({id:a.id+":profile",a,type:"profile",day:Math.min(rk,2),owner:"Shelter",
+   title:"Rebuild "+a.name+"'s profile",detail:"6 face/home photos + 100-word story. Model estimate: Long-Wait Risk −"+Math.max(delta,0)+" pts.",
+   cost:0,impact:30+Math.max(delta,0),proof:"New photos visible on campaign",score:sc.total+18});
+  if(med.level==="high"||med.level==="medium")acts.push({id:a.id+":medical",a,type:"medical",day:med.level==="high"?0:2+Math.min(rk,3),owner:"Clinic",
+   title:"Confirm "+a.name+"'s vet milestone",detail:med.src+". Receipt confirms the milestone — never a diagnosis in-app.",
+   cost:Math.min(ask(a)||60,120),impact:med.level==="high"?34:20,proof:"Vet receipt in Trust Ledger",score:sc.total+22});
+  if(a.status==="shelter"||a.status==="colony")acts.push({id:a.id+":foster",a,type:"foster",
+   day:fos.days==null?7:Math.max(0,Math.min(fos.days,10)),owner:"Foster",
+   title:"Place "+a.name+" with a foster home",detail:fos.label+" · forecast "+fosterWeeks(a)+" weeks · kit "+rm(kitCost(a))+" (demo).",
+   cost:capped(a,kitCost(a)),impact:28,proof:"Accepted match + 48h check-in",score:sc.total+16});
+  if(leftOf(a)>0)acts.push({id:a.id+":funding",a,type:"funding",day:2+rk,owner:"Donor",
+   title:"Fund "+a.name+"'s concrete need",detail:a.need+" · recommended ask "+rm(ask(a))+" of "+rm(leftOf(a))+" left (demo).",
+   cost:ask(a),impact:24,proof:"Ledger entry awaiting receipt",score:sc.total+10});
+  acts.push({id:a.id+":share",a,type:"share",day:4+rk*3,owner:"Community",
+   title:"Share "+a.name+"'s story",detail:"Quest share + poster. Readiness now "+rd.score+"/100 — next: "+rd.next+".",
+   cost:0,impact:12+Math.round(rd.score/10),proof:"Share/quest audit (demo)",score:sc.total});
+ }
+ return acts.filter(x=>x.day<=sprintHorizon)
+  .sort((x,y)=>x.day-y.day||y.score-x.score);
+}
+function sprintPlan(){
+ const acts=sprintActions(); let left=sprintBudget;
+ for(const x of [...acts].sort((a,b)=>b.score-a.score)){
+  x.funded=x.cost===0||x.cost<=left; if(x.cost>0&&x.funded)left-=x.cost;
+  x.done=!!S.sprintDone[x.id];
+ }
+ const done=acts.filter(x=>x.done).length;
+ return {acts,left,spent:sprintBudget-left,done,
+  pct:acts.length?Math.round(done/acts.length*100):0,
+  impact:acts.filter(x=>x.funded).reduce((t,x)=>t+x.impact,0),
+  animals:new Set(acts.map(x=>x.a.id)).size,
+  waitDays:S.animals.reduce((t,a)=>t+a.wait,0)};
+}
+function sprintTeaser(){const p=sprintPlan();const next=p.acts.find(x=>!x.done);
+ return `<section class="sprint-teaser" aria-label="Rescue Sprint summary">
+  <div><p class="label">Rescue Sprint · ${sprintHorizon} days</p>
+  <h2>${p.done}/${p.acts.length} actions done — next: ${next?esc(next.title):"sprint complete"}</h2>
+  <p>${p.animals} animals · ${rm(p.spent)} demo budget allocated · impact index ${p.impact} (planning estimate, labelled)</p></div>
+  <div class="sprint-teaser-ring" style="--p:${p.pct}" role="img" aria-label="Sprint ${p.pct}% complete"><b>${p.pct}%</b></div>
+  <button class="btn primary" data-go2="sprint">Open Sprint Command</button></section>`}
+function sprintCard(x,i){
+ const thumb=x.a.img.replace("img/","img/thumb/");
+ return `<article class="sprint-card ${x.done?"done":""} ${x.funded?"":"unfunded"}" style="animation-delay:${Math.min(i,10)*55}ms">
+  <div class="sprint-card-media"><img src="${esc(thumb)}" alt="${esc(x.a.name)}" loading="lazy" onerror="this.onerror=null;this.src='img/${x.a.species==="cat"?"miso":"barkley"}.jpg'">
+  <span class="sprint-day">Day ${x.day}</span><span class="sprint-owner">${esc(x.owner)}</span></div>
+  <div class="sprint-card-body"><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p>
+  <div class="sprint-meta"><span>${x.cost?rm(x.cost)+" (demo)":"No demo cost"}</span><span>Impact +${x.impact}</span>
+  <span>${x.funded?"In budget":"Outside budget"}</span></div>
+  <p class="small muted">Proof: ${esc(x.proof)}</p>
+  <button class="btn small ${x.done?"":"primary"}" data-sprint-toggle="${esc(x.id)}" aria-pressed="${x.done}">
+   ${x.done?"Done — recorded ✓ (tap to reopen)":"Mark done + record"}</button></div></article>`;
+}
 const SCREENS={
- today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${deadlineCalendar()}${allocator()}
+ today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${sprintTeaser()}${deadlineCalendar()}${allocator()}
   <section class="panel" style="margin-top:16px"><h2>Today by role — ${esc(role)}</h2><div class="grid3">
   ${[["Shelter","Push queue #1, approve the ask, upload a receipt"],["Donor","Fund a concrete need that fits your budget"],["Foster","Accept a match; the kit is sponsor-funded"],["Judge","Add a fresh animal and watch score, ask and match change"],["Community","Finish a quest to open the sponsor pool"],["Premium","Pet Passport allocation flows to the shelter pool"]].map(([r,t])=>`<div><p class="label">${r}</p><p>${t}</p></div>`).join("")}
   </div></section>`},
@@ -827,11 +893,74 @@ const SCREENS={
   <p class="small muted">Applying writes the profile levers to the shared registry and records the change in the Trust Ledger — every module rescored from the same data. Share boost and ask size stay planning assumptions.</p>
   </section>
   <aside class="panel lab-results-panel"><div id="labResults" aria-live="polite">${labResults(a)}</div></aside></div>`},
+ sprint(){const p=sprintPlan();
+  const buckets=[[0,0,"Today — dispatch now"],[1,3,"Days 1–3 — confirm + fund"],
+   [4,7,"Week 1 — place + share"],[8,14,"Week 2 — follow through"],
+   [15,30,"Days 15–30 — sustain + re-score"]]
+   .filter(b=>b[0]<=sprintHorizon)
+   .map(([lo,hi,t])=>({t,rows:p.acts.filter(x=>x.day>=lo&&x.day<=Math.min(hi,sprintHorizon))}))
+   .filter(b=>b.rows.length);
+  return `<section class="sprint-deck" aria-label="Rescue Sprint Command">
+   <div class="sprint-deck-head"><div><p class="label">Rescue Sprint Command · round 17</p>
+   <h2>One plan. Every animal. ${sprintHorizon} days.</h2>
+   <p>Derived live from Long-Wait Risk (synthetic, labelled), medical + foster rule signals,
+   readiness gaps and funding gaps. Marking an action done writes proof to the Trust Ledger;
+   profile actions update the shared registry and rescore every module.</p></div>
+   <div class="sprint-big-ring" style="--p:${p.pct}" role="img" aria-label="Sprint ${p.pct}% complete, ${p.done} of ${p.acts.length} actions done">
+    <b>${p.pct}%</b><span>${p.done}/${p.acts.length} done</span></div></div>
+   <svg class="sprint-route" viewBox="0 0 900 90" aria-hidden="true" preserveAspectRatio="none">
+    <path d="M10 70 C 180 10, 320 85, 470 38 S 760 8, 890 42"/>
+    ${[10,240,470,700,890].map((x,i)=>`<circle cx="${x}" cy="${[70,42,38,24,42][i]}" r="7"/>`).join("")}</svg>
+   <div class="sprint-kpis">
+    ${[[p.animals,"animals in plan"],[p.waitDays,"wait-days at stake"],[rm(p.spent),"demo budget allocated"],
+       [rm(p.left),"demo budget left"],[p.impact,"impact index (estimate)"]]
+      .map(([v,t])=>`<div class="sprint-kpi"><strong>${v}</strong><span>${t}</span></div>`).join("")}
+   </div>
+   <div class="sprint-controls">
+    <div><span class="label">Horizon</span><div class="chips">
+     ${[7,14,30].map(h=>`<button class="chip ${sprintHorizon===h?"on":""}" data-sprint-horizon="${h}" aria-pressed="${sprintHorizon===h}">${h} days</button>`).join("")}
+    </div></div>
+    <div class="sprint-budget"><label for="sprintRange">Sprint budget <strong class="mono">${rm(sprintBudget)} (demo)</strong></label>
+     <input type="range" id="sprintRange" min="0" max="1500" step="50" value="${sprintBudget}" aria-label="Sprint budget in ringgit demo"></div>
+    <div class="sprint-actions">
+     <button class="btn primary" id="sprintCommit">Commit plan to ledger (demo)</button>
+     <button class="btn" id="sprintCsv">Export sprint CSV</button>
+    </div>
+   </div>
+   <p class="small sprint-note">${S.sprintCommitted?"Plan committed "+esc(S.sprintCommitted)+" — recorded in the ledger. ":""}
+    Impact index is a transparent planning estimate, not a promised outcome. Demo money is simulated.</p>
+  </section>
+  ${buckets.map(b=>`<section class="sprint-bucket"><h2>${b.t}</h2>
+   <div class="sprint-grid">${b.rows.map((x,i)=>sprintCard(x,i)).join("")}</div></section>`).join("")}`},
  more(){return `<section class="panel"><h2>All modules</h2><div class="queue">
   ${NAV.concat([["add","Add / Import + Settings"]]).map(([id,t])=>`<button class="qrow" data-go="${id}"${screen===id?' aria-current="page"':""}><span class="qnum" style="font-size:22px">${icon(id)}</span><span class="qmeta"><strong>${t}</strong></span></button>`).join("")}
   </div></section>`}
 };
 function bind(){
+ document.querySelectorAll("[data-sprint-horizon]").forEach(b=>b.onclick=()=>{sprintHorizon=+b.dataset.sprintHorizon;render()});
+ const sr=$("#sprintRange");if(sr)sr.oninput=()=>{sprintBudget=+sr.value;render();const r2=$("#sprintRange");if(r2)r2.focus()};
+ document.querySelectorAll("[data-sprint-toggle]").forEach(b=>b.onclick=()=>{
+  const id=b.dataset.sprintToggle;const x=sprintActions().find(y=>y.id===id);if(!x)return;
+  if(S.sprintDone[id]){delete S.sprintDone[id];save();render();toast("Sprint action reopened: "+x.title);return}
+  S.sprintDone[id]=true;
+  if(x.type==="profile"){x.a.photos=Math.max(x.a.photos,6);x.a.desc=Math.max(x.a.desc,100)}
+  addLedger("sprint","Sprint done: "+x.title,x.cost,
+   "Proof required: "+x.proof+" · owner "+x.owner+" · day "+x.day+" · impact +"+x.impact+" (estimate, demo)",
+   x.cost?"awaiting":"confirmed");
+  save();render();toast("Sprint action recorded: "+x.title+(x.type==="profile"?" — registry updated, queue rescored.":""))});
+ const sc=$("#sprintCommit");if(sc)sc.onclick=()=>{const p=sprintPlan();
+  if(!guardOnce("sprintcommit:"+sprintHorizon+":"+sprintBudget+":"+p.done)){toast("That sprint plan was just committed — not counted twice.");return}
+  S.sprintCommitted=fmtDate(todayISO());
+  addLedger("sprint","Rescue Sprint committed: "+sprintHorizon+" days, "+p.acts.length+" actions, "+p.animals+" animals",p.spent,
+   "Budget "+rm(sprintBudget)+" (demo) · impact index "+p.impact+" (estimate) · synthetic model labelled","awaiting");
+  save();render();toast("Sprint plan committed to the Trust Ledger (demo).")};
+ const sx=$("#sprintCsv");if(sx)sx.onclick=()=>{const p=sprintPlan();
+  const rows=[["day","animal","action","owner","cost_demo_rm","funded","done","impact_estimate","proof"],
+   ...p.acts.map(x=>[x.day,x.a.name,x.title,x.owner,x.cost,x.funded?"yes":"no",x.done?"yes":"no",x.impact,x.proof])];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="pawloop-rescue-sprint-demo.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Sprint CSV exported (demo).")};
  const labAnimalSel=$("#labAnimal");
  if(labAnimalSel){const refresh=()=>{const a=sel();
    const pv=$("#labPhotosVal"),dv=$("#labDescVal"),sv=$("#labShareVal");
@@ -1226,6 +1355,7 @@ function searchRun(q){q=q.trim().toLowerCase();
    moduleHits.push(`<button class="search-hit" data-hit-screen="care"><span>CareSplit — ${esc(a?a.name:"")} ${esc(k.condition)}</span><strong>Care</strong></button>`)});
   if((S.passport.pet+" passport premium").toLowerCase().includes(q))
    moduleHits.push(`<button class="search-hit" data-hit-screen="passport"><span>Pet Passport — ${esc(S.passport.pet)}</span><strong>Passport</strong></button>`);
+  if("sprint rescue plan command 30 days".includes(q))moduleHits.push(`<button class="search-hit" data-hit-screen="sprint"><span>Sprint — Rescue Sprint Command</span><strong>Sprint</strong></button>`);
   if("evidence model calibration auc".includes(q))
    moduleHits.push(`<button class="search-hit" data-hit-screen="evidence"><span>Evidence — Long-Wait Risk model</span><strong>Evidence</strong></button>`);
   const hits=S.animals.filter(a=>(a.name+" "+a.need+" "+a.species+" "+a.region+" "+a.status).toLowerCase().includes(q))
@@ -1270,6 +1400,7 @@ const TOUR=[["today","Start at the queue","Animals are ranked by Long-Wait Risk.
 ["lab","Poke the model in the Lab","Scenario Lab recomputes risk live as you fix a profile. Direction is the lesson; the data is synthetic and labelled."],
 ["donor","Money meets a concrete need","Donor Match pairs a budget with a named need and a recommended ask, not a generic donate button."],
 ["ledger","Every ringgit leaves proof","Demo pledges land in the Trust Ledger and stay awaiting receipt until evidence confirms them."],
+["sprint","Execute the Rescue Sprint","One 30-day plan across every animal: profile, vet, foster, funding and share actions with owners, demo budget and ledger proof."],
 ["evidence","Evidence, honestly labelled","Calibration, slices and the synthetic-data label sit up front. Nothing here claims field accuracy."]];
 let tourStep=-1,tourReturn=null;
 function tourShow(){const ov=$("#tourOverlay");if(tourStep<0){ov.hidden=true;return}

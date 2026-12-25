@@ -133,3 +133,15 @@ gate is Persona identity verification by Junes.
 - Audit: 13 screens × desktop/tablet/mobile/320px/dark, overflow 0, console
   errors 0; Lab interaction + apply + corrupt-storage recovery verified.
   Headless FPS on the shared VM is not evidence of device smoothness.
+
+## Round 17 — extreme
+- Rescue Sprint Command (new Sprint screen + Today teaser): one executable
+  7/14/30-day plan across every animal, derived live from Long-Wait Risk
+  counterfactuals (synthetic, labelled), medical/foster rule signals,
+  readiness and funding gaps. Owners, demo budget allocation, impact index
+  (labelled estimate), mark-done writes ledger proof, profile actions update
+  the shared registry and rescore all modules, commit plan + CSV export.
+- Dark plum glass command deck, animated route line, conic progress ring,
+  textured photo action cards with 3D tilt, reduced-motion safe.
+- Audit: 14 screens × desktop/tablet/mobile/320px/dark, overflow 0, console
+  errors 0; horizon/toggle/commit/deep-link verified by real clicks.
