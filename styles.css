@@ -967,3 +967,65 @@ html[data-theme=dark] .chip.on{background:var(--coral-hi);color:#122016}
  #tabbar .nav-center.active{color:var(--coral-hi)}
 }
 @media(prefers-reduced-motion:reduce){.hero-img{animation:none}}
+
+/* ---------- r34 kontras teks kuat (26 Dec 2026) ----------
+   Koreksi Junes: beberapa teks masih samar. Token sekunder dipergelap/
+   diterangkan, opacity teks dihapus, dan permukaan gelap tidak lagi
+   memakai token permukaan gelap sebagai warna teks. */
+:root{
+ --paper:#F3F5EC;--card:#FFFFFF;--card-2:#E7EDD9;--ink:#0B1A10;--muted:#24382B;
+ --line:#B9C7AA;--coral:#2F5908;--mint:#0B4F3E;--amber:#6F4503;
+ --glass:rgba(255,255,255,.94);--glass-line:rgba(11,26,16,.22);
+}
+html[data-theme=dark]{
+ --paper:#070D09;--card:#16251A;--card-2:#223626;--ink:#F4FAEE;--muted:#DCEAD3;
+ --line:#49604D;--coral:#C9F58A;--mint:#7FE3C3;--amber:#FFD27A;
+ --glass:rgba(18,32,22,.94);--glass-line:rgba(244,250,238,.24);
+}
+body{font-weight:450}
+.small{font-weight:500}
+.muted,.kv>span,.qmeta small,.kpi small,.cal-none,.cal-summary,.cal-mon,
+.dl-meta small,.sprint-card-body p,.sprint-note,.donor-meta,
+.donor-receipt small,.donor-steps small,.fc-key,#foot{color:var(--muted)}
+.label{color:var(--coral);font-weight:750}
+.panel p,.role-panel p,.role-panel .small{color:var(--ink)}
+.search-btn,select,input,textarea{color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+.brand-sub{color:var(--muted)}
+.rail-brand small{color:#DCE8CF}
+#rail .grp-label{color:#C9D8BE}
+#rail .nav-btn kbd{color:#EAF3DF;border-color:rgba(234,243,223,.45)}
+#tabbar .nav-btn{color:#EAF3DF}
+#tabbar .nav-btn.active,#tabbar .nav-center.active{color:#0B1A10}
+.btn:disabled{opacity:.82;color:var(--ink);background:var(--card-2)}
+.tag{color:var(--ink)}
+.tag.push,.tag.wait{color:var(--amber)}
+.tag.ok{color:var(--mint)}
+.notice{color:var(--ink)}
+.notice strong{color:var(--amber)}
+th{color:var(--ink)}
+.qnum{color:var(--muted)}
+.kpi span,.sprint-kpi span,.cal-dow,.grp-label{color:var(--muted)}
+.hero-meta,.score-ring small,.donor-hero-why,.donor-hero-meta{opacity:1}
+.hero-shade{background:linear-gradient(180deg,rgba(4,10,6,.28),transparent 34%,transparent 48%,rgba(4,10,6,.90))}
+.score-ring:before{background:rgba(4,12,7,.92)}
+.donor-hero-card{background:rgba(5,16,9,.80)}
+.donor-rank{background:rgba(5,16,9,.82)}
+.donor-funded{background:#0B4F3E;color:#fff}
+.sprint-card.done,.sprint-card.unfunded{opacity:1}
+.sprint-card.done{background:var(--mint-soft)}
+.sprint-card.unfunded{border-style:dashed}
+.sprint-card.unfunded img{filter:grayscale(.35)}
+.alloc.warroom,.sprint-deck,.sprint-teaser,.orbit-panel{color:#EAF3DF}
+.alloc.warroom .label,.sprint-deck .label,.sprint-teaser .label,
+.alloc-row small,.sprint-big-ring span,.sprint-deck .sprint-kpi span{color:#DFF0CB}
+.alloc.warroom .small,.alloc.warroom .alloc-note,.alloc-legend,
+.sprint-deck p,.sprint-teaser p,.orbit-head p,.orbit-core span{color:#EEF7E4}
+.alloc.warroom .chip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.38);color:#fff}
+.alloc.warroom .chip.on{background:var(--coral-hi);border-color:var(--coral-hi);color:#0B1A10}
+.sprint-controls .chip,.sprint-controls .btn{color:var(--ink);background:var(--card-2)}
+.sprint-controls .btn{background:var(--card)}
+.sprint-controls .chip.on{background:var(--coral-hi);color:#0B1A10}
+html[data-theme=dark] .sprint-controls .chip.on{background:var(--coral-hi);color:#0B1A10}
+.sprint-deck{background:radial-gradient(55% 110% at 92% -10%,rgba(240,100,58,.20),transparent 60%),radial-gradient(40% 90% at -5% 110%,rgba(31,122,99,.22),transparent 60%),linear-gradient(155deg,var(--plum-2),var(--plum))}
+.orbit-panel{background:radial-gradient(60% 120% at 50% -20%,rgba(240,100,58,.18),transparent 60%),linear-gradient(165deg,var(--plum-2),var(--plum))}
