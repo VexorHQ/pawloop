@@ -1972,3 +1972,59 @@ html[data-theme=dark] .notice strong{color:#FFD27A}
 .donor-card,.sprint-card,.colony-card,.criteria-row,.notice,.region-cell,.cal-cell{border:1px solid var(--line)}
 .table-wrap,.ledger-wrap{border:1px solid var(--line)}
 html[data-theme=dark] #screen .panel{box-shadow:0 10px 28px rgba(0,0,0,.35)}
+/* r56 bentuk ditingkatkan lagi: lekuk paw, arch ganda, urat daun, perforasi tiket.
+   Siluet lebih berani dari r54, tetap palet moss/lime, tanpa text dihapus,
+   tanpa gradien warna baru (tekstur anyaman/titik dari palet utama saja). */
+:root{--pawdots:radial-gradient(circle at 8px 8px,rgba(185,232,107,.20) 3.5px,transparent 4px),
+ radial-gradient(circle at 20px 20px,rgba(185,232,107,.13) 2.5px,transparent 3px);
+ --vein:linear-gradient(100deg,transparent 46%,rgba(14,29,19,.16) 47%,rgba(14,29,19,.16) 49%,transparent 50%)}
+/* tombol/chip: urat daun + anyaman, tekan membal daun */
+#screen .btn,.btn{background-image:var(--vein),var(--weave);transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+#screen .btn:active,.btn:active{transform:scale(.96) rotate(-.6deg)}
+#screen .chip{background-image:var(--vein),var(--weave)}
+/* strip dispatch: jejak paw titik + chevron lebih dalam */
+#strip{background-image:var(--pawdots),var(--weave);background-size:28px 28px,auto;
+ clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+/* antrean: takik paw di sudut + thumb arch penuh + nomor blob miring */
+#screen[data-screen=today] .qrow{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
+#screen .qrow img{border-radius:50% 50% 16px 6px/42% 42% 16px 6px}
+.qnum{transform:rotate(-7deg)}
+.qrow.sel .qnum{transform:rotate(5deg) scale(1.08)}
+/* hero/foto: arch ganda berbingkai offset anyaman */
+#screen[data-screen=today] .hero-wrap,#screen[data-screen=donor] .donor-hero,
+#screen[data-screen=care] .care-case img,#screen[data-screen=campaign] img,
+#screen[data-screen=sprint] .sprint-card img{outline:3px solid color-mix(in srgb,var(--page,#5B8C3E) 55%,transparent);outline-offset:-9px}
+/* permukaan fokal: sudut paw terpotong bergantian + tekstur titik paw di panggung gelap */
+#screen .alloc.warroom,.sprint-deck,.orbit-panel{background-image:var(--pawdots),var(--weave-dark);background-size:30px 30px,auto;
+ clip-path:polygon(0 26px,26px 0,calc(100% - 26px) 0,100% 26px,100% calc(100% - 26px),calc(100% - 26px) 100%,26px 100%,0 calc(100% - 26px))}
+.checkout,.care-featured{clip-path:polygon(0 22px,22px 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}
+/* tile More + kartu donor/sprint: takik daun + ikon blob berputar saat hover/fokus */
+#screen[data-screen=more] .qrow{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+.donor-card,.sprint-card{border-radius:44px 14px 44px 14px;background-image:var(--weave)}
+.donor-card:nth-child(even),.sprint-card:nth-child(even){border-radius:14px 44px 14px 44px}
+/* KPI/kriteria/wilayah/kalender: blob sudut + anyaman */
+.kpi,.sprint-kpi,.crit,.zone,.cal-day{border-radius:34px 34px 34px 8px/26px 26px 26px 8px;background-image:var(--weave)}
+.kpi:nth-child(even),.crit:nth-child(even),.zone:nth-child(even){border-radius:34px 34px 8px 34px/26px 26px 8px 26px}
+/* bar data: langkah paw bersegmen, ujung blob */
+.bar,.progress,.meter{border-radius:999px 999px 999px 6px;overflow:hidden}
+.bar>i,.progress>i,.meter>i{border-radius:999px 999px 999px 6px;
+ background-image:repeating-linear-gradient(90deg,transparent 0 12px,rgba(14,29,19,.22) 12px 14px)}
+/* tabel: header daun, baris anyaman bergantian */
+thead th{background-image:var(--vein),var(--weave)}
+tbody tr:nth-child(even){background-image:var(--weave)}
+/* overlay/toast: tiket perforasi lekuk samping */
+.search-box,.tour-box,.toast,#toast{clip-path:polygon(0 16px,16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px))}
+/* judul page: garis urat daun di bawah */
+#screen h1{position:relative}
+#screen h1:after{content:"";display:block;width:88px;height:7px;margin-top:8px;
+ border-radius:999px 999px 999px 2px;background:var(--page,#B9E86B);
+ background-image:repeating-linear-gradient(100deg,transparent 0 9px,rgba(14,29,19,.25) 9px 11px)}
+/* nav: indikator daun, ikon aktif blob miring */
+#navIndicator,.nav-indicator{border-radius:26px 8px 26px 8px}
+.nav-btn.active .nav-ic,#tabbar .active .nav-ic{border-radius:var(--blob);transform:rotate(-6deg)}
+/* input/select: takik daun kanan */
+#screen input,#screen select,#screen textarea{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+@media (prefers-reduced-motion:reduce){#screen .btn,.btn{transition:none}.qnum,.nav-btn.active .nav-ic{transform:none}}
+/* r56b spesifisitas: anyaman antrean + titik paw panggung gelap termasuk dark */
+#screen .qrow{background-image:var(--weave)}
+html[data-theme=dark] #screen .alloc.warroom,html[data-theme=dark] .sprint-deck,html[data-theme=dark] .orbit-panel{background-image:var(--pawdots),var(--weave-dark);background-size:30px 30px,auto}
