@@ -50,3 +50,10 @@ never copied raw. Identity: **Shelter Dispatch** — a living dispatch board.
   calibration curve + live priority distribution, queue thumbnails
   (320px, ~88 KB total vs 1.2 MB full photos).
 - Subject defaults to queue #1. Overflow 0 at 1440/1024/390/320 + dark.
+
+## Round 10 (26 Dec 2026)
+- CSS merged: styles+motion+inspire+leap → single styles.css (573 lines);
+  JS merged: motion+inspire+leap → enhancements.js. One stylesheet, two scripts.
+- Impact ribbon KPI glass + Dispatch Allocator: budget slider, greedy
+  priority split preview, wait-days covered, commit writes ledger entries.
+- Focus-visible ring, print stylesheet. SW pawloop-v10.

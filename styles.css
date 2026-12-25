@@ -1,3 +1,4 @@
+/* ===== styles.css — base Shelter Dispatch (merged round 10) ===== */
 /* PawLoop OS — Shelter Dispatch, super-modern overhaul (26 Dec 2026)
    Identity: living dispatch board. Depth = aurora mesh + glass + layered shadow.
    One accent (coral signal). Radius scale: 10 / 16 / 22 / 28. Motion: premium spring. */
@@ -253,3 +254,320 @@ tbody tr:hover{background:color-mix(in srgb,var(--coral) 6%,transparent)}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ===== motion.css — living motion (merged round 10) ===== */
+/* PawLoop motion layer — full living animation (26 Dec 2026)
+   Transform/opacity only. Tokens extend styles.css --ease/--spring. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
+/* screen transition retriggered on every render */
+#screen.screen-enter{animation:screenEnter .42s var(--ease-out) both}
+@keyframes screenEnter{from{opacity:0;transform:translateY(16px) scale(.996)}to{opacity:1;transform:none}}
+/* stagger: --i set by motion.js, capped there */
+.motion-in{animation:motionIn .55s var(--ease-out) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes motionIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out);transition-delay:calc(var(--i,0)*45ms)}
+.reveal.revealed{opacity:1;transform:none}
+/* sliding nav indicator (rail + tabbar) */
+#rail,#tabbar{isolation:isolate}
+.nav-indicator{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:16px;z-index:0;pointer-events:none;
+ background:linear-gradient(160deg,var(--coral-hi),var(--coral));
+ box-shadow:0 10px 22px -8px rgba(228,87,46,.65),inset 0 1px 0 rgba(255,255,255,.35);
+ transition:transform .45s var(--spring),width .45s var(--spring),height .45s var(--spring),opacity .25s;opacity:0}
+.nav-indicator.on{opacity:1}
+#rail .nav-btn,#tabbar .nav-btn{z-index:1}
+#rail .nav-btn.active,#tabbar .nav-btn.active{background:transparent;box-shadow:none}
+/* headbar shrink on scroll */
+#headbar{transition:padding .35s var(--ease-out),border-radius .35s var(--ease-out),box-shadow .35s}
+#headbar .brand-mark,#headbar .brand strong,#headbar .brand-sub{transition:transform .35s var(--spring),opacity .25s;transform-origin:left center}
+#headbar.shrunk{padding-top:6px;padding-bottom:6px;border-radius:16px;box-shadow:var(--shadow-lg)}
+#headbar.shrunk .brand-mark{transform:scale(.82)}
+#headbar.shrunk .brand strong{transform:scale(.94)}
+#headbar.shrunk .brand-sub{opacity:0;transform:translateX(-6px)}
+/* icon stroke-draw on demand (click/hover), extends existing active draw */
+.nav-btn svg path,.nav-btn svg circle,.nav-btn svg rect,.icon-btn svg path,.icon-btn svg circle{stroke-dasharray:60}
+svg.draw-now path,svg.draw-now circle,svg.draw-now rect{animation:draw .5s var(--ease-out) both}
+/* ripple */
+.btn,.chip,.nav-btn{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);
+ background:radial-gradient(circle,rgba(255,255,255,.55) 0,rgba(228,87,46,.28) 55%,transparent 72%);
+ animation:ripple .6s var(--ease-out) forwards;z-index:0}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* tilt: transform set inline by motion.js, spring back via transition when leaving */
+.tilting{transition:transform .18s var(--ease-out);will-change:transform}
+.tilt-reset{transition:transform .5s var(--spring)}
+/* count-up numbers keep tabular width, no layout shift */
+.counting{font-variant-numeric:tabular-nums}
+/* living details: strip dot already pulses; hero gentle float, poster sheen */
+.hero-img{animation:heroIn .7s var(--ease) both,heroFloat 7s ease-in-out 1s infinite alternate}
+@keyframes heroFloat{from{transform:translateY(0) scale(1.005)}to{transform:translateY(-4px) scale(1.012)}}
+@media(hover:none),(pointer:coarse){.tilting{transition:none}}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .reveal{opacity:1;transform:none}
+ .nav-indicator{transition:none}
+}
+
+/* ===== inspire.css — inspiration layer (merged round 10) ===== */
+/* PawLoop inspiration layer (26 Dec 2026) — references Junes gave 24 Nov 2026,
+   adapted to Shelter Dispatch, never copied raw. Source -> change:
+   backgrounds.supply (Bloomhaze/Aurorix, halftone+grain tools) -> halftone dot
+     field + slow conic bloom behind the aurora, masked so text stays readable.
+   motionin.design (liquid glass bead, one saturated element) -> brand mark
+     breathes with an 8-value liquid radius; coral stays the only saturated hue.
+   bencho.dev (edge light, jelly tabs, progressive blur) -> pointer edge-light
+     on panels, jelly squash on the active nav, blur ramp under the headbar.
+   inspora.design (lamp follows cursor, synced parallax) -> soft cursor lamp
+     (fine pointer only) + hero sheen that tracks the pointer.
+   60fps.design (fade-blur screen transition, score ring, option selection)
+     -> blur in the screen transition, conic score ring, chip spring pop.
+   uxpilot.ai/motion (kinetic type, animated charts) -> heading words rise in
+     stagger, progress bars grow from zero with a spring settle.
+   mobbin.com (real app flows) -> mobile tab bar active lift like a native dock,
+     search pill, safe-area aware floating chrome.
+   horizonx.so (shaders/textures) -> conic shader sheen sweeping the subject panel.
+   styles.refero.design (coherent style system) -> tokens only, no new hues;
+     see DESIGN.md. */
+:root{--lamp-x:50vw;--lamp-y:20vh}
+
+/* backgrounds.supply: halftone field, top-masked, barely there */
+body::before{background:
+  radial-gradient(42% 38% at 12% 8%,rgba(228,87,46,.20),transparent 70%),
+  radial-gradient(46% 42% at 88% 4%,rgba(124,92,196,.26),transparent 70%),
+  radial-gradient(52% 46% at 78% 92%,rgba(46,125,107,.16),transparent 70%),
+  radial-gradient(40% 40% at 6% 88%,rgba(183,121,31,.12),transparent 70%)}
+#halftone{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.65;
+  background-image:radial-gradient(circle,rgba(36,22,49,.20) 1px,transparent 1.4px);
+  background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,transparent 42%);
+  mask-image:linear-gradient(180deg,#000 0,transparent 42%);
+  animation:halftoneDrift 46s linear infinite alternate}
+html[data-theme=dark] #halftone{background-image:radial-gradient(circle,rgba(239,234,246,.13) 1px,transparent 1.4px)}
+@keyframes halftoneDrift{from{background-position:0 0}to{background-position:44px 22px}}
+/* conic bloom, one slow turn */
+#bloom{position:fixed;width:72vmax;height:72vmax;right:-24vmax;top:-30vmax;z-index:-2;pointer-events:none;
+  border-radius:50%;filter:blur(60px);opacity:.55;
+  background:conic-gradient(from 20deg,rgba(228,87,46,.20),rgba(124,92,196,.22),rgba(46,125,107,.14),rgba(228,87,46,.20));
+  animation:bloomTurn 64s linear infinite}
+@keyframes bloomTurn{to{transform:rotate(360deg)}}
+
+/* inspora: lamp follows cursor (desktop fine pointer, set by inspire.js) */
+#lamp{position:fixed;left:0;top:0;width:520px;height:520px;z-index:0;pointer-events:none;
+  border-radius:50%;opacity:0;transition:opacity .5s;
+  background:radial-gradient(circle,rgba(228,87,46,.10),rgba(124,92,196,.07) 45%,transparent 68%);
+  transform:translate(calc(var(--lamp-x) - 260px),calc(var(--lamp-y) - 260px))}
+#lamp.on{opacity:1}
+#app{position:relative;z-index:1}
+
+/* motionin: liquid brand mark */
+.brand-mark{animation:liquid 9s ease-in-out infinite alternate}
+@keyframes liquid{
+  0%{border-radius:38% 62% 55% 45%/48% 40% 60% 52%}
+  50%{border-radius:55% 45% 40% 60%/42% 58% 45% 55%}
+  100%{border-radius:45% 55% 62% 38%/58% 44% 56% 42%}}
+
+/* bencho: edge light on panels (pointer vars from inspire.js) */
+.panel{position:relative}
+.panel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  transition:opacity .35s;
+  background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(228,87,46,.13),transparent 65%)}
+@media(hover:hover) and (pointer:fine){.panel:hover::after{opacity:1}}
+/* bencho: progressive blur ramp under headbar */
+#headbar::after{content:"";position:absolute;left:8px;right:8px;top:100%;height:26px;pointer-events:none;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),transparent);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
+#headbar{position:sticky}
+/* bencho: jelly tabs — active nav squashes then settles */
+.nav-btn.active svg{animation:jelly .55s var(--spring) both,draw .45s var(--ease) both}
+@keyframes jelly{0%{transform:scale(1,1)}35%{transform:scale(1.18,.82)}65%{transform:scale(.92,1.1)}100%{transform:scale(1,1)}}
+.chip{transition:transform .3s var(--spring),background .25s,color .25s,border-color .25s}
+.chip:active{transform:scale(.94)}
+/* 60fps: option selection pop */
+.chip.on,.chip[aria-pressed="true"]{animation:chipPop .45s var(--spring) both}
+@keyframes chipPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* 60fps: fade-blur screen transition */
+#screen.screen-enter{animation:screenBlur .5s var(--ease-out) both}
+@keyframes screenBlur{from{opacity:0;filter:blur(10px);transform:translateY(14px) scale(.997)}
+  to{opacity:1;filter:blur(0);transform:none}}
+/* 60fps: score ring — conic arc behind the big score */
+.col-subject .score{position:relative;display:inline-block;padding:.08em .28em}
+.col-subject .score::before{content:"";position:absolute;left:.28em;right:.28em;bottom:-.12em;height:3px;pointer-events:none;
+  background:linear-gradient(90deg,var(--coral),var(--coral-hi)) left bottom/calc(var(--ring,0)*1%) 3px no-repeat,
+    linear-gradient(color-mix(in srgb,var(--ink) 14%,transparent),color-mix(in srgb,var(--ink) 14%,transparent)) left bottom/100% 3px no-repeat;
+  border-radius:999px;opacity:.9;transition:--ring .8s var(--ease-out)}
+@property --ring{syntax:"<number>";initial-value:0;inherits:true}
+
+/* uxpilot: kinetic heading words + animated chart bars */
+.kin-word{display:inline-block;animation:kinRise .6s var(--ease-out) both;animation-delay:calc(var(--w,0)*45ms)}
+@keyframes kinRise{from{opacity:0;transform:translateY(.45em) rotate(1.2deg);filter:blur(4px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+.bar i{transform-origin:left center;animation:barGrow .9s var(--spring) both}
+@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* horizonx: shader sheen sweeping the subject panel */
+.col-subject{overflow:hidden}
+.col-subject::before{content:"";position:absolute;inset:-40%;pointer-events:none;z-index:0;
+  background:conic-gradient(from 210deg at 70% 20%,transparent 0 42%,rgba(228,87,46,.10) 50%,rgba(124,92,196,.10) 56%,transparent 64%);
+  animation:sheenSweep 11s ease-in-out infinite alternate}
+@keyframes sheenSweep{from{transform:rotate(-4deg) translateX(-2%)}to{transform:rotate(5deg) translateX(2%)}}
+.col-subject>*{position:relative;z-index:1}
+
+/* mobbin: native dock lift on mobile tab bar */
+@media(max-width:760px){
+  #tabbar .nav-btn{transition:transform .35s var(--spring),background .25s}
+  #tabbar .nav-btn.active{transform:translateY(-4px)}
+  #tabbar .nav-btn.active svg{transform:scale(1.12)}
+  #lamp{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #halftone,#bloom,.brand-mark,.col-subject::before,.kin-word,.bar i,
+  .chip.on,.nav-btn.active svg{animation:none!important}
+  #lamp{display:none}
+  #screen.screen-enter{animation:none!important;filter:none}
+}
+
+#screen:focus{outline:none} /* programmatic focus target only (tabindex=-1) */
+
+/* ===== leap.css — round 9 editorial leap (merged round 10) ===== */
+/* PawLoop round 9 leap — editorial dispatch board.
+   References (Junes, 24 Nov 2026): mobbin native chrome, bencho edge light,
+   60fps fade-blur, motionin one saturated element, backgrounds grain.
+   Transform/opacity only; reduced-motion kills ambient motion. */
+::selection{background:#E4572E;color:#fff}
+html{scrollbar-color:#8d7aa8 transparent}
+#scrollProgress{position:fixed;inset:0 auto auto 0;height:3px;width:0;z-index:120;
+  background:linear-gradient(90deg,#E4572E,#f2a03d);border-radius:0 3px 3px 0;pointer-events:none}
+/* live ticker strip: dark dispatch board */
+#strip{background:#241631!important;color:#EFEAF6!important;border:1px solid #3a2452;
+  text-transform:uppercase;letter-spacing:.06em;font-size:12.5px;font-weight:600}
+#strip .stamp-demo{background:transparent}
+#strip .dispatch-clock{margin-left:auto;font-family:"IBM Plex Mono",monospace;
+  letter-spacing:.12em;color:#f2a03d;white-space:nowrap}
+html[data-theme="dark"] #strip{background:#120a1d!important}
+/* queue: editorial numerals */
+.qrow{position:relative;overflow:hidden}
+.qrow::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:transparent;
+  transform:scaleY(0);transition:transform .35s cubic-bezier(.34,1.4,.4,1)}
+.qrow:hover::before,.qrow.sel::before{background:#E4572E;transform:scaleY(1)}
+.qrow{transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s}
+.qrow:hover{transform:translateX(4px)}
+.qnum{font-size:44px!important;line-height:.9;font-weight:700;color:transparent!important;
+  -webkit-text-stroke:1.6px #6d5a8a;min-width:34px;text-align:center}
+.qrow.sel .qnum{color:#E4572E!important;-webkit-text-stroke:1.6px #E4572E}
+.qrow img{width:62px!important;height:62px!important;border-radius:16px!important}
+.qmeta strong{font-size:15.5px}
+.qmeta small{line-height:1.35}
+/* subject: magazine hero */
+.col-subject .hero-img{aspect-ratio:4/3;object-fit:cover;object-position:center 28%;
+  border-radius:22px;will-change:transform}
+.col-subject h2.disp{font-size:clamp(34px,4vw,46px)!important;letter-spacing:-.02em;line-height:1}
+.col-subject .score{font-size:40px!important;letter-spacing:-.02em}
+.panel{border-top:3px solid rgba(36,22,49,.85)}
+aside.panel{border-top:3px solid #E4572E}
+html[data-theme="dark"] .panel{border-top-color:rgba(239,234,246,.35)}
+html[data-theme="dark"] aside.panel{border-top-color:#E4572E}
+/* buttons: pill + press physics */
+.btn{border-radius:999px!important;transition:transform .18s cubic-bezier(.34,1.6,.4,1),box-shadow .25s,background .2s}
+.btn:active{transform:scale(.96)}
+.btn.primary{box-shadow:0 10px 24px -8px rgba(228,87,46,.65)}
+.btn.primary:hover{box-shadow:0 14px 30px -8px rgba(228,87,46,.75);transform:translateY(-1px)}
+.chip{transition:transform .2s cubic-bezier(.34,1.6,.4,1)}
+.chip:active{transform:scale(.94)}
+/* calibration chart + distribution */
+.cal-chart{width:100%;height:auto;display:block}
+.cal-chart .diag{stroke:#8d7aa8;stroke-dasharray:4 4;fill:none}
+.cal-chart .curve{stroke:#E4572E;stroke-width:2.5;fill:none;stroke-linecap:round;
+  stroke-dasharray:600;stroke-dashoffset:600;animation:calDraw 1.4s cubic-bezier(.22,1,.36,1) .2s forwards}
+.cal-chart circle{fill:#241631;stroke:#fff;stroke-width:1.5}
+html[data-theme="dark"] .cal-chart circle{fill:#EFEAF6;stroke:#241631}
+@keyframes calDraw{to{stroke-dashoffset:0}}
+.dist-row{display:grid;grid-template-columns:86px 1fr 28px;gap:10px;align-items:center;margin:6px 0}
+.dist-bar{height:14px;border-radius:7px;background:rgba(109,90,138,.18);overflow:hidden}
+.dist-bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#6d5a8a,#E4572E);
+  transform-origin:left;animation:distGrow .9s cubic-bezier(.22,1,.36,1) both}
+@keyframes distGrow{from{transform:scaleX(0)}}
+/* colony region grid */
+.region-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:12px 0}
+.region-cell{border:1px solid rgba(109,90,138,.35);border-radius:16px;padding:12px;text-align:left;
+  background:var(--surface,#fff);color:inherit;cursor:pointer;min-height:76px;
+  transition:transform .25s cubic-bezier(.34,1.4,.4,1),box-shadow .25s}
+.region-cell:hover{transform:translateY(-3px);box-shadow:0 12px 24px -12px rgba(36,22,49,.45)}
+.region-cell .surge{font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700}
+.region-cell.hot{border-color:#E4572E;background:rgba(228,87,46,.08)}
+.colony-card{border-radius:16px;padding:4px 10px;transition:background .4s}
+.colony-card.flash{background:rgba(228,87,46,.14)}
+/* foster decision + receipt */
+.decision-row{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.receipt-preview{max-width:220px;border-radius:14px;margin-top:8px;display:block}
+input[type="file"]{max-width:100%}
+/* mobile headbar: one row, native chrome */
+@media (max-width:767px){
+  #headbar{flex-wrap:nowrap!important;gap:8px;padding:10px 12px!important}
+  .brand-sub{display:none!important}
+  .brand strong{font-size:15px;white-space:nowrap}
+  #searchBtn{flex:1;min-width:0}
+  #roleSel{width:86px;padding:6px 4px;font-size:13px}
+  .stamp-demo{font-size:10px;padding:3px 6px}
+  .qnum{font-size:36px!important;min-width:28px}
+  .qrow img{width:52px!important;height:52px!important}
+  #strip .dispatch-clock{display:none}
+  .col-subject h2.disp{font-size:34px!important}
+}
+@media (min-width:768px) and (max-width:1099px){
+  .cols{grid-template-columns:1fr 1fr!important}
+}
+:focus-visible{outline:3px solid #E4572E!important;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .qrow,.btn,.chip,.region-cell{transition:none!important}
+  .cal-chart .curve{animation:none;stroke-dashoffset:0}
+  .dist-bar i{animation:none}
+  #scrollProgress{display:none}
+}
+@media print{
+  #rail,#tabbar,#headbar,#strip,#toast{display:none!important}
+  body{background:#fff!important}
+}
+/* overflow hardening (audit r9) */
+html,body{overflow-x:clip}
+.col-subject{overflow:hidden}
+input[type="file"]{width:100%;box-sizing:border-box}
+#headbar>*{min-width:0}
+@media (max-width:380px){
+  .brand strong{display:none}
+  #roleSel{width:74px}
+  .search-btn kbd{display:none}
+}
+.qrow{grid-template-columns:38px 62px minmax(0,1fr) auto!important}
+@media (max-width:767px){
+  .qrow{grid-template-columns:32px 52px minmax(0,1fr) auto!important}
+  #searchBtn{max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+.cal-chart{max-width:540px;margin:0 auto}
+@media (max-width:767px){
+  #searchBtn{flex:0 0 46px;width:46px;height:46px;border-radius:50%!important;padding:0}
+  #searchBtn .search-short{display:none!important}
+  #searchBtn::before{content:"⌕";font-size:22px;line-height:1}
+}
+
+/* ===== round 10 — Dispatch Allocator + impact ribbon + print ===== */
+.impact-ribbon{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.impact-ribbon .kpi{padding:16px 18px;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(239,234,246,.5));border:1px solid rgba(36,22,49,.1);box-shadow:0 14px 34px rgba(36,22,49,.1);backdrop-filter:blur(14px) saturate(1.4)}
+html[data-theme="dark"] .impact-ribbon .kpi{background:linear-gradient(145deg,rgba(58,38,82,.72),rgba(36,22,49,.55));border-color:rgba(239,234,246,.14)}
+.impact-ribbon .kpi b{display:block;font-family:"Space Grotesk",sans-serif;font-size:30px;line-height:1.05}
+.impact-ribbon .kpi span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+.alloc{margin-top:16px}
+.alloc-head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.alloc input[type=range]{width:min(420px,100%);accent-color:#E4572E;height:48px}
+.alloc-rows{display:grid;gap:8px;margin-top:12px}
+.alloc-row{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-radius:16px;background:rgba(239,234,246,.55);border:1px solid rgba(36,22,49,.08);animation:allocIn .5s cubic-bezier(.34,1.4,.4,1) both}
+html[data-theme="dark"] .alloc-row{background:rgba(239,234,246,.07);border-color:rgba(239,234,246,.12)}
+.alloc-row img{width:44px;height:44px;object-fit:cover;border-radius:12px}
+.alloc-row .amt{font-family:"IBM Plex Mono",monospace;font-weight:600}
+@keyframes allocIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.alloc-bar{height:10px;border-radius:99px;background:rgba(36,22,49,.12);overflow:hidden;margin-top:10px}
+.alloc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E4572E,#f08a4b);transition:width .6s cubic-bezier(.34,1.4,.4,1)}
+:focus-visible{outline:3px solid #E4572E;outline-offset:2px;border-radius:8px}
+@media(max-width:760px){.impact-ribbon{grid-template-columns:repeat(2,1fr)}.alloc-row{grid-template-columns:40px 1fr auto;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.alloc-row{animation:none}.alloc-bar i{transition:none}}
+@media print{#rail,#tabbar,#headbar,#strip,#foot,.btn{display:none!important}body{background:#fff}.panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}

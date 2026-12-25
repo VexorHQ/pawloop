@@ -257,10 +257,38 @@ function donorMatches(){return S.animals.map(a=>{let s=priority(a);const why=[];
   if(a.wait>=60)why.push(a.wait+" days waiting"); if(!why.length)why.push("highest dispatch priority");
   return {a,score:s,why:why.join(" · ")}}).sort((x,y)=>y.score-x.score)}
 
+/* ---- Dispatch Allocator (round 10): greedy priority budget split ---- */
+let allocBudget=300;
+function allocPlan(budget){let left=budget;const rows=[];
+ for(const a of queue()){const gap=leftOf(a);if(gap<=0||left<=0)continue;
+  const give=Math.min(gap,left);rows.push({a,give,full:give>=gap});left-=give}
+ return {rows,spent:budget-left,leftover:left,
+  fully:rows.filter(r=>r.full).length,
+  waitCovered:rows.reduce((s,r)=>s+Math.round(r.a.wait*r.give/Math.max(r.a.target,1)),0)}}
+function impactRibbon(){const q=queue(),gap=q.reduce((s,a)=>s+leftOf(a),0),
+  funded=q.filter(a=>leftOf(a)<=0).length,urgent=q.filter(a=>priority(a)>=70).length;
+ return `<div class="impact-ribbon" aria-label="Shelter impact summary">
+  <div class="kpi"><span>Animals in queue</span><b>${q.length}</b><small>${urgent} urgent push</small></div>
+  <div class="kpi"><span>Open need (demo)</span><b>${rm(gap)}</b><small>across all campaigns</small></div>
+  <div class="kpi"><span>Fully funded (demo)</span><b>${funded}/${q.length}</b><small>receipts confirm in ledger</small></div>
+  <div class="kpi"><span>Sponsor pool (demo)</span><b>${rm(S.pool)}</b><small>quests open more</small></div></div>`}
+function allocator(){const p=allocPlan(allocBudget);
+ return `<section class="panel alloc"><div class="alloc-head"><div>
+  <p class="label">Dispatch Allocator</p><h2>Split a budget by priority</h2>
+  <p class="small muted">Greedy split down the Long-Wait Risk queue. Preview only until you commit — demo money, labelled.</p></div>
+  <div><label for="allocRange">Budget <strong class="mono">${rm(allocBudget)} (demo)</strong></label><br>
+  <input type="range" id="allocRange" min="50" max="1000" step="10" value="${allocBudget}" aria-label="Allocator budget in ringgit demo"></div></div>
+  <div class="alloc-bar" role="progressbar" aria-valuenow="${allocBudget?Math.round(p.spent/allocBudget*100):0}" aria-valuemin="0" aria-valuemax="100" aria-label="Budget allocated"><i style="width:${allocBudget?p.spent/allocBudget*100:0}%"></i></div>
+  <p class="small"><strong>${rm(p.spent)} (demo)</strong> to ${p.rows.length} animal${p.rows.length===1?"":"s"} · ${p.fully} fully funded · covers ~${p.waitCovered} wait-days of need${p.leftover?` · ${rm(p.leftover)} left over (queue fully covered)`:""}</p>
+  <div class="alloc-rows">${p.rows.length?p.rows.map((r,i)=>`<div class="alloc-row" style="animation-delay:${i*60}ms">
+   <img src="${esc(r.a.img.replace("img/","img/thumb/"))}" alt="${esc(r.a.name)}" loading="lazy" onerror="this.onerror=null;this.src='img/${r.a.species==="cat"?"miso":"barkley"}.jpg'">
+   <span><strong>${i+1}. ${esc(r.a.name)}</strong> — ${esc(r.a.need)}<br><small class="muted">priority ${priority(r.a)} · ${r.full?"fully funded by this plan":"partial — "+rm(leftOf(r.a)-r.give)+" still open (demo)"}</small></span>
+   <span class="amt">${rm(r.give)}</span></div>`).join(""):'<p class="muted">Queue fully funded — nothing to allocate.</p>'}</div>
+  <p style="margin-top:14px"><button class="btn primary" id="allocCommit" ${p.rows.length?"":"disabled"}>Commit plan — ${rm(p.spent)} (demo)</button></p></section>`}
 /* ---- screens ---- */
 const sel=()=>S.animals.find(a=>a.id===selected)||queue()[0];
 const SCREENS={
- today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>
+ today(){const a=sel();return `<div class="cols">${queueCol()}${subject(a)}${actionCol(a)}</div>${impactRibbon()}${allocator()}
   <section class="panel" style="margin-top:16px"><h2>Today by role — ${esc(role)}</h2><div class="grid3">
   ${[["Shelter","Push queue #1, approve the ask, upload a receipt"],["Donor","Fund a concrete need that fits your budget"],["Foster","Accept a match; the kit is sponsor-funded"],["Judge","Add a fresh animal and watch score, ask and match change"],["Community","Finish a quest to open the sponsor pool"],["Premium","Pet Passport allocation flows to the shelter pool"]].map(([r,t])=>`<div><p class="label">${r}</p><p>${t}</p></div>`).join("")}
   </div></section>`},
@@ -528,6 +556,15 @@ function bind(){
  document.querySelectorAll("#screen [data-go]").forEach(b=>b.onclick=()=>{screen=b.dataset.go;render();$("#screen").focus()});
  document.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>{screen=b.dataset.go2;render();$("#screen").focus()});
  document.querySelectorAll("[data-fund]").forEach(b=>b.onclick=()=>fund(b.dataset.fund,+b.dataset.amt,b.dataset.what));
+ const ar=$("#allocRange");if(ar)ar.oninput=()=>{allocBudget=+ar.value;render();
+  const r2=$("#allocRange");if(r2){r2.focus()}};
+ const ac=$("#allocCommit");if(ac)ac.onclick=()=>{const p=allocPlan(allocBudget);if(!p.rows.length)return;
+  if(!guardOnce("alloc:"+allocBudget+":"+p.rows.map(r=>r.a.id+r.give).join(","))){toast("That plan was just committed — not counted twice.");return}
+  for(const r of p.rows){r.a.raised+=r.give;
+   S.ledger.unshift({id:"l"+Date.now()+Math.random().toString(36).slice(2,6),type:"donation_demo",
+    label:r.a.name+" — allocator plan: "+r.a.need,amount:r.give,evidence:"Awaiting receipt",status:"awaiting"})}
+  lastStamp=p.rows[0].a.id;save();render();
+  toast("Allocator plan committed (demo): "+rm(p.spent)+" across "+p.rows.length+" animals — ledger awaiting receipts.")};
  document.querySelectorAll("[data-foster-accept],[data-foster-decline]").forEach(b=>b.onclick=()=>{
    const accept=b.hasAttribute("data-foster-accept");
    const [aid,fid]=(accept?b.dataset.fosterAccept:b.dataset.fosterDecline).split(":");
