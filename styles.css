@@ -1150,3 +1150,231 @@ html[data-theme=dark] .sprint-controls .chip.on{background:var(--coral-hi);color
  .panel:has(>.queue>.qrow[data-go]) .qrow:hover,
  .panel:has(>.queue>.qrow[data-go]) .qrow:hover .qnum{transform:none}
 }
+
+/* ---------- r38 design keren semua page (26 Dec 2026) ----------
+   Perintah Junes: design keren di SEMUA page, jangan hapus text kecuali
+   kata demo, satu fitur satu page. CSS saja — markup, text, dan fitur
+   utuh. Tiap page jadi "stasiun" dispatch dengan motif + aksen sendiri
+   di dalam keluarga moss/lime: Today antrean, Triage klinik, Campaign
+   poster, Foster kalender rumah, Colony peta wilayah, Care tiket medis,
+   Donor panggung foto, Quest bendera pool, Passport dokumen, Ledger
+   struk, Evidence lab data, Lab slider, Sprint rute, Add formulir hidup,
+   More bento. Gerak transform/opacity saja, backdrop dilukis sekali,
+   teks tidak pernah disembunyikan animasi (reveal opacity tetap 1). */
+#screen{position:relative;isolation:isolate;--page:#5B8C3E;--page-deep:#122016;--page-soft:#E6F3CE}
+#screen:before{content:"";position:absolute;inset:-6px -14px auto;height:340px;z-index:-1;
+ pointer-events:none;border-radius:36px;
+ background:radial-gradient(58% 120% at 88% -10%,var(--page-soft),transparent 62%),
+ radial-gradient(42% 100% at 4% 0%,var(--page-soft),transparent 58%)}
+html[data-theme=dark] #screen:before{opacity:.55}
+#screen[data-screen=today]{--page:#5B8C3E;--page-soft:#DFF2BE}
+#screen[data-screen=triage]{--page:#0E7C6B;--page-soft:#D2F0E7}
+#screen[data-screen=campaign]{--page:#B26A00;--page-soft:#F7E3BC}
+#screen[data-screen=foster]{--page:#3E7C4F;--page-soft:#DCEEDD}
+#screen[data-screen=colony]{--page:#6B7C1E;--page-soft:#E9EFC8}
+#screen[data-screen=care]{--page:#0B6E63;--page-soft:#CFEDE6}
+#screen[data-screen=donor]{--page:#4C7A12;--page-soft:#E2F2C4}
+#screen[data-screen=quest]{--page:#7A5A00;--page-soft:#F5E7C3}
+#screen[data-screen=passport]{--page:#1F5C46;--page-soft:#D8EFE4}
+#screen[data-screen=ledger]{--page:#3E6B0C;--page-soft:#E6F3CE}
+#screen[data-screen=evidence]{--page:#14634F;--page-soft:#D8EFE4}
+#screen[data-screen=lab]{--page:#5C7A1E;--page-soft:#EAF0C8}
+#screen[data-screen=sprint]{--page:#4C7A12;--page-soft:#E2F2C4}
+#screen[data-screen=add]{--page:#3E7C4F;--page-soft:#DCEEDD}
+#screen[data-screen=more]{--page:#5B8C3E;--page-soft:#DFF2BE}
+html[data-theme=dark] #screen{--page-soft:#223626}
+/* panel: depth + aksen stasiun, bukan kotak putih polos */
+#screen .panel{position:relative;border-color:color-mix(in srgb,var(--page) 34%,var(--line));
+ background:linear-gradient(180deg,color-mix(in srgb,var(--page-soft) 42%,var(--card)),var(--card) 190px);
+ box-shadow:inset 0 4px 0 var(--page),0 18px 40px -26px rgba(11,26,16,.38)}
+html[data-theme=dark] #screen .panel{box-shadow:inset 0 4px 0 var(--page),0 18px 40px -24px rgba(0,0,0,.7)}
+#screen aside.panel{background:linear-gradient(165deg,var(--page-soft),var(--card) 72%)}
+#screen .panel h2{font-size:clamp(25px,3.4vw,34px);line-height:1.08;margin-bottom:14px;
+ padding-bottom:13px;position:relative}
+#screen .panel h2:after{content:"";position:absolute;left:1px;bottom:0;width:58px;height:6px;
+ border-radius:99px;background:linear-gradient(90deg,var(--page),var(--coral-hi))}
+#screen .panel h3{font-size:17px;margin-top:22px}
+#screen .label{display:inline-block;background:var(--page-soft);color:var(--page-deep);
+ padding:4px 11px;border-radius:999px;margin-bottom:10px}
+html[data-theme=dark] #screen .label{color:#EAF3DF}
+#screen .big{color:var(--page)}
+html[data-theme=dark] #screen .big{color:var(--coral-hi)}
+/* baris data: tiket hidup, bukan garis mati */
+#screen .kv{padding:11px 10px;margin:0 -10px;border-radius:14px;border-bottom:1px solid var(--line);
+ transition:background .2s,transform .25s var(--spring)}
+@media(hover:hover) and (pointer:fine){#screen .kv:hover{background:var(--page-soft);transform:translateX(3px)}}
+#screen .kv>strong{font-family:"Space Grotesk",sans-serif}
+#screen .notice{background:linear-gradient(120deg,var(--amber-soft),var(--card));
+ border-left:6px solid var(--amber);border-radius:0 18px 18px 0}
+/* kontrol: fokus + hover mengikuti aksen page */
+#screen select,#screen input,#screen textarea{background:var(--card);
+ border:1.5px solid color-mix(in srgb,var(--page) 36%,var(--line));border-radius:16px}
+#screen select:focus,#screen input:focus,#screen textarea:focus{outline:3px solid var(--page-soft);
+ border-color:var(--page)}
+#screen .field label{font-family:"Space Grotesk",sans-serif;font-size:14px}
+#screen .btn{border:1.5px solid color-mix(in srgb,var(--page) 30%,var(--line));background:var(--card)}
+#screen .btn:hover{border-color:var(--page);box-shadow:0 12px 26px -16px var(--page)}
+#screen .btn.primary{border:0}
+#screen .chip{background:var(--card);border:1.5px solid color-mix(in srgb,var(--page) 28%,var(--line))}
+#screen .chip.on{background:var(--page-deep);color:var(--coral-hi);border-color:var(--page-deep)}
+html[data-theme=dark] #screen .chip.on{background:var(--coral-hi);color:#122016}
+#screen input[type=range]{accent-color:var(--page)}
+/* tabel: struk data terbaca, header aksen, zebra lembut */
+#screen .table-wrap{border:1.5px solid color-mix(in srgb,var(--page) 30%,var(--line));
+ border-radius:18px;background:var(--card)}
+#screen th{background:var(--page-soft);color:var(--page-deep);padding:12px}
+html[data-theme=dark] #screen th{color:#EAF3DF}
+#screen tbody tr:nth-child(even){background:color-mix(in srgb,var(--page-soft) 38%,transparent)}
+#screen tbody tr:hover{background:var(--page-soft)}
+/* Today: antrean dispatch + hero lengkung panggung */
+#screen[data-screen=today] .col-queue{background:linear-gradient(180deg,var(--page-soft),transparent 260px);
+ border-radius:28px;padding:18px 14px}
+#screen[data-screen=today] .qrow{border-radius:18px}
+#screen[data-screen=today] .qrow.sel{background:linear-gradient(120deg,var(--page-soft),var(--card));
+ box-shadow:0 14px 30px -20px var(--page)}
+#screen[data-screen=today] .qnum{color:var(--page)}
+#screen[data-screen=today] .hero-wrap{border-radius:28px 28px 28px 6px}
+#screen[data-screen=today] .col-subject{padding-top:0}
+#screen[data-screen=today] .role-panel{background:transparent;box-shadow:none;border:0}
+#screen[data-screen=today] .role-panel h2:after{display:none}
+#screen[data-screen=today] .role-panel .grid3>div{border-top:4px solid var(--page);
+ padding-top:12px}
+/* Triage: ruang klinik — grid halus + tombol keputusan besar */
+#screen[data-screen=triage] .panel{background:
+ repeating-linear-gradient(0deg,transparent 0 35px,color-mix(in srgb,var(--page-soft) 55%,transparent) 35px 36px),
+ linear-gradient(180deg,var(--card),var(--card))}
+#screen[data-screen=triage] .btn{font-size:16px;min-height:56px}
+#screen[data-screen=triage] #ovUp{background:var(--page-deep);color:var(--coral-hi);border:0}
+/* Campaign: poster miring hidup + kebutuhan tiket */
+#screen[data-screen=campaign] .poster{transform:rotate(-1.2deg);
+ box-shadow:0 26px 50px -26px rgba(11,26,16,.5)}
+@media(hover:hover) and (pointer:fine){
+ #screen[data-screen=campaign] .poster:hover{transform:rotate(0) translateY(-4px)}}
+#screen[data-screen=campaign] .poster img{border-radius:24px 24px 6px 6px}
+#screen[data-screen=campaign] .pname{font-size:34px;letter-spacing:-.02em}
+/* Foster: kalender rumah — hari ini lingkaran lime */
+#screen[data-screen=foster] .cal-cell{border-radius:18px;background:var(--card);
+ border:1px solid var(--line);box-shadow:var(--shadow)}
+#screen[data-screen=foster] .cal-cell.today{background:var(--page-soft);
+ box-shadow:inset 0 0 0 2px var(--page)}
+#screen[data-screen=foster] .cal-cell.today .cal-num{display:inline-grid;place-items:center;
+ width:34px;height:34px;border-radius:50%;background:var(--coral-hi);color:#122016}
+#screen[data-screen=foster] .dl-row{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+/* Colony: peta wilayah — titik grid + sel wilayah kartu pendek */
+#screen[data-screen=colony] .region-grid{background-image:radial-gradient(color-mix(in srgb,var(--page) 34%,transparent) 1.6px,transparent 1.7px);
+ background-size:22px 22px;border-radius:22px;padding:14px}
+#screen[data-screen=colony] .region-cell{background:var(--card);border:1px solid var(--line);
+ border-radius:20px;box-shadow:var(--shadow);padding:16px}
+#screen[data-screen=colony] .region-cell.hot{background:linear-gradient(150deg,var(--page-soft),var(--card));
+ border-color:var(--page)}
+#screen[data-screen=colony] .colony-card{background:var(--card);border:1px solid var(--line);
+ border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+/* Care: tiket medis — unggah struk area putus-putus */
+#screen[data-screen=care] input[type=file]{border:2px dashed var(--page);border-radius:18px;
+ background:var(--page-soft);padding:16px;width:100%}
+#screen[data-screen=care] .receipt-preview{border:2px solid var(--page);border-radius:20px}
+/* Donor: panggung foto lengkung + checkout aksen */
+#screen[data-screen=donor] .donor-hero{border-radius:32px 32px 32px 8px}
+#screen[data-screen=donor] .donor-card{border-radius:26px 26px 26px 8px}
+#screen[data-screen=donor] .donor-checkout{box-shadow:inset 0 5px 0 var(--page),var(--shadow-lg)}
+/* Quest: pool raksasa berpendar */
+#screen[data-screen=quest] aside.panel .big{font-size:clamp(44px,7vw,64px);line-height:1;
+ text-shadow:0 10px 30px color-mix(in srgb,var(--page) 42%,transparent)}
+#screen[data-screen=quest] .bar{height:14px}
+/* Passport: dokumen — perforasi tepi kiri */
+#screen[data-screen=passport] .panel{background:
+ radial-gradient(circle at 10px 14px,var(--paper) 5px,transparent 6px) 0 0/22px 34px repeat-y,
+ linear-gradient(180deg,color-mix(in srgb,var(--page-soft) 42%,var(--card)),var(--card) 190px);
+ padding-left:38px}
+/* Ledger: struk — mono, garis putus, ekspor gelap */
+#screen[data-screen=ledger] .panel{border:2px dashed color-mix(in srgb,var(--page) 55%,var(--line))}
+#screen[data-screen=ledger] table{font-family:"IBM Plex Mono",monospace;font-size:13px}
+#screen[data-screen=ledger] .btn{background:var(--page-deep);color:var(--coral-hi);border:0}
+/* Evidence: lab data — metrik kartu angka */
+#screen[data-screen=evidence] .lab-kpis .kpi,#screen[data-screen=evidence] .kpi{
+ background:linear-gradient(160deg,var(--page-soft),var(--card));border:1px solid var(--line);
+ border-top:5px solid var(--page);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+#screen[data-screen=evidence] .cal-chart,#screen[data-screen=lab] .forecast-chart{
+ background:repeating-linear-gradient(0deg,transparent 0 27px,color-mix(in srgb,var(--page-soft) 70%,transparent) 27px 28px),
+ var(--card);border:1px solid var(--line);border-radius:20px;padding:10px}
+/* Lab: slider besar + hasil menempel */
+#screen[data-screen=lab] input[type=range]{min-height:56px}
+#screen[data-screen=lab] .lab-results-panel{position:sticky;top:104px}
+#screen[data-screen=lab] .dist-bar{height:13px}
+/* Sprint: rute + kartu foto aksen */
+#screen[data-screen=sprint] .sprint-card{border-radius:22px 22px 22px 8px;
+ border-color:color-mix(in srgb,var(--page) 32%,var(--line))}
+#screen[data-screen=sprint] .sprint-bucket>h2{font-size:22px}
+#screen[data-screen=sprint] .sprint-kpi{background:linear-gradient(160deg,var(--page-soft),var(--card));
+ border:1px solid var(--line);border-top:5px solid var(--page);border-radius:20px;padding:16px}
+/* Add: formulir hidup + preview menempel */
+#screen[data-screen=add] .cols2 aside.panel{position:sticky;top:104px}
+#screen[data-screen=add] textarea{border-style:dashed}
+#screen[data-screen=add] .chip:has(input:checked){background:var(--page-deep);color:var(--coral-hi)}
+html[data-theme=dark] #screen[data-screen=add] .chip:has(input:checked){background:var(--coral-hi);color:#122016}
+@media(max-width:860px){
+ #screen:before{inset:-4px -8px auto;height:260px}
+ #screen .panel{padding:19px;border-radius:24px}
+ #screen .panel h2{font-size:27px}
+ #screen[data-screen=lab] .lab-results-panel,
+ #screen[data-screen=add] .cols2 aside.panel{position:static}
+ #screen[data-screen=passport] .panel{padding-left:32px}
+ #screen[data-screen=today] .col-queue{padding:14px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+ #screen .kv,#screen .btn,#screen[data-screen=campaign] .poster{transition:none}
+ #screen .kv:hover,#screen[data-screen=campaign] .poster:hover{transform:none}
+}
+
+/* r38 perbaikan dari screenshot audit: teks tidak boleh samar/hilang */
+#screen .hero-tag{color:#122016}
+#screen[data-screen=sprint] .sprint-deck .sprint-kpi{color:var(--ink)}
+#screen[data-screen=sprint] .sprint-deck .sprint-kpi span{color:var(--muted)}
+#screen[data-screen=more] .panel:has(>.queue>.qrow[data-go]){background:transparent;
+ border:0;box-shadow:none;padding:0}
+#screen[data-screen=more] .panel:has(>.queue>.qrow[data-go]):hover{transform:none;box-shadow:none}
+
+/* r38b tata letak anti-slop (koreksi Junes 04:28 WIB):
+   panel tunggal tidak menyisakan kolom kosong, kv mobile tidak bertumpuk
+   boros ruang, KPI/region tidak yatim, tabel scroll disengaja, form padat. */
+#screen .cols2:has(>section:only-child){grid-template-columns:minmax(0,880px);justify-content:center}
+#screen[data-screen=triage] .panel,#screen[data-screen=passport] .panel{width:100%}
+@media(min-width:861px){
+ #screen .cols{grid-template-columns:364px minmax(0,1fr) 340px}
+ #screen .qrow img{width:56px;height:56px;flex-basis:56px}
+ #screen .qmeta strong{font-size:15px;line-height:1.3}
+ #screen[data-screen=campaign] aside.panel,#screen[data-screen=quest] aside.panel,
+ #screen[data-screen=evidence] aside.panel{position:sticky;top:104px}
+ #screen[data-screen=sprint] .sprint-kpis{grid-template-columns:repeat(5,1fr)}
+ #screen[data-screen=sprint] .sprint-controls{display:grid;
+  grid-template-columns:auto minmax(220px,1fr) auto;align-items:end}
+}
+#screen .table-wrap{overflow-x:auto;scrollbar-width:thin;
+ -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+#screen table{min-width:660px}
+#screen[data-screen=evidence] .grid3{align-items:start}
+#screen[data-screen=evidence] .grid3 .big{font-size:42px}
+#screen[data-screen=lab] .field{margin:4px 0}
+#screen[data-screen=lab] .lab-controls{gap:2px 22px}
+#screen[data-screen=donor] .donor-hero-act{align-items:flex-end}
+@media(max-width:860px){
+ #screen .kv{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px}
+ #screen .kv>span{flex:1 1 150px;min-width:0}
+ #screen .kv>strong{margin-left:auto;text-align:right;max-width:62%}
+ #screen .kv .btn{flex:0 0 auto}
+ #screen[data-screen=colony] .region-cell:last-child{grid-column:span 2}
+ #screen[data-screen=sprint] .sprint-kpis{grid-template-columns:1fr 1fr}
+ #screen[data-screen=sprint] .sprint-kpi:last-child{grid-column:span 2}
+ #screen[data-screen=add] .grid2{grid-template-columns:1fr 1fr;gap:2px 12px}
+ #screen[data-screen=add] .grid2 .field{min-width:0}
+ #screen[data-screen=add] .field label{font-size:13px}
+ #screen[data-screen=donor] .donor-hero-act{justify-content:flex-end}
+ #screen[data-screen=foster] .cal-cell{min-height:86px;padding:8px}
+ #screen[data-screen=evidence] .grid3{grid-template-columns:repeat(3,1fr);gap:10px}
+ #screen[data-screen=evidence] .grid3 .big{font-size:27px}
+ #screen[data-screen=evidence] .grid3 .label{font-size:11px;padding:3px 8px}
+}
+@media(max-width:420px){
+ #screen .kv{flex-direction:row}
+ #screen .kv>strong{text-align:right}
+}
