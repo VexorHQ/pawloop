@@ -738,25 +738,65 @@ const SCREENS={
   ${[["Intake","no milestone confirmed yet"],["Funding","deposit confirmed"],["Treating","deposit + treatment confirmed"],["Recovery","recovery boarding confirmed"],["Home","home confirmed"],["Follow-up","all five confirmed"]].map(([st,t])=>`<div class="kv"><span>${st}</span><strong>${t}</strong></div>`).join("")}
   <p class="small muted">Each case above shows its own milestones from its stage — a funding-stage case never shows treatment as confirmed. Confirm receipts in the Ledger. Production funds go to the partner clinic per confirmed milestone — never held by PawLoop.</p></aside></div>`},
  donor(){const m=donorMatches();const top=m.find(x=>leftOf(x.a)>0);
-  return `<div class="cols2"><section class="panel"><h2>Donor Match + Ask Optimizer</h2>
-  <p class="label">Species</p><div class="chips">${["any","cat","dog"].map(s=>`<button class="chip ${donor.species===s?"on":""}" data-dspecies="${s}" aria-pressed="${donor.species===s}">${s}</button>`).join("")}</div>
-  <p class="label" style="margin-top:14px">Budget (demo)</p><div class="chips">${[25,50,100,200].map(v=>`<button class="chip ${donor.budget===v?"on":""}" data-dbudget="${v}" aria-pressed="${donor.budget===v}">${rm(v)} demo</button>`).join("")}</div>
-  <p class="label" style="margin-top:14px">Need type</p><div class="chips">${["any","foster kit","vet","showcase"].map(t=>`<button class="chip ${donor.type===t?"on":""}" data-dtype="${t}" aria-pressed="${donor.type===t}">${t}</button>`).join("")}</div>
-  <p class="label" style="margin-top:14px">Frequency</p><div class="chips">${["once","monthly"].map(f=>`<button class="chip ${donor.freq===f?"on":""}" data-dfreq="${f}" aria-pressed="${donor.freq===f}">${f}</button>`).join("")}</div>
-  ${donor.freq==="monthly"?'<p class="small muted">Monthly is a label in this demo: one gift is recorded now, repeats are not simulated.</p>':""}
-  <h3>Matches, explained</h3>
-  ${m.slice(0,5).map((x,i)=>{const give=capped(x.a,Math.min(donor.budget,ask(x.a)));
-   return `<div class="kv"><span><strong>${i+1}. ${esc(x.a.name)}</strong> — ${esc(x.a.need)}<br><small class="muted">${esc(x.why)} · ${leftOf(x.a)>0?"ask "+rm(ask(x.a))+" "+donor.freq+" (demo)":"fully funded (demo)"}</small></span><strong>${x.score}</strong></div>
-   <p>${give>0?`<button class="btn small" data-fund="${x.a.id}" data-amt="${give}" data-what="${esc(x.a.need)}">Fund ${rm(give)} (demo)</button>`
-    :`<button class="btn small" disabled>Fully funded (demo)</button>`}</p>`}).join("")}</section>
-  <aside class="panel"><h2>Checkout (simulated)</h2>
-  ${top?`<div class="kv"><span>Top match now</span><strong>${esc(top.a.name)} — ${esc(top.a.need)}</strong></div>
-  <div class="kv"><span>Amount (demo)</span><strong class="mono">${rm(capped(top.a,Math.min(donor.budget,ask(top.a))))} ${donor.freq}</strong></div>`:""}
-  <div class="kv"><span>Step 1</span><strong>Concrete need chosen</strong></div>
-  <div class="kv"><span>Step 2</span><strong>Milestone + receipt label</strong></div>
-  <div class="kv"><span>Step 3</span><strong>Ledger proof, labelled DEMO</strong></div>
-  <p><span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span></p>
-  <p class="small muted">No card, no account, no real money in this demo. Ask amounts are transparent estimates, not promised outcomes.</p></aside></div>`},
+  const pct=a=>a.target>0?Math.min(100,Math.round(a.raised/a.target*100)):0;
+  const fundBtn=(x,cls)=>{const give=capped(x.a,Math.min(donor.budget,ask(x.a)));
+   return give>0?`<button class="btn ${cls}" data-fund="${x.a.id}" data-amt="${give}" data-what="${esc(x.a.need)}">Fund ${rm(give)} ${donor.freq} (demo)</button>`
+    :`<button class="btn ${cls}" disabled>Fully funded (demo)</button>`};
+  const chipRow=(label,attr,vals,cur,fmt)=>`<div class="donor-filter"><p class="label">${label}</p><div class="chips">${vals.map(v=>`<button class="chip ${cur===v?"on":""}" data-${attr}="${v}" aria-pressed="${cur===v}">${fmt?fmt(v):v}</button>`).join("")}</div></div>`;
+  return `<div class="donor-wrap"><div class="donor-main">
+  ${top?`<section class="donor-hero motion-in" style="--i:0" aria-label="Top donor match">
+   <img class="donor-hero-img" src="${esc(top.a.img)}" alt="${esc(top.a.name)}, ${esc(top.a.species)} in ${esc(top.a.region)} — representative demo photo" fetchpriority="high">
+   <div class="donor-hero-shade"></div>
+   <span class="tag donor-hero-tag">Top match · score ${top.score}</span>
+   <span class="stamp-demo donor-hero-stamp" role="img" aria-label="Demo: simulated money">DEMO</span>
+   <div class="donor-hero-card">
+    <div class="donor-hero-text"><h2>${esc(top.a.name)}</h2>
+    <p class="donor-hero-need">${esc(top.a.need)}</p>
+    <p class="donor-hero-why">${esc(top.why)} · ${esc(top.a.region)}</p>
+    <div class="bar donor-bar" role="progressbar" aria-valuenow="${pct(top.a)}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${rm(top.a.raised)} of ${rm(top.a.target)} pledged (demo), ${pct(top.a)}%" aria-label="Campaign progress"><i style="width:${pct(top.a)}%"></i></div>
+    <p class="donor-hero-meta mono">${rm(top.a.raised)} of ${rm(top.a.target)} pledged (demo) · ${rm(leftOf(top.a))} to go</p></div>
+    <div class="donor-hero-act"><div class="score-ring donor-ring" style="--p:${top.score}" role="img" aria-label="Match score ${top.score} of 100"><b>${top.score}</b><small>match</small></div>
+    ${fundBtn(top,"primary")}</div>
+   </div></section>`:`<section class="panel"><h2>Donor Match + Ask Optimizer</h2><p>Every listed need is fully funded (demo). Loosen a filter below to see the queue again.</p></section>`}
+  <section class="panel donor-filters motion-in" style="--i:1" aria-label="Donor preferences">
+   <div class="donor-filters-head"><h2>Donor Match + Ask Optimizer</h2><p class="small muted">Money meets a concrete need — a named animal, a named ask, ledger proof.</p></div>
+   <div class="donor-filter-grid">
+   ${chipRow("Species","dspecies",["any","cat","dog"],donor.species)}
+   ${chipRow("Budget (demo)","dbudget",[25,50,100,200],donor.budget,v=>rm(v)+" demo")}
+   ${chipRow("Need type","dtype",["any","foster kit","vet","showcase"],donor.type)}
+   ${chipRow("Frequency","dfreq",["once","monthly"],donor.freq)}
+   </div>
+   ${donor.freq==="monthly"?'<p class="small muted">Monthly is a label in this demo: one gift is recorded now, repeats are not simulated.</p>':""}
+  </section>
+  <h3 class="donor-matches-title">Matches, explained</h3>
+  <div class="donor-grid">
+  ${m.slice(0,6).map((x,i)=>`<article class="donor-card motion-in" style="--i:${i+2}">
+   <div class="donor-card-photo"><img src="${esc(x.a.img)}" alt="${esc(x.a.name)}, ${esc(x.a.species)} — representative demo photo" loading="lazy">
+   <span class="donor-rank">#${i+1}</span><span class="donor-score mono">${x.score}</span>
+   ${leftOf(x.a)<=0?'<span class="donor-funded">Fully funded</span>':""}</div>
+   <div class="donor-card-body"><div class="donor-card-head"><strong>${esc(x.a.name)}</strong><span class="tag">${esc(x.a.species)} · ${esc(x.a.region)}</span></div>
+   <p class="donor-need">${esc(x.a.need)}</p>
+   <p class="small muted donor-why">${esc(x.why)}</p>
+   <div class="bar donor-bar" role="progressbar" aria-valuenow="${pct(x.a)}" aria-valuemin="0" aria-valuemax="100" aria-valuetext="${rm(x.a.raised)} of ${rm(x.a.target)} pledged (demo), ${pct(x.a)}%" aria-label="Campaign progress for ${esc(x.a.name)}"><i style="width:${pct(x.a)}%"></i></div>
+   <p class="donor-meta mono">${rm(x.a.raised)} / ${rm(x.a.target)} (demo)${leftOf(x.a)>0?" · ask "+rm(ask(x.a))+" "+donor.freq:""}</p>
+   ${fundBtn(x,"small donor-fund")}</div></article>`).join("")}
+  </div></div>
+  <aside class="panel donor-checkout motion-in" style="--i:1" aria-label="Simulated checkout">
+   <h2>Checkout (simulated)</h2>
+   ${top?`<div class="donor-receipt"><img src="${esc(top.a.img)}" alt="" loading="lazy">
+    <div><strong>${esc(top.a.name)}</strong><small>${esc(top.a.need)}</small></div>
+    <span class="stamp-demo" role="img" aria-label="Demo: simulated money">DEMO</span></div>
+   <p class="label" style="margin-top:16px">Amount (demo)</p>
+   <div class="big mono flap">${rm(capped(top.a,Math.min(donor.budget,ask(top.a))))}</div>
+   <p class="small muted">${donor.freq} · capped at the remaining need, never above it</p>
+   ${fundBtn(top,"primary")}`:""}
+   <ol class="donor-steps">
+    <li><strong>Concrete need chosen</strong><small>A named animal and a named ask, not a generic pool.</small></li>
+    <li><strong>Milestone + receipt label</strong><small>Funds release per confirmed milestone in production.</small></li>
+    <li><strong>Ledger proof, labelled DEMO</strong><small>Every gift lands in the Trust Ledger with its evidence.</small></li>
+   </ol>
+   <p class="small muted">No card, no account, no real money in this demo. Ask amounts are transparent estimates, not promised outcomes. Production gifts go through a licensed payment provider straight to the verified shelter, rescuer or clinic — PawLoop never holds the money.</p>
+  </aside></div>`},
  quest(){const done=S.quests.filter(q=>q.done).length;
   return `<div class="cols2"><section class="panel"><h2>Community Quest + Anti-Abuse</h2>
   <p>Verified engagement opens the sponsor pool — helping does not always mean paying.</p>
