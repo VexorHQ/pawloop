@@ -1,0 +1,258 @@
+{
+ "desktop": {
+  "today": {
+   "flags": [],
+   "overflow": 0
+  },
+  "triage": {
+   "flags": [],
+   "overflow": 0
+  },
+  "campaign": {
+   "flags": [],
+   "overflow": 0
+  },
+  "foster": {
+   "flags": [],
+   "overflow": 0
+  },
+  "colony": {
+   "flags": [],
+   "overflow": 0
+  },
+  "care": {
+   "flags": [],
+   "overflow": 0
+  },
+  "donor": {
+   "flags": [],
+   "overflow": 0
+  },
+  "quest": {
+   "flags": [],
+   "overflow": 0
+  },
+  "passport": {
+   "flags": [],
+   "overflow": 0
+  },
+  "ledger": {
+   "flags": [],
+   "overflow": 0
+  },
+  "evidence": {
+   "flags": [],
+   "overflow": 0
+  },
+  "lab": {
+   "flags": [],
+   "overflow": 0
+  },
+  "sprint": {
+   "flags": [],
+   "overflow": 0
+  },
+  "add": {
+   "flags": [],
+   "overflow": 0
+  },
+  "more": {
+   "flags": [],
+   "overflow": 0
+  },
+  "_search": [],
+  "_errors": []
+ },
+ "mobile": {
+  "today": {
+   "flags": [],
+   "overflow": 0
+  },
+  "triage": {
+   "flags": [],
+   "overflow": 0
+  },
+  "campaign": {
+   "flags": [],
+   "overflow": 0
+  },
+  "foster": {
+   "flags": [],
+   "overflow": 0
+  },
+  "colony": {
+   "flags": [],
+   "overflow": 0
+  },
+  "care": {
+   "flags": [],
+   "overflow": 0
+  },
+  "donor": {
+   "flags": [],
+   "overflow": 0
+  },
+  "quest": {
+   "flags": [],
+   "overflow": 0
+  },
+  "passport": {
+   "flags": [],
+   "overflow": 0
+  },
+  "ledger": {
+   "flags": [],
+   "overflow": 0
+  },
+  "evidence": {
+   "flags": [],
+   "overflow": 0
+  },
+  "lab": {
+   "flags": [],
+   "overflow": 0
+  },
+  "sprint": {
+   "flags": [],
+   "overflow": 0
+  },
+  "add": {
+   "flags": [],
+   "overflow": 0
+  },
+  "more": {
+   "flags": [],
+   "overflow": 0
+  },
+  "_search": [],
+  "_errors": []
+ },
+ "dark": {
+  "today": {
+   "flags": [],
+   "overflow": 0
+  },
+  "triage": {
+   "flags": [],
+   "overflow": 0
+  },
+  "campaign": {
+   "flags": [],
+   "overflow": 0
+  },
+  "foster": {
+   "flags": [],
+   "overflow": 0
+  },
+  "colony": {
+   "flags": [],
+   "overflow": 0
+  },
+  "care": {
+   "flags": [],
+   "overflow": 0
+  },
+  "donor": {
+   "flags": [],
+   "overflow": 0
+  },
+  "quest": {
+   "flags": [],
+   "overflow": 0
+  },
+  "passport": {
+   "flags": [],
+   "overflow": 0
+  },
+  "ledger": {
+   "flags": [],
+   "overflow": 0
+  },
+  "evidence": {
+   "flags": [],
+   "overflow": 0
+  },
+  "lab": {
+   "flags": [],
+   "overflow": 0
+  },
+  "sprint": {
+   "flags": [],
+   "overflow": 0
+  },
+  "add": {
+   "flags": [],
+   "overflow": 0
+  },
+  "more": {
+   "flags": [],
+   "overflow": 0
+  },
+  "_search": [],
+  "_errors": []
+ },
+ "darkdesk": {
+  "today": {
+   "flags": [],
+   "overflow": 0
+  },
+  "triage": {
+   "flags": [],
+   "overflow": 0
+  },
+  "campaign": {
+   "flags": [],
+   "overflow": 0
+  },
+  "foster": {
+   "flags": [],
+   "overflow": 0
+  },
+  "colony": {
+   "flags": [],
+   "overflow": 0
+  },
+  "care": {
+   "flags": [],
+   "overflow": 0
+  },
+  "donor": {
+   "flags": [],
+   "overflow": 0
+  },
+  "quest": {
+   "flags": [],
+   "overflow": 0
+  },
+  "passport": {
+   "flags": [],
+   "overflow": 0
+  },
+  "ledger": {
+   "flags": [],
+   "overflow": 0
+  },
+  "evidence": {
+   "flags": [],
+   "overflow": 0
+  },
+  "lab": {
+   "flags": [],
+   "overflow": 0
+  },
+  "sprint": {
+   "flags": [],
+   "overflow": 0
+  },
+  "add": {
+   "flags": [],
+   "overflow": 0
+  },
+  "more": {
+   "flags": [],
+   "overflow": 0
+  },
+  "_search": [],
+  "_errors": []
+ }
+}
