@@ -2104,3 +2104,30 @@ html[data-theme=dark] #screen[data-screen=add] .chip input[type=checkbox]{accent
    Lebar penuh kolom, tinggi 45px, padding sama persis field lain. */
 #screen[data-screen=add] #fFosterDue{width:100%;max-width:none;height:45px;
  min-height:45px;padding:10px 12px;font:inherit;line-height:normal;box-sizing:border-box}
+
+/* r62 audit bug desktop+mobile (Junes 06:19): bug terlihat di screenshot.
+   1) Urat daun diagonal (--vein) menyeberangi teks tombol/chip/header
+      tabel sehingga teks terlihat dicoret/samar; chip tak terpilih dan
+      chip checkbox Add teksnya pucat. Urat dilepas dari permukaan teks,
+      anyaman halus tetap, teks chip jadi ink tegas.
+   2) Nomor antrean miring + anyaman terlihat dicoret; sekarang tegak ink.
+   3) Ring skor hero Donor terpotong tepi kartu di mobile; diberi ruang.
+   4) Orbit mobile tile terpotong bawah panel; stage ditinggikan.
+   5) Nilai kv profil yatim "1 photo"; strong boleh melebar.
+   Tidak ada text dihapus. */
+#screen .btn,.btn,#screen .chip,thead th{background-image:var(--weave)}
+#screen .chip{color:var(--ink);font-weight:600}
+#screen .chip.on{color:var(--coral-hi)}
+html[data-theme=dark] #screen .chip.on{color:#122016}
+#screen[data-screen=add] .chip:has(input[type=checkbox]){color:var(--ink);font-weight:700}
+#screen[data-screen=add] .chip:has(input[type=checkbox]:checked){background:#122016;color:#EDF5E6}
+html[data-theme=dark] #screen[data-screen=add] .chip:has(input[type=checkbox]:checked){background:var(--coral-hi);color:#122016}
+.qnum{transform:none;color:var(--ink)}
+.qrow.sel .qnum{transform:none;color:#122016}
+.donor-hero .score-ring,.donor-ring{margin:6px}
+@media(max-width:860px){
+ .orbit-stage{height:320px}
+ .orbit-core{bottom:2px}
+ .kv>strong{max-width:72%}
+}
+.qnum{background-image:none}

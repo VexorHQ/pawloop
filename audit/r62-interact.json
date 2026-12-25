@@ -1,0 +1,2416 @@
+{
+ "desktop:today": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 300,
+    "label": "Allocator budget in ringgit"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 3208,
+  "foot": {
+   "footerBottom": 2818,
+   "footerTop": 2659,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:triage": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 868,
+    "label": "animalSel"
+   },
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 868,
+    "label": "statusSel"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1029,
+  "foot": {
+   "footerBottom": 890,
+   "footerTop": 732,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:campaign": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 756,
+    "label": "animalSel"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 756,
+    "label": "checkinText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1131,
+  "foot": {
+   "footerBottom": 891,
+   "footerTop": 732,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:foster": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 756,
+    "label": "animalSel"
+   },
+   {
+    "type": "date",
+    "h": 47,
+    "w": 756,
+    "label": "dueDate"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1328,
+  "foot": {
+   "footerBottom": 940,
+   "footerTop": 781,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:colony": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1290,
+  "foot": {
+   "footerBottom": 919,
+   "footerTop": 761,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:care": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "file",
+    "h": 76,
+    "w": 768,
+    "label": "receipt-a4"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 812,
+    "label": "receipt-a1"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 812,
+    "label": "receipt-a7"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1846,
+  "foot": {
+   "footerBottom": 1235,
+   "footerTop": 1076,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:donor": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 2564,
+  "foot": {
+   "footerBottom": 2508,
+   "footerTop": 2349,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:quest": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 900,
+  "foot": {
+   "footerBottom": 850,
+   "footerTop": 692,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:passport": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 900,
+  "foot": {
+   "footerBottom": 745,
+   "footerTop": 586,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:ledger": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 900,
+  "foot": {
+   "footerBottom": 868,
+   "footerTop": 709,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:evidence": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 756,
+    "label": "impactCut"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 338,
+    "label": "cost-donors"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 338,
+    "label": "cost-gift"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 338,
+    "label": "cost-premium"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 338,
+    "label": "cost-sponsor"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 338,
+    "label": "cost-support"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 5535,
+  "foot": {
+   "footerBottom": 4487,
+   "footerTop": 4328,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:lab": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 756,
+    "label": "labAnimal"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 367,
+    "label": "labPhotos"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 367,
+    "label": "labDesc"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 367,
+    "label": "labShare"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1886,
+  "foot": {
+   "footerBottom": 1108,
+   "footerTop": 949,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:sprint": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 444,
+    "label": "Sprint budget in ringgit"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 5003,
+  "foot": {
+   "footerBottom": 4313,
+   "footerTop": 4154,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:add": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "text",
+    "h": 45,
+    "w": 756,
+    "label": "fName"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 371,
+    "label": "fSpecies"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 371,
+    "label": "fAge"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 371,
+    "label": "fSize"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 371,
+    "label": "fWait"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 371,
+    "label": "fPhotos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 371,
+    "label": "fDesc"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 371,
+    "label": "fSex"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 371,
+    "label": "fStatus"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 371,
+    "label": "fRegion"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 371,
+    "label": "fMed"
+   },
+   {
+    "type": "date",
+    "h": 45,
+    "w": 240,
+    "label": "fFosterDue"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 371,
+    "label": "fFur"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 371,
+    "label": "fDeworm"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 371,
+    "label": "fVideos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 371,
+    "label": "fFee"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 371,
+    "label": "fQty"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 756,
+    "label": "fTarget"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 756,
+    "label": "fNeed"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fSter"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fVacc"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fHealth"
+   },
+   {
+    "type": "textarea",
+    "h": 115,
+    "w": 756,
+    "label": "csvText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2075,
+  "foot": {
+   "footerBottom": 1330,
+   "footerTop": 1172,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:more": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 901,
+  "foot": {
+   "footerBottom": 890,
+   "footerTop": 731,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "desktop:errors": [],
+ "mobile:today": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 324,
+    "label": "Allocator budget in ringgit"
+   }
+  ],
+  "smallBtns": [
+   {
+    "t": "Pipit",
+    "h": 139,
+    "w": 15
+   },
+   {
+    "t": "Siti",
+    "h": 139,
+    "w": 13
+   }
+  ],
+  "scrollH": 6054,
+  "foot": {
+   "footerBottom": 5694,
+   "footerTop": 5493,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:triage": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 358,
+    "label": "animalSel"
+   },
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 358,
+    "label": "statusSel"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1109,
+  "foot": {
+   "footerBottom": 838,
+   "footerTop": 638,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:campaign": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 358,
+    "label": "animalSel"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 358,
+    "label": "checkinText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1957,
+  "foot": {
+   "footerBottom": 1116,
+   "footerTop": 916,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:foster": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 358,
+    "label": "animalSel"
+   },
+   {
+    "type": "date",
+    "h": 47,
+    "w": 358,
+    "label": "dueDate"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2164,
+  "foot": {
+   "footerBottom": 1176,
+   "footerTop": 976,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:colony": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 2059,
+  "foot": {
+   "footerBottom": 1122,
+   "footerTop": 922,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:care": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "file",
+    "h": 76,
+    "w": 330,
+    "label": "receipt-a4"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 362,
+    "label": "receipt-a1"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 362,
+    "label": "receipt-a7"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 3312,
+  "foot": {
+   "footerBottom": 2184,
+   "footerTop": 1984,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:donor": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 4957,
+  "foot": {
+   "footerBottom": 4069,
+   "footerTop": 3869,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:quest": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1456,
+  "foot": {
+   "footerBottom": 926,
+   "footerTop": 726,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:passport": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 844,
+  "foot": {
+   "footerBottom": 831,
+   "footerTop": 631,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:ledger": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1001,
+  "foot": {
+   "footerBottom": 834,
+   "footerTop": 634,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:evidence": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 358,
+    "label": "impactCut"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 358,
+    "label": "cost-donors"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 358,
+    "label": "cost-gift"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 358,
+    "label": "cost-premium"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 358,
+    "label": "cost-sponsor"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 358,
+    "label": "cost-support"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 8060,
+  "foot": {
+   "footerBottom": 7410,
+   "footerTop": 7210,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:lab": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 358,
+    "label": "labAnimal"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 358,
+    "label": "labPhotos"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 358,
+    "label": "labDesc"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 358,
+    "label": "labShare"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2884,
+  "foot": {
+   "footerBottom": 1650,
+   "footerTop": 1449,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:sprint": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 314,
+    "label": "Sprint budget in ringgit"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 14359,
+  "foot": {
+   "footerBottom": 12279,
+   "footerTop": 12079,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:add": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "text",
+    "h": 45,
+    "w": 358,
+    "label": "fName"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 173,
+    "label": "fSpecies"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 173,
+    "label": "fAge"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 173,
+    "label": "fSize"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 173,
+    "label": "fWait"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 173,
+    "label": "fPhotos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 173,
+    "label": "fDesc"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 173,
+    "label": "fSex"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 173,
+    "label": "fStatus"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 173,
+    "label": "fRegion"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 173,
+    "label": "fMed"
+   },
+   {
+    "type": "date",
+    "h": 45,
+    "w": 173,
+    "label": "fFosterDue"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 173,
+    "label": "fFur"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 173,
+    "label": "fDeworm"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 173,
+    "label": "fVideos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 173,
+    "label": "fFee"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 173,
+    "label": "fQty"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 358,
+    "label": "fTarget"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 358,
+    "label": "fNeed"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fSter"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fVacc"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fHealth"
+   },
+   {
+    "type": "textarea",
+    "h": 115,
+    "w": 358,
+    "label": "csvText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2790,
+  "foot": {
+   "footerBottom": 1690,
+   "footerTop": 1490,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:more": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1415,
+  "foot": {
+   "footerBottom": 896,
+   "footerTop": 696,
+   "vh": 844,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "mobile:errors": [],
+ "small320:today": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 254,
+    "label": "Allocator budget in ringgit"
+   }
+  ],
+  "smallBtns": [
+   {
+    "t": "Pipit",
+    "h": 139,
+    "w": 15
+   },
+   {
+    "t": "Siti",
+    "h": 139,
+    "w": 12
+   }
+  ],
+  "scrollH": 7251,
+  "foot": {
+   "footerBottom": 6404,
+   "footerTop": 6184,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:triage": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 288,
+    "label": "animalSel"
+   },
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 288,
+    "label": "statusSel"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1198,
+  "foot": {
+   "footerBottom": 733,
+   "footerTop": 513,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:campaign": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 288,
+    "label": "animalSel"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 288,
+    "label": "checkinText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2146,
+  "foot": {
+   "footerBottom": 1168,
+   "footerTop": 948,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:foster": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 288,
+    "label": "animalSel"
+   },
+   {
+    "type": "date",
+    "h": 47,
+    "w": 288,
+    "label": "dueDate"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2430,
+  "foot": {
+   "footerBottom": 1371,
+   "footerTop": 1152,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:colony": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 2464,
+  "foot": {
+   "footerBottom": 1397,
+   "footerTop": 1178,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:care": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "file",
+    "h": 76,
+    "w": 260,
+    "label": "receipt-a4"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 292,
+    "label": "receipt-a1"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 292,
+    "label": "receipt-a7"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 3394,
+  "foot": {
+   "footerBottom": 2501,
+   "footerTop": 2281,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:donor": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 5313,
+  "foot": {
+   "footerBottom": 4820,
+   "footerTop": 4600,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:quest": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1562,
+  "foot": {
+   "footerBottom": 826,
+   "footerTop": 607,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:passport": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 904,
+  "foot": {
+   "footerBottom": 691,
+   "footerTop": 471,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:ledger": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1064,
+  "foot": {
+   "footerBottom": 701,
+   "footerTop": 482,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:evidence": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 288,
+    "label": "impactCut"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 288,
+    "label": "cost-donors"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 288,
+    "label": "cost-gift"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 288,
+    "label": "cost-premium"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 288,
+    "label": "cost-sponsor"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 288,
+    "label": "cost-support"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 8783,
+  "foot": {
+   "footerBottom": 8162,
+   "footerTop": 7942,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:lab": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 288,
+    "label": "labAnimal"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 288,
+    "label": "labPhotos"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 288,
+    "label": "labDesc"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 288,
+    "label": "labShare"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 3207,
+  "foot": {
+   "footerBottom": 1906,
+   "footerTop": 1686,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:sprint": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 244,
+    "label": "Sprint budget in ringgit"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 14960,
+  "foot": {
+   "footerBottom": 13352,
+   "footerTop": 13133,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:add": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "text",
+    "h": 45,
+    "w": 288,
+    "label": "fName"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 138,
+    "label": "fSpecies"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 138,
+    "label": "fAge"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 138,
+    "label": "fSize"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 138,
+    "label": "fWait"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 138,
+    "label": "fPhotos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 138,
+    "label": "fDesc"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 138,
+    "label": "fSex"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 138,
+    "label": "fStatus"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 138,
+    "label": "fRegion"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 138,
+    "label": "fMed"
+   },
+   {
+    "type": "date",
+    "h": 45,
+    "w": 138,
+    "label": "fFosterDue"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 138,
+    "label": "fFur"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 138,
+    "label": "fDeworm"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 138,
+    "label": "fVideos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 138,
+    "label": "fFee"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 138,
+    "label": "fQty"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 288,
+    "label": "fTarget"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 288,
+    "label": "fNeed"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fSter"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fVacc"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fHealth"
+   },
+   {
+    "type": "textarea",
+    "h": 115,
+    "w": 288,
+    "label": "csvText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2958,
+  "foot": {
+   "footerBottom": 1684,
+   "footerTop": 1465,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:more": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1362,
+  "foot": {
+   "footerBottom": 779,
+   "footerTop": 560,
+   "vh": 700,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "small320:errors": [],
+ "landscape:today": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 778,
+    "label": "Allocator budget in ringgit"
+   }
+  ],
+  "smallBtns": [
+   {
+    "t": "Pipit",
+    "h": 148,
+    "w": 18
+   },
+   {
+    "t": "Siti",
+    "h": 148,
+    "w": 18
+   }
+  ],
+  "scrollH": 4944,
+  "foot": {
+   "footerBottom": 4833,
+   "footerTop": 4652,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:triage": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 812,
+    "label": "animalSel"
+   },
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 812,
+    "label": "statusSel"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1029,
+  "foot": {
+   "footerBottom": 445,
+   "footerTop": 264,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:campaign": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 812,
+    "label": "animalSel"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 812,
+    "label": "checkinText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1761,
+  "foot": {
+   "footerBottom": 750,
+   "footerTop": 570,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:foster": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 812,
+    "label": "animalSel"
+   },
+   {
+    "type": "date",
+    "h": 47,
+    "w": 812,
+    "label": "dueDate"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1855,
+  "foot": {
+   "footerBottom": 803,
+   "footerTop": 622,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:colony": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1737,
+  "foot": {
+   "footerBottom": 795,
+   "footerTop": 614,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:care": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "file",
+    "h": 76,
+    "w": 784,
+    "label": "receipt-a4"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 816,
+    "label": "receipt-a1"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 816,
+    "label": "receipt-a7"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 4032,
+  "foot": {
+   "footerBottom": 3293,
+   "footerTop": 3112,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:donor": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 3157,
+  "foot": {
+   "footerBottom": 1674,
+   "footerTop": 1493,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:quest": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1379,
+  "foot": {
+   "footerBottom": 600,
+   "footerTop": 420,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:passport": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 754,
+  "foot": {
+   "footerBottom": 396,
+   "footerTop": 216,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:ledger": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 901,
+  "foot": {
+   "footerBottom": 426,
+   "footerTop": 245,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:evidence": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 812,
+    "label": "impactCut"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 812,
+    "label": "cost-donors"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 812,
+    "label": "cost-gift"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 812,
+    "label": "cost-premium"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 812,
+    "label": "cost-sponsor"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 812,
+    "label": "cost-support"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 6902,
+  "foot": {
+   "footerBottom": 6221,
+   "footerTop": 6040,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:lab": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 812,
+    "label": "labAnimal"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 812,
+    "label": "labPhotos"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 812,
+    "label": "labDesc"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 812,
+    "label": "labShare"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2677,
+  "foot": {
+   "footerBottom": 1548,
+   "footerTop": 1368,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:sprint": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 509,
+    "label": "Sprint budget in ringgit"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 14564,
+  "foot": {
+   "footerBottom": 12004,
+   "footerTop": 11823,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:add": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "text",
+    "h": 45,
+    "w": 812,
+    "label": "fName"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 400,
+    "label": "fSpecies"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 400,
+    "label": "fAge"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 400,
+    "label": "fSize"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 400,
+    "label": "fWait"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 400,
+    "label": "fPhotos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 400,
+    "label": "fDesc"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 400,
+    "label": "fSex"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 400,
+    "label": "fStatus"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 400,
+    "label": "fRegion"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 400,
+    "label": "fMed"
+   },
+   {
+    "type": "date",
+    "h": 45,
+    "w": 240,
+    "label": "fFosterDue"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 400,
+    "label": "fFur"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 400,
+    "label": "fDeworm"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 400,
+    "label": "fVideos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 400,
+    "label": "fFee"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 400,
+    "label": "fQty"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 812,
+    "label": "fTarget"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 812,
+    "label": "fNeed"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fSter"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fVacc"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fHealth"
+   },
+   {
+    "type": "textarea",
+    "h": 115,
+    "w": 812,
+    "label": "csvText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2520,
+  "foot": {
+   "footerBottom": 1267,
+   "footerTop": 1087,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:more": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1396,
+  "foot": {
+   "footerBottom": 572,
+   "footerTop": 391,
+   "vh": 390,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "landscape:errors": [],
+ "zoom720:today": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 654,
+    "label": "Allocator budget in ringgit"
+   }
+  ],
+  "smallBtns": [
+   {
+    "t": "Pipit",
+    "h": 148,
+    "w": 18
+   },
+   {
+    "t": "Siti",
+    "h": 148,
+    "w": 18
+   }
+  ],
+  "scrollH": 5015,
+  "foot": {
+   "footerBottom": 4996,
+   "footerTop": 4815,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:triage": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 688,
+    "label": "animalSel"
+   },
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 688,
+    "label": "statusSel"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1029,
+  "foot": {
+   "footerBottom": 890,
+   "footerTop": 709,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:campaign": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 688,
+    "label": "animalSel"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 688,
+    "label": "checkinText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1782,
+  "foot": {
+   "footerBottom": 1009,
+   "footerTop": 828,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:foster": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 688,
+    "label": "animalSel"
+   },
+   {
+    "type": "date",
+    "h": 47,
+    "w": 688,
+    "label": "dueDate"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 1875,
+  "foot": {
+   "footerBottom": 1103,
+   "footerTop": 922,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:colony": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1777,
+  "foot": {
+   "footerBottom": 1031,
+   "footerTop": 850,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:care": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "file",
+    "h": 76,
+    "w": 660,
+    "label": "receipt-a4"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 692,
+    "label": "receipt-a1"
+   },
+   {
+    "type": "file",
+    "h": 76,
+    "w": 692,
+    "label": "receipt-a7"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 3777,
+  "foot": {
+   "footerBottom": 2916,
+   "footerTop": 2736,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:donor": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 3171,
+  "foot": {
+   "footerBottom": 3138,
+   "footerTop": 2957,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:quest": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1371,
+  "foot": {
+   "footerBottom": 938,
+   "footerTop": 757,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:passport": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 900,
+  "foot": {
+   "footerBottom": 744,
+   "footerTop": 564,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:ledger": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 901,
+  "foot": {
+   "footerBottom": 890,
+   "footerTop": 709,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:evidence": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 688,
+    "label": "impactCut"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 688,
+    "label": "cost-donors"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 688,
+    "label": "cost-gift"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 688,
+    "label": "cost-premium"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 688,
+    "label": "cost-sponsor"
+   },
+   {
+    "type": "range",
+    "h": 48,
+    "w": 688,
+    "label": "cost-support"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 7027,
+  "foot": {
+   "footerBottom": 6326,
+   "footerTop": 6145,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:lab": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "select-one",
+    "h": 43,
+    "w": 688,
+    "label": "labAnimal"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 688,
+    "label": "labPhotos"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 688,
+    "label": "labDesc"
+   },
+   {
+    "type": "range",
+    "h": 56,
+    "w": 688,
+    "label": "labShare"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2611,
+  "foot": {
+   "footerBottom": 1467,
+   "footerTop": 1286,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:sprint": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "range",
+    "h": 48,
+    "w": 385,
+    "label": "Sprint budget in ringgit"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 13464,
+  "foot": {
+   "footerBottom": 11725,
+   "footerTop": 11544,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:add": {
+  "overflow": 0,
+  "inputs": [
+   {
+    "type": "text",
+    "h": 45,
+    "w": 688,
+    "label": "fName"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 338,
+    "label": "fSpecies"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 338,
+    "label": "fAge"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 338,
+    "label": "fSize"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 338,
+    "label": "fWait"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 338,
+    "label": "fPhotos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 338,
+    "label": "fDesc"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 338,
+    "label": "fSex"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 338,
+    "label": "fStatus"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 338,
+    "label": "fRegion"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 338,
+    "label": "fMed"
+   },
+   {
+    "type": "date",
+    "h": 45,
+    "w": 240,
+    "label": "fFosterDue"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 338,
+    "label": "fFur"
+   },
+   {
+    "type": "select-one",
+    "h": 45,
+    "w": 338,
+    "label": "fDeworm"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 338,
+    "label": "fVideos"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 338,
+    "label": "fFee"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 338,
+    "label": "fQty"
+   },
+   {
+    "type": "number",
+    "h": 45,
+    "w": 688,
+    "label": "fTarget"
+   },
+   {
+    "type": "text",
+    "h": 45,
+    "w": 688,
+    "label": "fNeed"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fSter"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fVacc"
+   },
+   {
+    "type": "checkbox",
+    "h": 20,
+    "w": 22,
+    "label": "fHealth"
+   },
+   {
+    "type": "textarea",
+    "h": 115,
+    "w": 688,
+    "label": "csvText"
+   }
+  ],
+  "smallBtns": [],
+  "scrollH": 2520,
+  "foot": {
+   "footerBottom": 1489,
+   "footerTop": 1309,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:more": {
+  "overflow": 0,
+  "inputs": [],
+  "smallBtns": [],
+  "scrollH": 1396,
+  "foot": {
+   "footerBottom": 932,
+   "footerTop": 751,
+   "vh": 900,
+   "dockTop": null,
+   "footerCovered": false
+  }
+ },
+ "zoom720:errors": [],
+ "desktop:headbar": {
+  "down": {
+   "top": -103,
+   "bottom": -28,
+   "cls": "head-hidden"
+  },
+  "up": {
+   "top": 0,
+   "bottom": 75
+  },
+  "search": true
+ },
+ "mobile:headbar": {
+  "down": {
+   "top": -94,
+   "bottom": -28,
+   "cls": "head-hidden"
+  },
+  "up": {
+   "top": 0,
+   "bottom": 66
+  },
+  "search": true
+ },
+ "bigtextBtn": null
+}
