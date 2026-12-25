@@ -1828,3 +1828,7 @@ html[data-theme=dark] #screen[data-screen=care] input[type=file]{background:#143
 }
 html[data-theme=dark] #screen[data-screen=care] .care-price{color:#5BD0AC}
 html[data-theme=dark] #screen[data-screen=care] .featured .care-price{color:#B9E86B}
+/* r44 dispatch queue: skor persis, baris tidak bergeser saat dipilih */
+.qscore{font-family:"Space Grotesk",sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.col-queue .qrow,.col-queue .qrow.motion-in{animation:none}
+.col-subject{scroll-margin-top:96px}
