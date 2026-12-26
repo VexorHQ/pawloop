@@ -2956,3 +2956,64 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
 @media(prefers-reduced-motion:reduce){
  #screen tbody tr{transition:none}
 }
+
+/* r77 evaluasi r76 screenshot -> tingkatkan SELURUH 15 page, seluruh skill.
+   Cacat: kv mobile nilai sempit pecah, kartu Evidence identik generik,
+   panel seragam. Sistem baru: kv bertumpuk mobile, panel aksen paw,
+   kriteria berjenjang, ritme editorial. CSS saja, 0 text dihapus. */
+/* global */
+#screen{--r77-accent:var(--coral-hi)}
+#screen h1{position:relative;padding-bottom:14px}
+#screen h1::after{content:"";position:absolute;left:0;bottom:0;width:64px;height:6px;border-radius:99px;background:var(--r77-accent)}
+#screen .panel{border-top:5px solid var(--r77-accent);padding:26px}
+#screen .panel .panel{border-top:1px solid var(--line)}
+#screen h2{letter-spacing:-.02em}
+#screen .btn{border-radius:18px 18px 18px 6px;font-size:15.5px}
+#screen .btn.primary{box-shadow:0 16px 30px -14px rgba(62,107,12,.75)}
+#screen .chip{border-radius:99px;border:1.5px solid var(--line);background:var(--card)}
+#screen .chip[aria-pressed=true],#screen .chip.active,#screen .chip.on{background:var(--ink,#122016);color:var(--r77-accent);border-color:transparent}
+#screen .kpi{border-top:5px solid var(--r77-accent);text-align:left}
+#screen .notice{font-size:15px;line-height:1.6}
+#screen table th{background:var(--ink,#122016);color:var(--r77-accent);padding:13px 12px}
+#screen table td{font-size:14.5px}
+#screen input,#screen select,#screen textarea{font-size:16px;padding:12px 14px}
+#screen .qrow{border-radius:24px 24px 24px 8px}
+#screen .tag{font-size:12.5px}
+/* kv: desktop label|nilai lega, mobile bertumpuk nilai penuh */
+#screen .kv{grid-template-columns:minmax(140px,34%) minmax(0,1fr)}
+#screen .kv>b,#screen .kv>strong{font-size:15.5px}
+@media(max-width:860px){
+ #screen .kv,#screen[data-screen=evidence] .kv{grid-template-columns:1fr;gap:0}
+ #screen .kv>span{padding:12px 0 2px;border-bottom:0;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+ #screen .kv>b,#screen .kv>strong{padding:0 0 12px;font-size:16px}
+ #screen .panel{padding:21px}
+}
+/* motif tiap page */
+#screen[data-screen=today] .qrow{padding:18px}
+#screen[data-screen=triage] .decision-row{gap:12px}
+#screen[data-screen=campaign] .big{font-size:clamp(34px,6vw,52px)}
+#screen[data-screen=foster] .cal-cell{border-radius:18px 18px 18px 6px}
+#screen[data-screen=colony] .colony-card{border-radius:24px 24px 24px 8px;padding:20px}
+#screen[data-screen=care] .care-case{border-radius:26px 26px 26px 8px}
+#screen[data-screen=care] .care-price{font-size:clamp(26px,4vw,38px)}
+#screen[data-screen=donor] .donor-card{border-radius:26px 26px 26px 8px;overflow:hidden}
+#screen[data-screen=quest] .kpi{padding:24px}
+#screen[data-screen=passport] .big{font-size:clamp(36px,7vw,56px)}
+#screen[data-screen=ledger] .table-wrap{border-radius:24px 24px 24px 8px}
+#screen[data-screen=evidence] .criteria-board{gap:14px}
+#screen[data-screen=evidence] .criteria-row{grid-template-columns:96px 1fr;padding:22px;border-radius:26px 26px 26px 8px;border-left:8px solid var(--r77-accent)}
+#screen[data-screen=evidence] .criteria-row:nth-child(-n+2){background:var(--ink,#122016);border-color:transparent}
+#screen[data-screen=evidence] .criteria-row:nth-child(-n+2) b{color:#fff;font-size:18px}
+#screen[data-screen=evidence] .criteria-row:nth-child(-n+2) small{color:#d7e8c8;font-size:14.5px}
+#screen[data-screen=evidence] .criteria-row>*:first-child{font-size:40px;letter-spacing:-.03em}
+#screen[data-screen=evidence] .criteria-row:nth-child(-n+2)>*:first-child{color:var(--r77-accent)}
+#screen[data-screen=lab] .grid3>*{border-top:5px solid var(--r77-accent)}
+#screen[data-screen=sprint] .sprint-kpi{border-top:5px solid var(--r77-accent)}
+#screen[data-screen=add] .field{gap:9px}
+#screen[data-screen=add] input,#screen[data-screen=add] select{height:50px;min-height:50px;line-height:50px;border-radius:16px 16px 16px 6px}
+#screen[data-screen=more] .qrow{border-radius:24px 24px 24px 8px;min-height:82px}
+@media(max-width:560px){
+ #screen[data-screen=evidence] .criteria-row{grid-template-columns:76px 1fr;padding:18px}
+ #screen[data-screen=evidence] .criteria-row>*:first-child{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){#screen .btn,#screen .qrow{transition:none}}
