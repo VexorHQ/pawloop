@@ -2680,3 +2680,112 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
  #screen .qrow{transition:none}
  #screen .qrow:hover{transform:none}
 }
+
+/* r74 peningkatan design SELURUH 15 page signifikan (Junes 07:04: bukan
+   satu page saja). Sistem global + motif tiap page. CSS saja, 0 text
+   dihapus, 0 gradien warna baru, satu aksen lime keluarga moss. */
+/* ===== sistem global semua page ===== */
+#screen{padding-bottom:28px}
+#screen h1{margin:6px 0 18px;text-wrap:balance}
+#screen h2{letter-spacing:-.02em;line-height:1.12;text-wrap:balance}
+#screen .panel{border-radius:24px;padding:22px}
+#screen .cols2,#screen .grid3{gap:16px}
+#screen .btn{min-height:48px;border-radius:16px;font-weight:750;
+ padding:12px 20px}
+#screen .btn.primary{background:var(--coral-hi);color:#122016;
+ box-shadow:0 12px 24px -14px rgba(62,107,12,.65)}
+#screen .chip{min-height:42px;border-radius:999px;font-weight:700;
+ padding:9px 16px}
+#screen .tag{border-radius:999px;font-weight:800;padding:4px 11px}
+#screen .label{font-size:13.5px;font-weight:800;color:var(--ink)}
+#screen .small{line-height:1.55}
+#screen input,#screen select,#screen textarea{min-height:48px;
+ border-radius:14px;font-size:15.5px;padding:11px 14px}
+#screen input:focus,#screen select:focus,#screen textarea:focus{
+ border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-soft);outline:none}
+#screen .notice{border-radius:18px;padding:16px 18px;line-height:1.6}
+#screen .kpi{border-radius:20px;padding:18px}
+#screen .mono{font-variant-numeric:tabular-nums}
+/* ===== Today: antrean papan dispatch ===== */
+#screen[data-screen=today] .queue{gap:12px}
+#screen[data-screen=today] .qrow{border-radius:20px}
+#screen[data-screen=today] .qscore{color:var(--coral);font-weight:800}
+/* ===== Triage: skor + keputusan dominan ===== */
+#screen[data-screen=triage] .qscore{font-size:30px;font-weight:800;
+ color:var(--coral)}
+#screen[data-screen=triage] .decision-row{gap:12px;padding:14px 0;
+ border-bottom:1px solid var(--line)}
+#screen[data-screen=triage] .decision-row .btn{min-height:52px;flex:1}
+/* ===== Campaign: panggung poster ===== */
+#screen[data-screen=campaign] .panel:first-of-type{border-top:6px solid var(--coral-hi)}
+#screen[data-screen=campaign] img{border-radius:20px}
+/* ===== Foster: kalender sel tegas ===== */
+#screen[data-screen=foster] .fc-grid{gap:8px}
+#screen[data-screen=foster] .fc-grid>*{border-radius:14px;padding:12px;
+ min-height:64px}
+#screen[data-screen=foster] .kv>b{color:var(--coral)}
+/* ===== Colony: bar wilayah terbaca ===== */
+#screen[data-screen=colony] .dist-row{gap:12px;padding:10px 0;
+ border-bottom:1px solid var(--line)}
+#screen[data-screen=colony] .dist-bar{height:12px;border-radius:999px;
+ background:var(--coral-soft);overflow:hidden}
+#screen[data-screen=colony] .dist-bar>*{background:var(--coral);height:100%}
+/* ===== Care: harga dominan, kasus slab ===== */
+#screen[data-screen=care] .big{font-size:clamp(26px,6vw,38px);font-weight:800;
+ color:var(--coral-hi)}
+#screen[data-screen=care] .panel{border-radius:26px}
+/* ===== Donor: filter + checkout receipt ===== */
+#screen[data-screen=donor] .chips{gap:10px}
+#screen[data-screen=donor] aside .panel{border:2px solid var(--coral-hi);
+ border-radius:24px}
+#screen[data-screen=donor] .kv>b{font-size:16px}
+/* ===== Quest: KPI pool dominan ===== */
+#screen[data-screen=quest] .kpi{background:#0E1D13;color:#F2F7EA}
+#screen[data-screen=quest] .kpi b{color:var(--coral-hi)}
+#screen[data-screen=quest] .kpi .muted,#screen[data-screen=quest] .kpi small{color:#C2D4BB}
+/* ===== Passport: kartu slab premium ===== */
+#screen[data-screen=passport] .panel:first-of-type{background:#0E1D13;
+ color:#F2F7EA;border-radius:26px}
+#screen[data-screen=passport] .panel:first-of-type .muted,
+#screen[data-screen=passport] .panel:first-of-type small{color:#C2D4BB}
+#screen[data-screen=passport] .big{color:var(--coral-hi);font-weight:800}
+/* ===== Ledger: tabel bukti rapi ===== */
+#screen[data-screen=ledger] .table-wrap{border-radius:20px;
+ border:1px solid var(--line);overflow:auto}
+#screen[data-screen=ledger] table{border-collapse:collapse;width:100%}
+#screen[data-screen=ledger] tbody tr{border-top:1px solid var(--line)}
+/* ===== Evidence: kriteria kartu berpersen dominan ===== */
+#screen[data-screen=evidence] .kv{grid-template-columns:minmax(72px,22%) 1fr}
+#screen[data-screen=evidence] .kv>span{font-size:26px;font-weight:800;
+ color:var(--coral);letter-spacing:-.02em}
+#screen[data-screen=evidence] .kv>b{font-size:15px}
+#screen[data-screen=evidence] .panel{border-top:6px solid var(--coral-hi)}
+/* ===== Lab: slider + skenario ===== */
+#screen[data-screen=lab] input[type=range]{accent-color:var(--coral);
+ min-height:44px;width:100%}
+#screen[data-screen=lab] .big{font-weight:800;color:var(--coral)}
+#screen[data-screen=lab] .grid3>*{border-radius:20px}
+/* ===== Sprint: kartu rencana berjenjang ===== */
+#screen[data-screen=sprint] .grid3{gap:14px}
+#screen[data-screen=sprint] .grid3>*{border-radius:22px;padding:20px;
+ border-top:6px solid var(--line)}
+#screen[data-screen=sprint] .grid3>*:first-child{border-top-color:var(--coral-hi)}
+#screen[data-screen=sprint] .kpi b{color:var(--coral)}
+/* ===== Add: form lega, label tegas ===== */
+#screen[data-screen=add] .field{gap:7px}
+#screen[data-screen=add] .field>span,#screen[data-screen=add] label{
+ font-size:13.5px;font-weight:800}
+#screen[data-screen=add] input,#screen[data-screen=add] select{height:48px}
+/* ===== More: ritme grid ===== */
+#screen[data-screen=more] .queue{gap:14px}
+@media(max-width:860px){
+ #screen .panel{padding:18px;border-radius:22px}
+ #screen h1{font-size:clamp(28px,8vw,36px)}
+}
+/* r74b koreksi selector Evidence dari screenshot: kriteria .criteria-row */
+#screen[data-screen=evidence] .criteria-board{display:grid;gap:12px}
+#screen[data-screen=evidence] .criteria-row{background:var(--card);
+ border:1px solid var(--line);border-left:6px solid var(--coral-hi);
+ border-radius:18px;padding:16px 18px;gap:14px}
+#screen[data-screen=evidence] .criteria-row>*:first-child{font-size:30px;
+ font-weight:800;color:var(--coral);letter-spacing:-.02em;line-height:1}
