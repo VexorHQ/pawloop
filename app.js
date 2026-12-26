@@ -1576,12 +1576,13 @@ function searchRun(q){q=q.trim().toLowerCase();
    moduleHits.push(`<button class="search-hit" data-hit-screen="care"><span>CareSplit — ${esc(a?a.name:"")} ${esc(k.condition)}</span><strong>Care</strong></button>`)});
   if((S.passport.pet+" passport premium").toLowerCase().includes(q))
    moduleHits.push(`<button class="search-hit" data-hit-screen="passport"><span>Pet Passport — ${esc(S.passport.pet)}</span><strong>Passport</strong></button>`);
-  if("sprint rescue plan command 30 days".includes(q))moduleHits.push(`<button class="search-hit" data-hit-screen="sprint"><span>Sprint — Rescue Sprint Command</span><strong>Sprint</strong></button>`);
-  if("evidence model calibration auc".includes(q))
-   moduleHits.push(`<button class="search-hit" data-hit-screen="evidence"><span>Evidence — Long-Wait Risk model</span><strong>Evidence</strong></button>`);
+  [["today","Today dispatch queue priority"],["triage","Triage status override outcome"],["campaign","Campaign Story Studio poster check-in"],["foster","Foster match calendar deadline"],["colony","Colony TNR region voucher"],["care","CareSplit milestone receipt vet"],["donor","Donor match ask budget checkout"],["quest","Quest community sponsor pool"],["passport","Passport premium shelter pool"],["ledger","Ledger trust proof receipt export"],["evidence","Evidence model calibration auc cost margin"],["lab","Lab scenario what-if risk"],["sprint","Sprint rescue plan command 30 days"],["add","Add animal fresh input live score"],["more","More modules settings larger text"]].forEach(([scr,words])=>{
+   if(words.toLowerCase().includes(q))moduleHits.push(`<button class="search-hit" data-hit-screen="${scr}"><span>${scr[0].toUpperCase()+scr.slice(1)} — ${words.split(" ").slice(1).join(" ")}</span><strong>${scr[0].toUpperCase()+scr.slice(1)}</strong></button>`)});
+  S.quests.filter(x=>x.action.toLowerCase().includes(q)).forEach(x=>
+   moduleHits.push(`<button class="search-hit" data-hit-screen="quest"><span>Quest — ${esc(x.action)}</span><strong>Quest</strong></button>`));
   const hits=S.animals.filter(a=>(a.name+" "+a.need+" "+a.species+" "+a.region+" "+a.status).toLowerCase().includes(q))
   .slice(0,8).map(animalHit)
-  .concat(moduleHits.slice(0,6))
+  .concat(moduleHits.slice(0,10))
   .concat(S.ledger.filter(l=>l.label.toLowerCase().includes(q)).slice(0,4)
    .map(l=>`<button class="search-hit" data-hit-screen="ledger"><span>Ledger — ${esc(l.label)}</span><strong class="mono">${rmSigned(l.amount)}</strong></button>`));
   $("#searchResults").innerHTML=hits.join("")||'<p class="muted">No matches in animals, colonies, fosters, care, passport or ledger.</p>'}
@@ -1622,7 +1623,10 @@ const TOUR=[["today","Start at the queue","Animals are ranked by Long-Wait Risk.
 ["donor","Money meets a concrete need","Donor Match pairs a budget with a named need and a recommended ask, not a generic donate button."],
 ["ledger","Every ringgit leaves proof","Pledges land in the Trust Ledger and stay awaiting receipt until evidence confirms them."],
 ["sprint","Execute the Rescue Sprint","One 30-day plan across every animal: profile, vet, foster, funding and share actions with owners, budget and ledger proof."],
-["evidence","Evidence, honestly labelled","Official starter metrics, calibration and slices sit up front. Nothing here claims field accuracy."]];
+["foster","Foster match, kit funded","Homes are scored on species, size, other pets and availability; the sponsor-funded kit follows the animal."],
+["campaign","Story Studio sells the profile","Poster, check-ins and concrete needs turn a thin profile into a shareable campaign."],
+["quest","Community opens the pool","Quests and Pet Passport premium flow into the same shelter pool, recorded in one ledger."],
+["evidence","Evidence, honestly labelled","Official starter metrics, calibration, slices and operating cost sit up front. Nothing here claims field accuracy."]];
 let tourStep=-1,tourReturn=null;
 function tourShow(){const ov=$("#tourOverlay");if(tourStep<0){ov.hidden=true;return}
  const [scr,title,body]=TOUR[tourStep];screen=scr;render();
