@@ -2900,3 +2900,59 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
  #screen .btn,#screen .panel,#screen .qrow{transition:none}
  #screen .btn:active,#screen .qrow:hover{transform:none}
 }
+
+/* r76 evaluasi r75 screenshot -> tingkatkan SELURUH 15 page, seluruh skill.
+   Bug nyata: kv Evidence label 26px menimpa nilai (kolom kanan), kv nilai
+   ragged, panel datar seragam, form Add polos. CSS saja, 0 text dihapus. */
+/* sistem global */
+#screen .kv{grid-template-columns:minmax(118px,36%) minmax(0,1fr);gap:0 18px;
+ padding:0;margin:0}
+#screen .kv>span{font-size:13.5px;line-height:1.45;padding:11px 0;
+ border-bottom:1px solid var(--line);overflow-wrap:break-word}
+#screen .kv>b,#screen .kv>strong{font-size:15px;line-height:1.5;padding:11px 0;
+ border-bottom:1px solid var(--line);text-wrap:pretty;min-width:0}
+#screen[data-screen=evidence] .kv{grid-template-columns:minmax(118px,38%) minmax(0,1fr)}
+#screen[data-screen=evidence] .kv>span{font-size:13.5px;font-weight:650;
+ color:var(--muted);letter-spacing:0;line-height:1.45}
+#screen .panel{border-radius:30px}
+#screen .label{font-size:13px;font-weight:750;letter-spacing:.01em}
+#screen .muted{line-height:1.6}
+#screen .big{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#screen .bar,#screen .dist-bar{height:12px;border-radius:99px;overflow:hidden}
+#screen .tag{border-radius:99px;padding:6px 12px;font-weight:750}
+#screen img{object-fit:cover}
+#screen :focus-visible{outline:3px solid var(--coral-hi);outline-offset:2px}
+::selection{background:var(--coral-hi);color:#122016}
+#screen table{border-collapse:separate;border-spacing:0}
+#screen tbody tr{transition:background .15s}
+#screen input[type=range]{accent-color:var(--coral);width:100%}
+#screen input[type=checkbox]{accent-color:var(--coral);width:22px;height:22px}
+/* motif tiap page */
+#screen[data-screen=today] .qrow{border-left:6px solid transparent}
+#screen[data-screen=today] .qrow[aria-current],#screen[data-screen=today] .qrow.active{border-left-color:var(--coral-hi)}
+#screen[data-screen=triage] .triage-signals{gap:12px}
+#screen[data-screen=campaign] .panel img{aspect-ratio:4/3;width:100%}
+#screen[data-screen=foster] .fc-grid>*{min-height:92px}
+#screen[data-screen=colony] .dist-row{gap:14px;align-items:center}
+#screen[data-screen=care] .bar{height:14px}
+#screen[data-screen=donor] .panel{border-radius:30px}
+#screen[data-screen=quest] .kpi b{font-size:clamp(30px,4vw,42px)}
+#screen[data-screen=passport] .kv>b{font-size:16px}
+#screen[data-screen=ledger] .table-wrap{overflow-x:auto}
+#screen[data-screen=evidence] .criteria-row{align-items:center}
+#screen[data-screen=lab] .field{gap:10px}
+#screen[data-screen=sprint] .sprint-kpi{border-radius:22px;padding:20px}
+#screen[data-screen=add] .field label,#screen[data-screen=add] .label{font-size:14px}
+#screen[data-screen=add] input,#screen[data-screen=add] select{font-size:16px}
+#screen[data-screen=more] .qrow{padding:18px}
+@media(min-width:861px){
+ #screen .cols2>aside{position:sticky;top:96px}
+}
+@media(max-width:860px){
+ #screen .kv{grid-template-columns:minmax(96px,36%) minmax(0,1fr);gap:0 12px}
+ #screen[data-screen=evidence] .kv{grid-template-columns:minmax(96px,38%) minmax(0,1fr)}
+ #screen .panel{border-radius:26px}
+}
+@media(prefers-reduced-motion:reduce){
+ #screen tbody tr{transition:none}
+}
