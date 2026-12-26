@@ -3166,3 +3166,122 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
 #screen[data-screen=more] .qrow{border-left:5px solid var(--coral-hi)}
 #screen .btn{border-radius:14px 14px 14px 5px}
 #screen input,#screen select,#screen textarea{border-radius:13px 13px 13px 5px}
+
+/* r82 Junes 07:33 yes: tingkatkan signifikan SELURUH 15 page, design +
+   yang dinilai. Evaluasi screenshot r81: bar lime kiri semua panel monoton,
+   kartu antrean desktop tinggi/kosong, tombol aksi raksasa seragam, kv
+   ragged kanan. Rombak sistem: panel kertas bersih hairline+shadow, aksen
+   lime hanya fokal (kriteria 30%, notice, checkout, terpilih), antrean
+   ledger kompak, hierarki tombol nyata. CSS saja, 0 text dihapus,
+   0 gradien warna baru, satu aksen lime keluarga moss. */
+/* --- sistem global 15 page --- */
+#screen .panel{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:20px;box-shadow:0 18px 34px -28px rgba(18,32,22,.5)}
+#screen .panel .panel{box-shadow:none}
+#screen .kpi{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:16px;box-shadow:0 14px 26px -24px rgba(18,32,22,.5)}
+#screen .kpi b{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#screen h1{font-size:clamp(27px,3.6vw,40px);line-height:1.08}
+#screen h2{letter-spacing:-.02em;text-wrap:balance}
+#screen .label{font-weight:800}
+#screen .btn{min-height:46px;border-radius:14px;font-weight:700;transition:transform .16s ease,background .16s ease}
+#screen .btn:active{transform:scale(.98)}
+#screen .btn.primary{box-shadow:0 12px 22px -14px rgba(62,107,12,.65)}
+#screen .btn:not(.primary){background:transparent}
+#screen .chip{min-height:40px}
+#screen .tag{font-weight:700}
+#screen .kv{align-items:baseline}
+#screen .kv>b,#screen .kv>strong{text-align:left;font-variant-numeric:tabular-nums}
+#screen .notice{border-radius:16px}
+#screen table th{font-weight:800}
+#screen table td{font-variant-numeric:tabular-nums}
+#screen .bar{height:10px;border-radius:99px;overflow:hidden}
+#screen .bar i{border-radius:99px}
+/* --- Today: antrean ledger kompak, aksi berjenjang (Impact 30%) --- */
+#screen .queue{gap:8px}
+#screen .qrow{border:1px solid var(--line);border-left:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 12px 24px -24px rgba(18,32,22,.55);text-align:left}
+#screen .qrow img{width:52px;height:52px;border-radius:12px;object-fit:cover}
+#screen .qnum{font-variant-numeric:tabular-nums;font-weight:800}
+#screen .qmeta strong{line-height:1.25}
+#screen .qmeta small{line-height:1.4}
+#screen .qscore{font-size:24px;font-variant-numeric:tabular-nums}
+#screen[data-screen=today] .qrow.sel,#screen[data-screen=today] .qrow[aria-selected=true]{background:var(--coral-soft);outline:2px solid var(--coral);outline-offset:-2px}
+#screen[data-screen=today] .hero-wrap{border-radius:20px;overflow:hidden}
+#screen[data-screen=today] aside .btn.primary{min-height:54px;font-size:16px}
+#screen[data-screen=today] aside .btn:not(.primary){min-height:44px}
+#screen[data-screen=today] aside .kv>span .btn{min-height:40px;padding:6px 14px}
+/* --- Triage: keputusan jelas (Functionality 20%) --- */
+#screen[data-screen=triage] .btn{min-height:50px}
+#screen[data-screen=triage] .signal-bar{height:10px;border-radius:99px}
+#screen[data-screen=triage] .signal-meter strong{font-variant-numeric:tabular-nums}
+/* --- Campaign: poster panggung --- */
+#screen[data-screen=campaign] .panel{border-radius:22px}
+#screen[data-screen=campaign] img{border-radius:16px}
+/* --- Foster: kalender kartu tegas --- */
+#screen[data-screen=foster] .cal-cell{border:1px solid var(--line);border-radius:14px}
+#screen[data-screen=foster] .cal-num{font-variant-numeric:tabular-nums;font-weight:800}
+/* --- Colony: bar wilayah terbaca --- */
+#screen[data-screen=colony] .colony-card{border-radius:18px}
+#screen[data-screen=colony] .bar{height:12px}
+/* --- Care: harga + milestone dominan (Impact 30%) --- */
+#screen[data-screen=care] .care-case{border-radius:20px}
+#screen[data-screen=care] .care-price{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#screen[data-screen=care] .care-photo{border-radius:16px}
+#screen[data-screen=care] .care-actions .btn{min-height:46px}
+/* --- Donor: hero ringkas, receipt fokal (Impact 30%) --- */
+#screen[data-screen=donor] .donor-hero{border-radius:22px;overflow:hidden}
+#screen[data-screen=donor] .donor-hero-card{border-radius:18px}
+#screen[data-screen=donor] .donor-checkout{border:2px solid var(--coral);border-radius:20px}
+#screen[data-screen=donor] .donor-receipt{border-radius:14px}
+#screen[data-screen=donor] .donor-card{border-radius:18px;overflow:hidden}
+#screen[data-screen=donor] .donor-fund{min-height:44px;width:100%}
+#screen[data-screen=donor] .big{font-variant-numeric:tabular-nums}
+/* --- Quest: KPI pool slab --- */
+#screen[data-screen=quest] .kpi{padding:16px}
+#screen[data-screen=quest] .kpi b{font-size:clamp(24px,3vw,34px)}
+/* --- Passport: kartu premium --- */
+#screen[data-screen=passport] .panel{border-radius:22px}
+#screen[data-screen=passport] .big{font-variant-numeric:tabular-nums}
+/* --- Ledger: tabel bukti --- */
+#screen[data-screen=ledger] .table-wrap{border:1px solid var(--line);border-radius:16px}
+#screen[data-screen=ledger] table td,#screen[data-screen=ledger] table th{padding:10px 12px}
+/* --- Evidence: kriteria + bukti model dominan (DS 30% + Cost 10%) --- */
+#screen[data-screen=evidence] .criteria-row{border-radius:18px;border-left:1px solid var(--line)}
+#screen[data-screen=evidence] .criteria-row:nth-child(-n+2){border-left:8px solid var(--coral-hi)}
+#screen[data-screen=evidence] .criteria-row>strong{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#screen[data-screen=evidence] .official-badge{border-radius:14px;font-weight:700}
+#screen[data-screen=evidence] .kpi b{font-size:clamp(24px,3vw,34px)}
+/* --- Lab: skenario + slider (DS 30%) --- */
+#screen[data-screen=lab] input[type=range]{min-height:40px}
+#screen[data-screen=lab] .big,#screen[data-screen=lab] .kpi b{font-variant-numeric:tabular-nums}
+/* --- Sprint: rencana berjenjang --- */
+#screen[data-screen=sprint] .sprint-kpi{border-radius:16px}
+#screen[data-screen=sprint] .panel{border-radius:20px}
+/* --- Add: form seragam, centang tetap kecil perintah Junes --- */
+#screen[data-screen=add] input,#screen[data-screen=add] select,#screen[data-screen=add] textarea{border-radius:13px}
+#screen[data-screen=add] .chip:has(input[type=checkbox]){height:34px;min-height:34px}
+#screen[data-screen=add] .live-preview{border-radius:18px}
+/* --- More: tile bersih tanpa bar monoton --- */
+#screen[data-screen=more] .qrow{border-left:1px solid var(--line);min-height:60px}
+#screen[data-screen=more] .qrow[aria-current=page]{background:var(--coral-soft);outline:2px solid var(--coral);outline-offset:-2px}
+@media(max-width:860px){
+ #screen .panel{border-radius:18px}
+ #screen .qrow{padding:10px}
+ #screen .qrow img{width:48px;height:48px}
+ #screen[data-screen=today] aside .btn.primary{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){#screen .btn{transition:none}#screen .btn:active{transform:none}}
+/* r82b dari screenshot r82: skor antrean jatuh di bawah meta bikin kartu
+   tinggi; panel aksi tanpa kartu; pill Alternatives ragged kanan. */
+#screen .col-queue .qrow{grid-template-columns:26px 52px minmax(0,1fr) auto;align-items:center;column-gap:10px}
+#screen .col-queue .qrow>*:last-child{text-align:right}
+#screen .col-queue .qscore{display:block;line-height:1}
+#screen aside.panel:not(.donor-checkout){background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+#screen .col-subject{border:1px solid var(--line);border-radius:20px}
+#screen .kv>span:has(.btn){display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+@media(max-width:860px){#screen .col-queue .qrow{grid-template-columns:22px 48px minmax(0,1fr) auto}}
+#screen .col-queue .qrow{grid-template-areas:"num img meta score"}
+#screen .col-queue .qrow>span:last-child{grid-area:score;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#screen .col-queue .qrow{grid-template-columns:20px 46px minmax(0,1fr) auto;column-gap:8px}
+#screen .col-queue .qrow img{width:46px;height:46px}
+#screen .col-queue .qscore{font-size:21px}
+#screen .col-queue .qrow>span:last-child .tag{padding:3px 8px;font-size:11px;white-space:nowrap}
+@media(max-width:860px){#screen .col-queue .qrow{grid-template-columns:18px 42px minmax(0,1fr) auto}#screen .col-queue .qrow img{width:42px;height:42px}}
