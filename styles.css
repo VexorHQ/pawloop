@@ -3027,3 +3027,53 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
 #screen[data-screen=add] .chip:has(input[type=checkbox]){
  height:34px;line-height:1.2;align-items:center}
 #screen[data-screen=add] .chip:has(input[type=checkbox]) input{line-height:1;margin:0}
+
+/* r79 Junes 07:19: perkecil yang terlalu besar, rapikan tata letak
+   SELURUH page. Skala turun seragam, ritme gap/padding satu sistem,
+   kv hairline tidak menimpa nilai. CSS saja, 0 text dihapus. */
+#screen h1{font-size:clamp(26px,3.4vw,38px);margin:8px 0 16px;padding-bottom:10px}
+#screen h1::after{width:48px;height:5px}
+#screen h2{font-size:clamp(19px,2vw,24px);margin-bottom:10px}
+#screen h3{font-size:15.5px;margin:14px 0 6px}
+#screen .panel{padding:19px;border-radius:22px;border-top-width:4px}
+#screen .cols2,#screen .grid3{gap:14px}
+#screen .btn{min-height:45px;padding:10px 16px;font-size:14.5px;border-radius:14px 14px 14px 5px}
+#screen .btn.small{min-height:38px;padding:8px 13px}
+#screen .chip{min-height:38px;padding:8px 14px;font-size:13.5px}
+#screen .kpi{padding:16px;border-radius:18px;border-top-width:4px}
+#screen .kpi b{font-size:clamp(22px,2.4vw,30px)}
+#screen .big{font-size:clamp(24px,3.4vw,36px)}
+#screen .notice{padding:13px 15px;font-size:14px;border-radius:14px}
+#screen .qrow{padding:13px;border-radius:18px 18px 18px 6px}
+#screen .qscore{font-size:24px}
+#screen .hero-name,#screen .disp.hero-name{font-size:clamp(38px,6vw,56px)}
+#screen .kv{border-bottom:1px solid var(--line);align-items:start}
+#screen .kv>span,#screen .kv>b,#screen .kv>strong{border-bottom:0;padding-top:9px;padding-bottom:9px}
+#screen table td{padding:10px}
+#screen table th{padding:10px}
+#screen .bar,#screen .dist-bar{height:10px}
+#screen[data-screen=today] .queue{gap:10px}
+#screen[data-screen=today] .qrow{padding:13px}
+#screen[data-screen=campaign] .big{font-size:clamp(26px,4vw,38px)}
+#screen[data-screen=care] .care-price{font-size:clamp(22px,3vw,30px)}
+#screen[data-screen=quest] .kpi{padding:17px}
+#screen[data-screen=quest] .kpi b{font-size:clamp(24px,3vw,32px)}
+#screen[data-screen=passport] .big{font-size:clamp(28px,5vw,42px)}
+#screen[data-screen=evidence] .criteria-row{padding:16px;grid-template-columns:78px 1fr;border-radius:20px 20px 20px 6px;border-left-width:6px}
+#screen[data-screen=evidence] .criteria-row>*:first-child{font-size:30px}
+#screen[data-screen=evidence] .criteria-board{gap:11px}
+#screen[data-screen=sprint] .sprint-kpi{padding:16px;border-radius:18px}
+#screen[data-screen=add] .panel{padding:20px}
+#screen[data-screen=add] input,#screen[data-screen=add] select{height:46px;min-height:46px;line-height:46px}
+#screen[data-screen=more] .queue{gap:11px}
+#screen[data-screen=more] .qrow{min-height:64px;padding:13px 15px}
+#screen[data-screen=more] .qrow svg,#screen[data-screen=more] .qrow .ico{width:36px;height:36px;flex:0 0 36px}
+@media(max-width:860px){
+ #screen h1{font-size:clamp(25px,7vw,32px)}
+ #screen .panel{padding:16px;border-radius:20px}
+ #screen .kv>span{padding:10px 0 1px}
+ #screen .kv>b,#screen .kv>strong{padding:0 0 10px;font-size:15px}
+ #screen[data-screen=evidence] .criteria-row{grid-template-columns:64px 1fr;padding:14px}
+ #screen[data-screen=evidence] .criteria-row>*:first-child{font-size:26px}
+}
+#screen .kv,#screen .kv>span,#screen .kv>b,#screen .kv>strong{background-image:none}
