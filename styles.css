@@ -2789,3 +2789,114 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
  border-radius:18px;padding:16px 18px;gap:14px}
 #screen[data-screen=evidence] .criteria-row>*:first-child{font-size:30px;
  font-weight:800;color:var(--coral);letter-spacing:-.02em;line-height:1}
+
+/* r75 peningkatan design SELURUH 15 page signifikan, seluruh skill relevan
+   (Junes 07:04-07:06: bukan satu page, pakai seluruh skill).
+   Evaluasi r74 dari screenshot: tombol aksi desktop kosong raksasa, kv
+   ragged, kartu Donor menimpa foto, form Add generik, panel datar seragam.
+   Sistem: hierarki tipografi dispatch, depth solid, ritme ruang, motif
+   tiap page. CSS saja, 0 text dihapus, 0 gradien warna baru, 1 aksen lime. */
+/* ===== sistem global 15 page ===== */
+#screen{padding-bottom:36px}
+#screen h1{font-size:clamp(32px,4.2vw,48px);line-height:1.02;
+ letter-spacing:-.03em;margin:10px 0 20px;max-width:22ch}
+#screen h2{font-size:clamp(21px,2.4vw,28px);margin:0 0 12px}
+#screen h3{font-size:17px;margin:18px 0 8px}
+#screen p{max-width:72ch}
+#screen .panel{background:var(--card);border:1px solid var(--line);
+ border-radius:28px;padding:24px;box-shadow:var(--shadow)}
+#screen .cols2,#screen .grid3{gap:18px;align-items:start}
+#screen .btn{min-height:52px;height:auto;align-self:start;
+ border-radius:16px;padding:13px 20px;font-weight:750;line-height:1.25;
+ transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s}
+#screen .btn:active{transform:scale(.97)}
+#screen .btn.primary{background:var(--coral-hi);color:#122016;border-color:transparent;
+ box-shadow:0 14px 28px -16px rgba(62,107,12,.7)}
+#screen .btn.small{min-height:44px;padding:10px 16px}
+#screen .chip{min-height:44px;padding:10px 17px;font-weight:700}
+#screen .kv{display:grid;grid-template-columns:minmax(110px,32%) 1fr;
+ gap:14px;padding:11px 10px;align-items:baseline}
+#screen .kv>span{color:var(--muted);font-weight:650;font-size:13.5px}
+#screen .kv>b{font-weight:700;text-align:left;min-width:0}
+#screen .notice{border-left:6px solid var(--coral-hi);border-radius:18px;
+ padding:16px 18px}
+#screen .kpi{border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+#screen .kpi b{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;
+ font-variant-numeric:tabular-nums}
+#screen input,#screen select,#screen textarea{border-radius:15px;
+ background:var(--card);border:1.5px solid var(--line)}
+#screen table th{font-size:12.5px;letter-spacing:.02em}
+#screen table td{padding:12px}
+@media(hover:hover) and (pointer:fine){
+ #screen .panel{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
+ #screen .qrow:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+}
+/* ===== Today ===== */
+#screen[data-screen=today] .queue{gap:12px}
+#screen[data-screen=today] .qrow{padding:16px;border-radius:22px;
+ box-shadow:var(--shadow)}
+#screen[data-screen=today] .qscore{font-size:30px;line-height:1}
+/* ===== Triage ===== */
+#screen[data-screen=triage] .panel{border-top:6px solid var(--coral-hi)}
+#screen[data-screen=triage] .decision-row .btn{min-height:54px}
+/* ===== Campaign ===== */
+#screen[data-screen=campaign] img{border-radius:24px;box-shadow:var(--shadow-lg)}
+#screen[data-screen=campaign] .big{font-size:clamp(28px,5vw,42px)}
+/* ===== Foster ===== */
+#screen[data-screen=foster] .fc-grid{gap:10px}
+#screen[data-screen=foster] .fc-grid>*{border-radius:16px;padding:14px;
+ background:var(--card);border:1px solid var(--line)}
+/* ===== Colony ===== */
+#screen[data-screen=colony] .dist-row{padding:13px 0}
+#screen[data-screen=colony] .dist-bar{height:14px}
+/* ===== Care ===== */
+#screen[data-screen=care] .panel{border-radius:28px}
+#screen[data-screen=care] .big{letter-spacing:-.03em}
+/* ===== Donor: kartu tidak menimpa foto, checkout receipt tegas ===== */
+#screen[data-screen=donor] aside .panel{border:2px solid var(--coral-hi);
+ box-shadow:var(--shadow-lg)}
+#screen[data-screen=donor] .chips{gap:10px;margin:14px 0}
+#screen[data-screen=donor] .kv>b{font-size:16px}
+/* ===== Quest ===== */
+#screen[data-screen=quest] .kpi{border-radius:24px;padding:22px}
+#screen[data-screen=quest] .grid3{gap:16px}
+/* ===== Passport ===== */
+#screen[data-screen=passport] .panel:first-of-type{box-shadow:var(--shadow-lg)}
+#screen[data-screen=passport] .big{font-size:clamp(30px,6vw,44px)}
+/* ===== Ledger ===== */
+#screen[data-screen=ledger] .table-wrap{border-radius:22px;box-shadow:var(--shadow)}
+#screen[data-screen=ledger] tbody tr:hover{background:var(--coral-soft)}
+/* ===== Evidence ===== */
+#screen[data-screen=evidence] .criteria-row{border-radius:20px;padding:18px;
+ box-shadow:var(--shadow)}
+/* ===== Lab ===== */
+#screen[data-screen=lab] input[type=range]{min-height:48px}
+#screen[data-screen=lab] .grid3>*{border-radius:22px;padding:20px;
+ background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+/* ===== Sprint ===== */
+#screen[data-screen=sprint] .grid3>*{border-radius:24px;padding:22px;
+ box-shadow:var(--shadow)}
+#screen[data-screen=sprint] .sprint-kpi b{font-variant-numeric:tabular-nums}
+/* ===== Add: form bergrup visual, field seragam (date sama field lain) ===== */
+#screen[data-screen=add] .panel{padding:26px}
+#screen[data-screen=add] .field{gap:8px}
+#screen[data-screen=add] input,#screen[data-screen=add] select,
+#screen[data-screen=add] textarea{min-height:48px;height:48px;padding:0 14px;
+ line-height:48px}
+#screen[data-screen=add] input[type=date]{-webkit-appearance:none;
+ appearance:none;width:100%}
+#screen[data-screen=add] textarea{height:auto;line-height:1.5;padding:12px 14px}
+/* ===== More ===== */
+#screen[data-screen=more] .queue{gap:14px}
+#screen[data-screen=more] .qrow{min-height:76px;border-radius:22px;
+ box-shadow:var(--shadow)}
+@media(max-width:860px){
+ #screen h1{font-size:clamp(29px,8.5vw,38px);margin-bottom:16px}
+ #screen .panel{padding:19px;border-radius:24px}
+ #screen .kv{grid-template-columns:minmax(92px,34%) 1fr;gap:10px}
+ #screen .btn{min-height:50px}
+}
+@media(prefers-reduced-motion:reduce){
+ #screen .btn,#screen .panel,#screen .qrow{transition:none}
+ #screen .btn:active,#screen .qrow:hover{transform:none}
+}
