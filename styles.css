@@ -2560,3 +2560,60 @@ body{font-variant-numeric:tabular-nums}
 }
 #screen[data-screen=more] .qrow,#screen[data-screen=more] .qmeta,
 #screen[data-screen=more] .qmeta strong{text-align:left}
+
+/* r72 evaluasi r71 + peningkatan design signifikan seluruh skill relevan
+   (Junes: jangan berhenti, evaluasi lalu lanjut tingkatkan).
+   Evaluasi screenshot r71: headbar mobile kosong tengah (brand disembunyikan,
+   aplikasi tanpa nama), strip lime datar, tile More kartu identik generik +
+   Donor mint pucat tidak konsisten, kv nilai sempit pecah canggung,
+   chevron tile lime pucat di atas putih. CSS saja, 0 text dihapus. */
+/* headbar mobile: nama aplikasi tampil (text yang sudah ada), tengah tidak kosong */
+@media(max-width:860px){
+ #headbar{gap:10px}
+ #headbar .brand strong{display:block;font-size:16.5px;letter-spacing:-.02em}
+ #headbar .brand-sub{display:none}
+ #headbar .brand{margin-right:auto}
+}
+/* strip dispatch: slab moss tegas, text lime terang, dot berdenyut halus */
+#strip{background:#0E1D13;color:#EAF3DF;border-radius:16px;
+ padding:11px 18px;font-weight:650;box-shadow:0 14px 28px -20px rgba(14,29,19,.55)}
+html[data-theme=dark] #strip{background:#16281B;color:#EAF3DF;
+ border:1px solid var(--line)}
+#strip .dot{background:var(--coral-hi);box-shadow:0 0 0 4px rgba(185,232,107,.22)}
+@media(prefers-reduced-motion:no-preference){
+ #strip .dot{animation:stripPulse 2.4s ease-in-out infinite}
+ @keyframes stripPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+}
+/* More: hierarki tile nyata — Today moss, Donor lime solid, sisanya kartu
+   beraksen kiri; chevron ink tegas, bukan lime pucat */
+#screen[data-screen=more] .qrow{border-left:5px solid var(--line)}
+#screen[data-screen=more] .qrow:nth-child(1){background:#0E1D13;border-left-color:#0E1D13}
+#screen[data-screen=more] .qrow:nth-child(1) .qmeta strong{color:#F2F7EA}
+#screen[data-screen=more] .qrow:nth-child(6){background:var(--coral-hi);
+ border-left-color:var(--coral-hi)}
+#screen[data-screen=more] .qrow:nth-child(6) .qmeta strong{color:#122016}
+#screen[data-screen=more] .qrow .chev,#screen[data-screen=more] .qrow>span:last-child{
+ color:var(--ink);font-weight:800}
+#screen[data-screen=more] .qrow:nth-child(1)>span:last-child{color:var(--coral-hi)}
+#screen[data-screen=more] .qnum{background:var(--coral-soft);color:var(--coral)}
+#screen[data-screen=more] .qrow:nth-child(1) .qnum{background:var(--coral-hi);color:#122016}
+#screen[data-screen=more] .qrow:nth-child(6) .qnum{background:#0E1D13;color:var(--coral-hi)}
+/* kv: label sempit, nilai lega tidak pecah canggung */
+#screen .kv{display:grid;grid-template-columns:minmax(88px,30%) 1fr;
+ gap:6px 18px;align-items:baseline}
+#screen .kv>span{font-size:13px;line-height:1.4}
+#screen .kv>b,#screen .kv>strong{font-size:14.5px;line-height:1.5;text-align:left;
+ overflow-wrap:break-word}
+/* hero mobile: meta + ring tidak berebut ruang */
+@media(max-width:860px){
+ #screen .hero-meta{max-width:23ch;font-size:13px}
+ #screen .score-ring{width:66px;height:66px;flex-basis:66px}
+ #screen .score-ring b{font-size:22px}
+}
+/* judul page: skala editorial konsisten, aksen bawah lime */
+#screen h1{font-size:clamp(30px,7vw,44px);letter-spacing:-.03em;line-height:1.02}
+#screen .panel{box-shadow:0 18px 36px -28px rgba(14,29,19,.4)}
+html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)}
+/* dock: aktif pill lime + label tegas, Add cincin moss */
+#dock button[aria-current="page"]{background:var(--coral-hi);color:#122016}
+@media(prefers-reduced-motion:reduce){#strip .dot{animation:none}}
