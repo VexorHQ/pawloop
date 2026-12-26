@@ -3017,3 +3017,13 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
  #screen[data-screen=evidence] .criteria-row>*:first-child{font-size:32px}
 }
 @media(prefers-reduced-motion:reduce){#screen .btn,#screen .qrow{transition:none}}
+
+/* r78 Junes 07:18: perkecil 3 kolom centang page Add
+   (Sterilised/Vaccinated/Health needs). CSS saja, 0 text dihapus. */
+#screen[data-screen=add] .chip:has(input[type=checkbox]){
+ min-height:34px;padding:6px 12px;gap:6px;font-size:13.5px;border-radius:99px}
+#screen[data-screen=add] .chip input[type=checkbox]{
+ width:15px;height:15px;min-width:15px;flex:0 0 15px}
+#screen[data-screen=add] .chip:has(input[type=checkbox]){
+ height:34px;line-height:1.2;align-items:center}
+#screen[data-screen=add] .chip:has(input[type=checkbox]) input{line-height:1;margin:0}
