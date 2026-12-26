@@ -3285,3 +3285,57 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
 #screen .col-queue .qscore{font-size:21px}
 #screen .col-queue .qrow>span:last-child .tag{padding:3px 8px;font-size:11px;white-space:nowrap}
 @media(max-width:860px){#screen .col-queue .qrow{grid-template-columns:18px 42px minmax(0,1fr) auto}#screen .col-queue .qrow img{width:42px;height:42px}}
+
+/* r83: evaluasi screenshot r82 — hero Today/Donor terlalu tinggi kosong,
+   kv label-nilai sempit, form Add renggang, kriteria persen kurang dominan.
+   Rombak ritme kompak SELURUH 15 page + yang dinilai: subjek foto tetap
+   dominan tapi tidak makan layar, bukti/kriteria terbaca sekilas.
+   CSS saja, 0 text dihapus, 0 gradien baru, satu aksen lime moss. */
+#screen h1{font-size:clamp(25px,3.2vw,36px);margin-bottom:12px}
+#screen .panel{padding:16px}
+#screen .grid{gap:12px}
+#screen .kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 14px;padding:8px 2px;margin:0;align-items:baseline}
+#screen .kv>*:first-child{font-weight:700;color:var(--muted);font-size:13px}
+#screen .kv>b,#screen .kv>strong{font-size:14.5px;line-height:1.45}
+#screen .label{font-size:13px;margin-bottom:6px}
+#screen input,#screen select,#screen textarea{min-height:44px}
+#screen .btn{min-height:44px;padding:10px 16px}
+#screen .chip{min-height:38px;padding:7px 12px}
+#screen .kpi{padding:13px 14px}
+#screen .kpi b{font-size:clamp(21px,2.6vw,30px)}
+#screen .notice{padding:12px 14px;line-height:1.5}
+#screen table td,#screen table th{padding:9px 11px}
+/* Today/Donor hero kompak (Impact 30%): foto subjek, bukan poster kosong */
+#screen .hero-img{height:300px}
+#screen .donor-hero-img{height:320px}
+#screen[data-screen=today] .hero-name,#screen .hero-name{font-size:clamp(34px,6vw,52px)}
+#screen[data-screen=donor] .donor-hero-card{padding:14px 16px}
+#screen[data-screen=donor] .donor-hero-text h2{font-size:clamp(26px,4vw,38px)}
+#screen .score-ring{width:72px;height:72px}
+/* Evidence kriteria dominan (DS 30% + Impact 30% + Cost 10%) */
+#screen[data-screen=evidence] .criteria-row{grid-template-columns:76px 1fr;gap:14px;padding:13px 15px}
+#screen[data-screen=evidence] .criteria-row>strong{font-size:30px;line-height:1}
+#screen[data-screen=evidence] .criteria-row b{font-size:16px}
+#screen[data-screen=evidence] .criteria-row small{font-size:13.5px;line-height:1.5}
+/* Add form rapat, centang tetap kecil perintah Junes */
+#screen[data-screen=add] .grid{gap:10px 12px}
+#screen[data-screen=add] label{font-size:13.5px;font-weight:700}
+#screen[data-screen=add] .chip:has(input[type=checkbox]){height:34px;min-height:34px}
+/* motif page lain: ritme sama, fokal masing-masing */
+#screen[data-screen=triage] .btn{min-height:48px}
+#screen[data-screen=campaign] img{max-height:380px;object-fit:cover;width:100%}
+#screen[data-screen=foster] .cal-cell{min-height:64px;padding:8px}
+#screen[data-screen=colony] .bar{height:11px}
+#screen[data-screen=care] .care-photo img{max-height:300px;object-fit:cover;width:100%}
+#screen[data-screen=quest] .kpi b,#screen[data-screen=passport] .big{font-size:clamp(22px,2.8vw,32px)}
+#screen[data-screen=lab] input[type=range]{min-height:36px}
+#screen[data-screen=sprint] .sprint-kpi{padding:12px}
+#screen[data-screen=more] .qrow{min-height:56px;padding:9px 12px}
+@media(max-width:860px){
+ #screen .panel{padding:14px}
+ #screen .hero-img{height:250px}
+ #screen .donor-hero-img{height:280px}
+ #screen .kv{grid-template-columns:minmax(84px,32%) 1fr}
+ #screen[data-screen=evidence] .criteria-row{grid-template-columns:64px 1fr;padding:11px 12px}
+ #screen[data-screen=evidence] .criteria-row>strong{font-size:26px}
+}
