@@ -3136,3 +3136,33 @@ html[data-theme=dark] #screen .panel{box-shadow:0 18px 36px -28px rgba(0,0,0,.8)
 @media(prefers-reduced-motion:reduce){#screen .qrow,#screen .btn{transition:none}}
 #screen .kv>span:has(.btn){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #screen[data-screen=add] .field input,#screen[data-screen=add] .field select{height:44px!important;min-height:44px!important}
+
+/* r81 Junes 07:28: lanjut tingkatkan design + yang dinilai.
+   Kriteria 30/30 dominan, bukti model/margin terbaca, UX fungsi jelas.
+   CSS saja, 0 text dihapus. */
+#screen[data-screen=evidence] .criteria-row{box-shadow:0 14px 28px -20px rgba(18,32,22,.45)}
+#screen[data-screen=evidence] .criteria-row:nth-child(-n+2){padding:18px}
+#screen[data-screen=evidence] .official-badge{border-left:6px solid var(--coral-hi);font-size:14.5px}
+#screen[data-screen=evidence] .kpi b{font-size:clamp(24px,3vw,34px)}
+#screen[data-screen=evidence] table td:first-child{font-weight:700}
+#screen .notice{border-left:5px solid var(--coral-hi)}
+#screen .btn.primary{font-weight:800}
+#screen[data-screen=donor] .checkout,#screen[data-screen=donor] .receipt{border:2px solid var(--coral-hi)}
+#screen[data-screen=today] .qrow[aria-selected=true],#screen[data-screen=today] .qrow.active{outline:2px solid var(--coral-hi);outline-offset:-2px}
+#screen[data-screen=add] .live-preview,#screen[data-screen=lab] .panel{scroll-margin-top:90px}
+#screen input[type=range]{accent-color:#3e6b0c;height:36px}
+#screen :focus-visible{outline:3px solid var(--coral-hi);outline-offset:2px}
+@media(max-width:860px){#screen[data-screen=evidence] .criteria-row:nth-child(-n+2){padding:16px}}
+/* r81 signifikan: sistem panel editorial dispatch — aksen kiri tegas,
+   radius satu skala, hierarki bukti kriteria, bukan tambal warna. */
+#screen .panel{border-top:1px solid var(--line);border-left:6px solid var(--coral-hi);border-radius:18px 18px 18px 6px}
+#screen .panel .panel{border-left:1px solid var(--line)}
+#screen .kpi{border-top:1px solid var(--line);border-left:6px solid var(--coral-hi);border-radius:16px 16px 16px 6px}
+#screen h1{letter-spacing:-.03em}
+#screen .qrow{border-left:5px solid transparent}
+#screen[data-screen=today] .qrow:first-child{border-left-color:var(--coral-hi)}
+#screen[data-screen=evidence] .criteria-board{display:grid;gap:12px}
+#screen[data-screen=evidence] .criteria-row{border-left-width:8px}
+#screen[data-screen=more] .qrow{border-left:5px solid var(--coral-hi)}
+#screen .btn{border-radius:14px 14px 14px 5px}
+#screen input,#screen select,#screen textarea{border-radius:13px 13px 13px 5px}
